@@ -86,7 +86,13 @@ class PayFastGateway implements PaymentGateway
             return ChargeResult::unknown("PayFast returned HTTP {$response->status()}.");
         }
 
-        $message = (string) ($response->json('data.message') ?? 'The payment was declined.');
+        // Our own credentials were refused. That is not the practitioner's fault, so do not
+        // count it as a declined card.
+        if (in_array($response->status(), [401, 403], true)) {
+            return ChargeResult::unknown('PayFast refused our merchant details. Check the passphrase and merchant ID.');
+        }
+
+        $message = (string) ($response->json('data.message') ?: 'The payment was declined.');
         $approved = $response->successful() && filter_var($response->json('data.response'), FILTER_VALIDATE_BOOL);
 
         if (! $approved) {

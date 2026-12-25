@@ -25,6 +25,7 @@ Schedule::timezone('Africa/Johannesburg')->group(function () {
 
     Schedule::command('backup:clean')->dailyAt('01:00');
     Schedule::command('backup:run')->dailyAt('01:30');
+    Schedule::command('backup:monitor')->dailyAt('07:00');
     Schedule::command('queue:prune-failed', ['--hours' => 720])->weekly();
     Schedule::command('auth:clear-resets')->daily();
 
