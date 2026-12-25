@@ -1,0 +1,151 @@
+<?php
+
+/*
+ * Launch locations: every province, the metros and main towns, and suburbs of
+ * the largest cities. Coordinates are approximate centres, good enough for a
+ * distance filter. Administrators can add the rest under Locations.
+ *
+ * province => [code, lat, lng, [municipality => [type, [city => [lat, lng, popular, [suburb => [postal code, lat, lng]]]]]]]
+ */
+return [
+    'Gauteng' => ['GP', -26.2708, 28.1123, [
+        'City of Johannesburg' => ['metro', [
+            'Johannesburg' => [-26.2041, 28.0473, true, [
+                'Braamfontein' => ['2001', -26.1929, 28.0349], 'Bryanston' => ['2191', -26.0690, 28.0230], 'Craighall Park' => ['2196', -26.1290, 28.0230],
+                'Emmarentia' => ['2195', -26.1620, 28.0090], 'Fairland' => ['2170', -26.1330, 27.9490], 'Greenside' => ['2193', -26.1470, 28.0110],
+                'Hyde Park' => ['2196', -26.1250, 28.0360], 'Illovo' => ['2196', -26.1310, 28.0490], 'Linden' => ['2195', -26.1390, 27.9930],
+                'Lenasia' => ['1827', -26.3170, 27.8280], 'Melrose' => ['2196', -26.1360, 28.0670], 'Melville' => ['2092', -26.1750, 28.0080],
+                'Morningside' => ['2196', -26.0820, 28.0620], 'Northcliff' => ['2195', -26.1440, 27.9700], 'Norwood' => ['2192', -26.1570, 28.0760],
+                'Parkhurst' => ['2193', -26.1390, 28.0170], 'Parktown' => ['2193', -26.1810, 28.0370], 'Parktown North' => ['2193', -26.1450, 28.0270],
+                'Rivonia' => ['2128', -26.0550, 28.0600], 'Rosebank' => ['2196', -26.1467, 28.0436], 'Saxonwold' => ['2196', -26.1590, 28.0380],
+                'Sunninghill' => ['2191', -26.0330, 28.0700], 'Westcliff' => ['2193', -26.1720, 28.0300],
+            ]],
+            'Sandton' => [-26.1076, 28.0567, true, ['Benmore Gardens' => ['2196', -26.0980, 28.0480], 'Sandhurst' => ['2196', -26.1130, 28.0420], 'Sandown' => ['2196', -26.1000, 28.0680], 'Wendywood' => ['2090', -26.0880, 28.0890]]],
+            'Randburg' => [-26.0936, 28.0064, true, ['Ferndale' => ['2194', -26.0890, 27.9930], 'Robindale' => ['2194', -26.1190, 27.9810], 'Bromhof' => ['2188', -26.0850, 27.9600]]],
+            'Roodepoort' => [-26.1625, 27.8725, false, ['Constantia Kloof' => ['1709', -26.1510, 27.9160], 'Weltevreden Park' => ['1709', -26.1230, 27.9250]]],
+            'Fourways' => [-26.0190, 28.0060, true, ['Lonehill' => ['2191', -26.0130, 28.0270], 'Dainfern' => ['2191', -25.9880, 27.9980]]],
+            'Midrand' => [-25.9992, 28.1263, true, ['Halfway House' => ['1685', -25.9960, 28.1290], 'Kyalami' => ['1684', -25.9930, 28.0720], 'Waterfall' => ['2090', -26.0160, 28.1070]]],
+            'Soweto' => [-26.2678, 27.8585, true, ['Diepkloof' => ['1864', -26.2480, 27.9460], 'Orlando' => ['1804', -26.2400, 27.9180], 'Protea Glen' => ['1819', -26.2770, 27.8110]]],
+        ]],
+        'City of Tshwane' => ['metro', [
+            'Pretoria' => [-25.7479, 28.2293, true, [
+                'Arcadia' => ['0083', -25.7460, 28.2120], 'Brooklyn' => ['0181', -25.7690, 28.2350], 'Faerie Glen' => ['0043', -25.7860, 28.3070],
+                'Garsfontein' => ['0081', -25.7940, 28.2990], 'Groenkloof' => ['0181', -25.7750, 28.2130], 'Hatfield' => ['0083', -25.7500, 28.2380],
+                'Lynnwood' => ['0081', -25.7630, 28.2700], 'Lynnwood Ridge' => ['0081', -25.7600, 28.2920], 'Menlo Park' => ['0081', -25.7690, 28.2580],
+                'Menlyn' => ['0063', -25.7830, 28.2750], 'Montana' => ['0182', -25.6790, 28.2580], 'Moreleta Park' => ['0044', -25.8220, 28.2920],
+                'Newlands' => ['0181', -25.7950, 28.2650], 'Silver Lakes' => ['0081', -25.7830, 28.3620], 'Waterkloof' => ['0181', -25.7800, 28.2420], 'Wonderboom' => ['0182', -25.6810, 28.1960],
+            ]],
+            'Centurion' => [-25.8603, 28.1894, true, ['Eldoraigne' => ['0157', -25.8450, 28.1500], 'Irene' => ['0157', -25.8770, 28.2260], 'Lyttelton' => ['0157', -25.8370, 28.2060], 'Wierda Park' => ['0157', -25.8620, 28.1480]]],
+            'Mamelodi' => [-25.7090, 28.3970, false, []],
+            'Soshanguve' => [-25.5230, 28.1000, false, []],
+        ]],
+        'Ekurhuleni' => ['metro', [
+            'Benoni' => [-26.1885, 28.3208, false, ['Farrarmere' => ['1501', -26.1660, 28.3080], 'Northmead' => ['1501', -26.1680, 28.3250]]],
+            'Boksburg' => [-26.2125, 28.2625, false, ['Beyers Park' => ['1459', -26.1850, 28.2600]]],
+            'Edenvale' => [-26.1411, 28.1527, false, []], 'Bedfordview' => [-26.1790, 28.1370, true, []],
+            'Germiston' => [-26.2178, 28.1672, false, []], 'Kempton Park' => [-26.1000, 28.2330, true, ['Glen Marais' => ['1619', -26.0760, 28.2530]]],
+            'Alberton' => [-26.2672, 28.1222, false, []], 'Springs' => [-26.2547, 28.4428, false, []], 'Brakpan' => [-26.2360, 28.3700, false, []],
+        ]],
+        'Mogale City' => ['local', ['Krugersdorp' => [-26.0999, 27.7700, false, []]]],
+        'Rand West City' => ['local', ['Randfontein' => [-26.1800, 27.7040, false, []]]],
+        'Emfuleni' => ['local', ['Vanderbijlpark' => [-26.7110, 27.8380, false, []], 'Vereeniging' => [-26.6731, 27.9261, false, []]]],
+        'Midvaal' => ['local', ['Meyerton' => [-26.5580, 28.0200, false, []]]],
+        'Lesedi' => ['local', ['Heidelberg' => [-26.5040, 28.3590, false, []]]],
+    ]],
+    'Western Cape' => ['WC', -33.2278, 21.8569, [
+        'City of Cape Town' => ['metro', [
+            'Cape Town' => [-33.9249, 18.4241, true, [
+                'Camps Bay' => ['8005', -33.9510, 18.3780], 'Claremont' => ['7708', -33.9810, 18.4650], 'Constantia' => ['7806', -34.0260, 18.4300],
+                'Gardens' => ['8001', -33.9340, 18.4130], 'Green Point' => ['8005', -33.9070, 18.4060], 'Hout Bay' => ['7806', -34.0430, 18.3570],
+                'Kenilworth' => ['7708', -33.9950, 18.4760], 'Khayelitsha' => ['7784', -34.0400, 18.6780], 'Milnerton' => ['7441', -33.8700, 18.4960],
+                'Mitchells Plain' => ['7785', -34.0500, 18.6180], 'Mowbray' => ['7700', -33.9470, 18.4740], 'Newlands' => ['7700', -33.9750, 18.4460],
+                'Observatory' => ['7925', -33.9380, 18.4710], 'Pinelands' => ['7405', -33.9370, 18.5040], 'Plumstead' => ['7800', -34.0230, 18.4760],
+                'Rondebosch' => ['7700', -33.9630, 18.4760], 'Sea Point' => ['8005', -33.9170, 18.3880], 'Table View' => ['7441', -33.8270, 18.4880],
+                'Tokai' => ['7945', -34.0590, 18.4400], 'Vredehoek' => ['8001', -33.9390, 18.4240], 'Woodstock' => ['7925', -33.9290, 18.4460], 'Wynberg' => ['7800', -34.0030, 18.4680],
+            ]],
+            'Bellville' => [-33.9000, 18.6290, true, ['Tyger Valley' => ['7530', -33.8730, 18.6340], 'Welgemoed' => ['7530', -33.8760, 18.6110]]],
+            'Durbanville' => [-33.8310, 18.6470, true, []], 'Fish Hoek' => [-34.1360, 18.4320, false, []],
+            'Somerset West' => [-34.0757, 18.8433, true, ['Helderberg' => ['7130', -34.0560, 18.8480]]], 'Strand' => [-34.1060, 18.8270, false, []],
+            'Brackenfell' => [-33.8760, 18.6950, false, []], 'Kuils River' => [-33.9330, 18.6870, false, []], 'Simon\'s Town' => [-34.1920, 18.4320, false, []],
+        ]],
+        'Stellenbosch' => ['local', ['Stellenbosch' => [-33.9321, 18.8602, true, ['Die Boord' => ['7600', -33.9500, 18.8480], 'Paradyskloof' => ['7600', -33.9660, 18.8650]]], 'Franschhoek' => [-33.9130, 19.1160, false, []]]],
+        'Drakenstein' => ['local', ['Paarl' => [-33.7342, 18.9621, false, []], 'Wellington' => [-33.6390, 19.0110, false, []]]],
+        'Breede Valley' => ['local', ['Worcester' => [-33.6460, 19.4480, false, []]]],
+        'Overstrand' => ['local', ['Hermanus' => [-34.4092, 19.2504, false, []]]],
+        'George' => ['local', ['George' => [-33.9630, 22.4617, true, []]]],
+        'Knysna' => ['local', ['Knysna' => [-34.0363, 23.0471, false, []]]],
+        'Bitou' => ['local', ['Plettenberg Bay' => [-34.0527, 23.3716, false, []]]],
+        'Mossel Bay' => ['local', ['Mossel Bay' => [-34.1831, 22.1460, false, []]]],
+        'Oudtshoorn' => ['local', ['Oudtshoorn' => [-33.5900, 22.2010, false, []]]],
+        'Saldanha Bay' => ['local', ['Langebaan' => [-33.0980, 18.0330, false, []], 'Vredenburg' => [-32.9070, 17.9900, false, []]]],
+        'Swartland' => ['local', ['Malmesbury' => [-33.4600, 18.7270, false, []]]],
+    ]],
+    'KwaZulu-Natal' => ['KZN', -28.5306, 30.8958, [
+        'eThekwini' => ['metro', [
+            'Durban' => [-29.8587, 31.0218, true, [
+                'Berea' => ['4001', -29.8500, 31.0000], 'Chatsworth' => ['4092', -29.9090, 30.8900], 'Durban North' => ['4051', -29.7900, 31.0380],
+                'Glenwood' => ['4001', -29.8700, 30.9870], 'Morningside' => ['4001', -29.8240, 31.0130], 'Musgrave' => ['4001', -29.8460, 30.9990],
+                'Umbilo' => ['4001', -29.8900, 30.9760], 'Westville' => ['3629', -29.8310, 30.9250],
+            ]],
+            'Umhlanga' => [-29.7260, 31.0850, true, ['La Lucia' => ['4051', -29.7520, 31.0580], 'Umhlanga Ridge' => ['4319', -29.7270, 31.0660]]],
+            'Hillcrest' => [-29.7800, 30.7630, true, []], 'Kloof' => [-29.7900, 30.8330, false, []], 'Pinetown' => [-29.8170, 30.8580, false, []],
+            'Amanzimtoti' => [-30.0510, 30.8860, false, []], 'Phoenix' => [-29.7040, 31.0040, false, []], 'Umlazi' => [-29.9700, 30.8830, false, []],
+        ]],
+        'KwaDukuza' => ['local', ['Ballito' => [-29.5390, 31.2140, true, []], 'KwaDukuza' => [-29.3280, 31.2890, false, []]]],
+        'Msunduzi' => ['local', ['Pietermaritzburg' => [-29.6006, 30.3794, true, []]]],
+        'uMngeni' => ['local', ['Howick' => [-29.4780, 30.2300, false, []], 'Hilton' => [-29.5500, 30.3000, false, []]]],
+        'uMhlathuze' => ['local', ['Richards Bay' => [-28.7807, 32.0383, false, []], 'Empangeni' => [-28.7620, 31.8930, false, []]]],
+        'Newcastle' => ['local', ['Newcastle' => [-27.7580, 29.9318, false, []]]],
+        'Alfred Duma' => ['local', ['Ladysmith' => [-28.5530, 29.7830, false, []]]],
+        'Ray Nkonyeni' => ['local', ['Margate' => [-30.8640, 30.3700, false, []], 'Port Shepstone' => [-30.7410, 30.4550, false, []]]],
+    ]],
+    'Eastern Cape' => ['EC', -32.2968, 26.4194, [
+        'Nelson Mandela Bay' => ['metro', ['Gqeberha' => [-33.9608, 25.6022, true, ['Lorraine' => ['6070', -33.9770, 25.4930], 'Mill Park' => ['6001', -33.9640, 25.5890], 'Newton Park' => ['6045', -33.9480, 25.5660], 'Summerstrand' => ['6001', -33.9990, 25.6550], 'Walmer' => ['6070', -33.9830, 25.5850]]], 'Kariega' => [-33.7650, 25.4020, false, []]]],
+        'Buffalo City' => ['metro', ['East London' => [-33.0153, 27.9116, true, ['Beacon Bay' => ['5241', -32.9800, 27.9390], 'Vincent' => ['5247', -32.9850, 27.9080]]], 'Qonce' => [-32.8760, 27.3940, false, []]]],
+        'King Sabata Dalindyebo' => ['local', ['Mthatha' => [-31.5889, 28.7844, false, []]]],
+        'Makana' => ['local', ['Makhanda' => [-33.3042, 26.5328, false, []]]],
+        'Kouga' => ['local', ['Jeffreys Bay' => [-34.0510, 24.9200, false, []]]],
+        'Enoch Mgijima' => ['local', ['Komani' => [-31.8976, 26.8753, false, []]]],
+        'Ndlambe' => ['local', ['Port Alfred' => [-33.5860, 26.8850, false, []]]],
+        'Dr Beyers Naude' => ['local', ['Graaff-Reinet' => [-32.2520, 24.5310, false, []]]],
+    ]],
+    'Free State' => ['FS', -28.4541, 26.7968, [
+        'Mangaung' => ['metro', ['Bloemfontein' => [-29.0852, 26.1596, true, ['Langenhoven Park' => ['9301', -29.0890, 26.1560], 'Universitas' => ['9301', -29.1170, 26.1800], 'Westdene' => ['9301', -29.1030, 26.2060]]], 'Botshabelo' => [-29.2700, 26.7050, false, []]]],
+        'Matjhabeng' => ['local', ['Welkom' => [-27.9770, 26.7350, false, []]]],
+        'Moqhaka' => ['local', ['Kroonstad' => [-27.6500, 27.2340, false, []]]],
+        'Metsimaholo' => ['local', ['Sasolburg' => [-26.8140, 27.8290, false, []]]],
+        'Dihlabeng' => ['local', ['Bethlehem' => [-28.2310, 28.3070, false, []], 'Clarens' => [-28.5150, 28.4210, false, []]]],
+        'Maluti-a-Phofung' => ['local', ['Harrismith' => [-28.2730, 29.1290, false, []], 'Phuthaditjhaba' => [-28.5240, 28.8160, false, []]]],
+    ]],
+    'Mpumalanga' => ['MP', -25.5653, 30.5279, [
+        'City of Mbombela' => ['local', ['Mbombela' => [-25.4753, 30.9694, true, []], 'White River' => [-25.3310, 31.0120, false, []]]],
+        'Emalahleni' => ['local', ['eMalahleni' => [-25.8728, 29.2553, false, []]]],
+        'Steve Tshwete' => ['local', ['Middelburg' => [-25.7750, 29.4650, false, []]]],
+        'Govan Mbeki' => ['local', ['Secunda' => [-26.5160, 29.1920, false, []]]],
+        'Msukaligwa' => ['local', ['Ermelo' => [-26.5330, 29.9850, false, []]]],
+        'Thaba Chweu' => ['local', ['Mashishing' => [-25.0950, 30.4470, false, []]]],
+    ]],
+    'Limpopo' => ['LP', -23.4013, 29.4179, [
+        'Polokwane' => ['local', ['Polokwane' => [-23.9045, 29.4689, true, ['Bendor' => ['0699', -23.8890, 29.4980]]]]],
+        'Greater Tzaneen' => ['local', ['Tzaneen' => [-23.8330, 30.1630, false, []]]],
+        'Mogalakwena' => ['local', ['Mokopane' => [-24.1940, 29.0100, false, []]]],
+        'Bela-Bela' => ['local', ['Bela-Bela' => [-24.8850, 28.2970, false, []]]],
+        'Makhado' => ['local', ['Louis Trichardt' => [-23.0430, 29.9030, false, []]]],
+        'Thulamela' => ['local', ['Thohoyandou' => [-22.9460, 30.4850, false, []]]],
+        'Lephalale' => ['local', ['Lephalale' => [-23.6660, 27.7450, false, []]]],
+    ]],
+    'North West' => ['NW', -26.6639, 25.2838, [
+        'Rustenburg' => ['local', ['Rustenburg' => [-25.6676, 27.2421, true, []]]],
+        'JB Marks' => ['local', ['Potchefstroom' => [-26.7145, 27.0970, true, []]]],
+        'City of Matlosana' => ['local', ['Klerksdorp' => [-26.8521, 26.6667, false, []]]],
+        'Madibeng' => ['local', ['Hartbeespoort' => [-25.7460, 27.8530, false, []], 'Brits' => [-25.6350, 27.7800, false, []]]],
+        'Mahikeng' => ['local', ['Mahikeng' => [-25.8650, 25.6440, false, []]]],
+    ]],
+    'Northern Cape' => ['NC', -29.0467, 21.8569, [
+        'Sol Plaatje' => ['local', ['Kimberley' => [-28.7282, 24.7499, true, []]]],
+        'Dawid Kruiper' => ['local', ['Upington' => [-28.4478, 21.2561, false, []]]],
+        'Gamagara' => ['local', ['Kathu' => [-27.6950, 23.0490, false, []]]],
+        'Nama Khoi' => ['local', ['Springbok' => [-29.6640, 17.8860, false, []]]],
+        'Emthanjeni' => ['local', ['De Aar' => [-30.6500, 24.0120, false, []]]],
+    ]],
+];
