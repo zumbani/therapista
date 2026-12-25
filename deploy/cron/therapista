@@ -1,0 +1,2 @@
+# /etc/cron.d/therapista  (one server only, or renewals run twice)
+* * * * * therapista cd /var/www/therapista/current && php artisan schedule:run >> /dev/null 2>&1
