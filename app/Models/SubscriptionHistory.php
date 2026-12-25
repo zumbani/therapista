@@ -2,14 +2,21 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SubscriptionHistory extends Model
 {
+    use HasPersonalData;
+
     protected $table = 'subscription_history';
 
     protected $guarded = ['id'];
+
+    protected $casts = [
+        'note' => 'encrypted',
+    ];
 
     /** @return BelongsTo<Subscription, $this> */
     public function subscription(): BelongsTo

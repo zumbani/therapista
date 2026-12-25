@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Enums\VerificationStatus;
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TherapistVerification extends Model
 {
+    use HasPersonalData;
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -19,6 +22,8 @@ class TherapistVerification extends Model
         'register_checked' => 'boolean',
         'qualification_checked' => 'boolean',
         'title_checked' => 'boolean',
+        'message_to_therapist' => 'encrypted',
+        'internal_notes' => 'encrypted',
     ];
 
     /** @return BelongsTo<Therapist, $this> */

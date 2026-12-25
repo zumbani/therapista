@@ -2,12 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TherapistVerificationDocument extends Model
 {
+    use HasPersonalData;
+
     protected $guarded = ['id'];
+
+    protected $casts = [
+        'original_name' => 'encrypted',
+        'sha256' => 'encrypted',
+    ];
 
     protected $hidden = ['path', 'sha256'];
 

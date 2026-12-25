@@ -45,7 +45,7 @@ You can ask for a copy of your information, ask us to correct or delete it, or o
 
 ## Security
 
-Connections are encrypted. Messages, documents and access keys have additional protection. If your information is ever accessed unlawfully, we will tell you and the Information Regulator as the law requires.
+Connections are encrypted. We also encrypt personal information where we store it, including names, contact details, messages and documents. Details that practitioners publish on their profiles are public. If your information is ever accessed unlawfully, we will tell you and the Information Regulator as the law requires.
 
 ## Cookies
 

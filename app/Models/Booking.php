@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\BookingStatus;
 use App\Enums\ConsultationMode;
 use App\Enums\OnlineChannel;
+use App\Models\Concerns\HasPersonalData;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\URL;
 
 class Booking extends Model
 {
+    use HasPersonalData;
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -28,6 +31,11 @@ class Booking extends Model
         'terms_accepted_at' => 'datetime',
         'confirmed_at' => 'datetime',
         'cancelled_at' => 'datetime',
+        'first_name' => 'encrypted',
+        'last_name' => 'encrypted',
+        'email' => 'encrypted',
+        'phone' => 'encrypted',
+        'cancellation_reason' => 'encrypted',
     ];
 
     /** @return BelongsTo<Therapist, $this> */

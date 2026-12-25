@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BookingRescheduleRequest extends Model
 {
+    use HasPersonalData;
+
     protected $guarded = ['id'];
 
     protected $casts = [
@@ -15,6 +18,7 @@ class BookingRescheduleRequest extends Model
         'proposed_starts_at' => 'datetime',
         'responded_at' => 'datetime',
         'previous_status' => BookingStatus::class,
+        'reason' => 'encrypted',
     ];
 
     /** @return BelongsTo<Booking, $this> */

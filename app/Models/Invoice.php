@@ -2,15 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Invoice extends Model
 {
+    use HasPersonalData;
+
     protected $guarded = ['id'];
 
     protected $casts = [
         'issued_at' => 'datetime',
+        'billed_to' => 'encrypted',
+        'billed_email' => 'encrypted',
     ];
 
     /** @return BelongsTo<SubscriptionPayment, $this> */

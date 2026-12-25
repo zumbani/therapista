@@ -4,12 +4,15 @@ namespace App\Models;
 
 use App\Enums\BillingInterval;
 use App\Enums\SubscriptionStatus;
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Subscription extends Model
 {
+    use HasPersonalData;
+
     protected $guarded = ['id'];
 
     protected $hidden = ['gateway_token'];

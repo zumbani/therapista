@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Enums\PremisesType;
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PracticeLocation extends Model
 {
-    use SoftDeletes;
+    use HasPersonalData, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -23,6 +24,12 @@ class PracticeLocation extends Model
         'premises_type' => PremisesType::class,
         'latitude' => 'float',
         'longitude' => 'float',
+        'street_address' => 'encrypted',
+        'building' => 'encrypted',
+        'floor_suite' => 'encrypted',
+        'postal_code' => 'encrypted',
+        'telephone' => 'encrypted',
+        'directions' => 'encrypted',
     ];
 
     /** @return BelongsTo<Therapist, $this> */

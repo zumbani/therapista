@@ -6,6 +6,7 @@ use App\Admin\AdminResource;
 use App\Admin\Field;
 use App\Admin\ResourceRegistry;
 use App\Http\Controllers\Controller;
+use App\Models\NewsletterSubscriber;
 use App\Services\AuditLogger;
 use App\Services\MergeService;
 use App\Services\Search\SearchOptions;
@@ -49,6 +50,8 @@ class ResourceController extends Controller
                     if (str_contains($column, '.')) {
                         [$relation, $field] = explode('.', $column);
                         $query->orWhereHas($relation, fn (Builder $q) => $q->whereLike($field, "%{$term}%"));
+                    } elseif ($definition->model === NewsletterSubscriber::class && $column === 'email') {
+                        $query->orWhereIn('id', NewsletterSubscriber::query()->idsContaining([$column], $term));
                     } else {
                         $query->orWhereLike($column, "%{$term}%");
                     }

@@ -6,15 +6,16 @@ use App\Models\Therapist;
 use App\Models\TherapistVerificationDocument;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Private storage for verification documents. Files have no public URL. */
+/** Private, encrypted storage for verification documents. Files have no public URL. */
 class DocumentVault
 {
-    private const DISK = 'verification';
+    public const DISK = 'verification';
 
     public function __construct(
         private readonly VirusScanner $scanner,
@@ -33,7 +34,7 @@ class DocumentVault
 
         $uuid = (string) Str::uuid();
         $path = "{$therapist->id}/{$uuid}.{$file->extension()}";
-        Storage::disk(self::DISK)->putFileAs((string) $therapist->id, $file, "{$uuid}.{$file->extension()}");
+        Storage::disk(self::DISK)->put($path, Crypt::encryptString($file->getContent()));
 
         $document = $therapist->documents()->create([
             'uuid' => $uuid,
@@ -54,7 +55,9 @@ class DocumentVault
     {
         $this->audit->record('document.viewed', $document, "Viewed by {$viewer->name}");
 
-        return Storage::disk(self::DISK)->download($document->path, $document->original_name, [
+        $contents = Crypt::decryptString((string) Storage::disk(self::DISK)->get($document->path));
+
+        return response()->streamDownload(fn () => print $contents, $document->original_name, [
             'Content-Type' => $document->mime_type,
             'Cache-Control' => 'no-store, private',
             'X-Content-Type-Options' => 'nosniff',

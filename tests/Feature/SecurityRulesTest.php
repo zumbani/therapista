@@ -70,7 +70,7 @@ class SecurityRulesTest extends TestCase
     {
         $this->post('/register', ['account_type' => 'staff', 'first_name' => 'A', 'last_name' => 'B', 'email' => 'a@example.com', 'password' => 'correct horse battery', 'password_confirmation' => 'correct horse battery', 'terms' => true, 'privacy' => true])
             ->assertSessionHasErrors('account_type');
-        $this->assertDatabaseMissing('users', ['email' => 'a@example.com']);
+        $this->assertFalse(User::withTrashed()->where('email', 'a@example.com')->exists());
     }
 
     public function test_verification_documents_are_private_and_every_view_is_recorded(): void
@@ -136,7 +136,7 @@ class SecurityRulesTest extends TestCase
         $this->post("/admin/privacy/{$request->id}", ['status' => 'completed', 'outcome' => 'Erased', 'erase' => true, 'confirm' => 'wrong'])->assertSessionHasErrors('confirm');
         $this->post("/admin/privacy/{$request->id}", ['status' => 'completed', 'outcome' => 'Erased', 'erase' => true, 'confirm' => $request->reference])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseMissing('users', ['email' => 'lerato@example.com']);
+        $this->assertFalse(User::withTrashed()->where('email', 'lerato@example.com')->exists());
         $booking = Booking::firstOrFail();
         $this->assertNull($booking->message);
         $this->assertNotSame('lerato@example.com', $booking->email);

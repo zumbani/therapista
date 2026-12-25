@@ -2,16 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TherapistCalendarBlock extends Model
 {
+    use HasPersonalData;
+
     protected $guarded = ['id'];
 
     protected $casts = [
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
+        'reason' => 'encrypted',
     ];
 
     /** @return BelongsTo<Therapist, $this> */

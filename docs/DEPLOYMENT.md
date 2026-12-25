@@ -71,7 +71,9 @@ BACKUP_ARCHIVE_PASSWORD=
 BACKUP_S3_BUCKET=             # and the other BACKUP_S3_ values
 ```
 
-Store `APP_KEY` and `BACKUP_ARCHIVE_PASSWORD` in a password manager too. Without them, encrypted messages and backups cannot be read.
+Store `APP_KEY` and `BACKUP_ARCHIVE_PASSWORD` in a password manager too. Without `APP_KEY`, all personal information is lost for good, sign-in addresses included. Without the other, backups cannot be opened.
+
+If MySQL or Redis runs on another server, encrypt those connections with `MYSQL_ATTR_SSL_CA` and a `tls://` address in `REDIS_HOST`. Choose a server with an encrypted disk if your host offers one.
 
 Without `BACKUP_S3_BUCKET`, backups stay on the same server and are lost with it.
 
@@ -166,7 +168,8 @@ The hourly check runs on this server, so it cannot report that the server itself
 
 - [ ] Domain and HTTPS work, and `www` redirects
 - [ ] `APP_DEBUG=false` and `APP_ENV=production`
-- [ ] Admin, Health shows no critical problem
+- [ ] Admin, Health shows no critical problem, and Encryption is green
+- [ ] `APP_KEY` and `BACKUP_ARCHIVE_PASSWORD` are in a password manager
 - [ ] A backup has arrived off the server and been restored
 - [ ] Outside uptime monitor active
 - [ ] Email arrives in Gmail and Outlook, not in spam

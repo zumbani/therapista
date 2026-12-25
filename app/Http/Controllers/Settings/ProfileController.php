@@ -31,13 +31,15 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
+        // Compared as text: while APP_PREVIOUS_KEYS is set, encrypted columns always count as changed.
+        $emailBefore = $request->user()->email;
         $request->user()->fill($request->validated());
+        $emailChanged = $request->user()->email !== $emailBefore;
 
-        if ($request->user()->isDirty('email')) {
+        if ($emailChanged) {
             $request->user()->email_verified_at = null;
         }
 
-        $emailChanged = $request->user()->isDirty('email');
         $request->user()->save();
 
         if ($emailChanged) {
@@ -63,6 +65,8 @@ class ProfileController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        Inertia::clearHistory();
 
         return redirect('/');
     }

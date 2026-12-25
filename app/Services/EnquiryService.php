@@ -6,6 +6,7 @@ use App\Enums\EnquiryStatus;
 use App\Models\Enquiry;
 use App\Models\Therapist;
 use App\Models\User;
+use App\Support\BlindIndex;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -22,7 +23,7 @@ class EnquiryService
     public function submit(Therapist $therapist, array $data, ?User $user, ?string $ip): Enquiry
     {
         $email = Str::lower($data['email']);
-        $fingerprint = hash('sha256', "{$therapist->id}|{$email}|".Str::squish(Str::lower($data['message'])));
+        $fingerprint = BlindIndex::of(hash('sha256', "{$therapist->id}|{$email}|".Str::squish(Str::lower($data['message']))));
 
         // A double click or a resent form returns the enquiry already made.
         $existing = Enquiry::where('fingerprint', $fingerprint)->where('created_at', '>', now()->subDay())->first();
