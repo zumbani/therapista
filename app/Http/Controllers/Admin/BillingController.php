@@ -75,7 +75,7 @@ class BillingController extends Controller
                 ...collect($data)->only(['name', 'tagline', 'trial_days', 'rank', 'is_public', 'is_active'])->all(),
                 'monthly_cents' => Money::fromRand($data['monthly']), 'annual_cents' => Money::fromRand($data['annual']),
             ])->save();
-            $plan->features()->sync(collect($data['features'])->intersectByKeys($known)->map(fn (array $row) => ['is_enabled' => $row['is_enabled'], 'limit_value' => $row['limit_value'] ?? null]));
+            $plan->features()->sync(collect((array) $data['features'])->intersectByKeys($known)->map(fn (array $row) => ['is_enabled' => $row['is_enabled'], 'limit_value' => $row['limit_value'] ?? null]));
         });
         $entitlements->flush();
         Therapist::whereHas('subscription', fn ($q) => $q->where('subscription_plan_id', $plan->id))->each(fn (Therapist $therapist) => $listings->refresh($therapist));
@@ -114,7 +114,7 @@ class BillingController extends Controller
         match ($data['action']) {
             'settle' => $processor->settle($payment, $data['gateway_payment_id']),
             'fail' => $processor->fail($payment, $data['reason']),
-            'refund' => $processor->refund($payment, $data['reason']),
+            default => $processor->refund($payment, $data['reason']),
         };
         $this->audit->record("payment.{$data['action']}", $payment, $data['reason']);
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Payment updated.']);

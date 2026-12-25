@@ -2,6 +2,7 @@ title: How to Choose a Therapist in South Africa
 category: Starting therapy
 description: The difference between the professions, the questions to ask, and how to tell if someone is a good fit.
 ---
+
 ## Start with the profession
 
 Different professions have different training, and different councils regulate them.

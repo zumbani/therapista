@@ -53,14 +53,14 @@ class NotificationCentre
         $therapist->user->notify(new PlatformNotification(
             topic: 'enquiries',
             subject: "New enquiry from {$enquiry->name}",
-            lines: array_values(array_filter([
+            lines: $this->lines([
                 "{$enquiry->name} sent you an enquiry through Therapista.",
                 'Preferred contact: '.ucfirst($enquiry->contact_method).'.',
                 $enquiry->preferred_mode ? "Preferred consultation: {$enquiry->preferred_mode->label()}." : null,
                 "Email: {$enquiry->email}",
                 $enquiry->phone ? "Telephone: {$enquiry->phone}" : null,
                 'For privacy, the message itself is in your dashboard. You can also reply to this email to write to the client.',
-            ])),
+            ]),
             actionText: 'Read the message',
             actionUrl: route('therapist.enquiries.show', $enquiry),
             dashboardText: "New enquiry from {$enquiry->name}",
@@ -111,11 +111,11 @@ class NotificationCentre
 
     public function bookingDeclined(Booking $booking, ?string $reason): void
     {
-        $this->toClient($booking, 'Your booking request was not accepted', array_values(array_filter([
+        $this->toClient($booking, 'Your booking request was not accepted', $this->lines([
             "{$booking->therapist->display_name} could not accept your request for {$this->when($booking)}.",
             $reason ? "Message from the practitioner: {$reason}" : null,
             'You can choose another time on their profile, or look for another practitioner.',
-        ])));
+        ]));
     }
 
     public function bookingCancelled(Booking $booking, bool $byClient): void
@@ -124,18 +124,18 @@ class NotificationCentre
         $reason = $booking->cancellation_reason ? "Reason given: {$booking->cancellation_reason}" : null;
 
         if ($byClient) {
-            $this->toTherapist($booking, "Appointment cancelled: {$when}", array_values(array_filter([
+            $this->toTherapist($booking, "Appointment cancelled: {$when}", $this->lines([
                 "{$booking->clientName()} cancelled the appointment on {$when}. The time is open for booking again.", $reason,
-            ])), "{$booking->clientName()} cancelled {$when}");
+            ]), "{$booking->clientName()} cancelled {$when}");
             $this->toClient($booking, 'Your appointment is cancelled', ["Your appointment with {$booking->therapist->display_name} on {$when} has been cancelled."]);
 
             return;
         }
 
-        $this->toClient($booking, "Appointment cancelled: {$when}", array_values(array_filter([
+        $this->toClient($booking, "Appointment cancelled: {$when}", $this->lines([
             "{$booking->therapist->display_name} had to cancel your appointment on {$when}.", $reason,
             'You can book another time on their profile.',
-        ])), "Therapista: your appointment on {$when} was cancelled by the practitioner.");
+        ]), "Therapista: your appointment on {$when} was cancelled by the practitioner.");
     }
 
     public function rescheduleRequested(BookingRescheduleRequest $request): void
@@ -143,11 +143,11 @@ class NotificationCentre
         $booking = $request->booking;
         $proposed = $request->proposed_starts_at->setTimezone($booking->timezone)->format('D j M Y, H:i');
 
-        $this->toTherapist($booking, "Reschedule request from {$booking->clientName()}", array_values(array_filter([
+        $this->toTherapist($booking, "Reschedule request from {$booking->clientName()}", $this->lines([
             "{$booking->clientName()} would like to move the appointment on {$this->when($booking)} to {$proposed}.",
             $request->reason ? "Reason given: {$request->reason}" : null,
             'The original time stays reserved until you decide.',
-        ])), "{$booking->clientName()} asked to move to {$proposed}");
+        ]), "{$booking->clientName()} asked to move to {$proposed}");
     }
 
     public function rescheduleDeclined(Booking $booking): void
@@ -249,7 +249,7 @@ class NotificationCentre
         };
 
         $therapist->user->notify(new PlatformNotification('verification', $subject,
-            array_values(array_filter([$line, $message ? "Note from the team: {$message}" : null])),
+            $this->lines([$line, $message ? "Note from the team: {$message}" : null]),
             'View verification', route('therapist.verification'), $subject, essential: true));
     }
 
@@ -275,7 +275,7 @@ class NotificationCentre
     {
         $post->therapist?->user->notify(new PlatformNotification('articles',
             $published ? 'Your article is published' : 'Your article needs changes',
-            array_values(array_filter(["\"{$post->title}\"", $post->editor_note])),
+            $this->lines(["\"{$post->title}\"", $post->editor_note]),
             'View articles', route('therapist.articles'), $published ? "Published: {$post->title}" : "Changes requested: {$post->title}"));
     }
 
@@ -329,6 +329,17 @@ class NotificationCentre
     private function billing(Therapist $therapist, string $subject, array $lines, string $action): void
     {
         $therapist->user->notify(new PlatformNotification('billing', $subject, $lines, $action, route('therapist.subscription'), $subject, essential: true));
+    }
+
+    /**
+     * Leaves out the lines that do not apply.
+     *
+     * @param  list<string|null>  $lines
+     * @return list<string>
+     */
+    private function lines(array $lines): array
+    {
+        return array_values(array_filter($lines));
     }
 
     /** @param list<string> $lines */

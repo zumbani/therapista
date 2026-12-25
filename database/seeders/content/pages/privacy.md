@@ -1,7 +1,8 @@
 title: Privacy Policy
 description: How Therapista collects, uses, protects and deletes personal information under POPIA.
 ---
-*Draft prepared for launch. This policy must be completed with the company's registered details and reviewed by a South African attorney before the site opens to the public.*
+
+_Draft prepared for launch. This policy must be completed with the company's registered details and reviewed by a South African attorney before the site opens to the public._
 
 This policy explains how Therapista handles personal information under the Protection of Personal Information Act 4 of 2013 (POPIA).
 

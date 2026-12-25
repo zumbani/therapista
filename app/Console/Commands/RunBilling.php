@@ -66,7 +66,7 @@ class RunBilling extends Command
     {
         $done = 0;
 
-        foreach ($query->pluck('id') as $id) {
+        foreach ($query->pluck('id')->map(intval(...)) as $id) {
             try {
                 $work(Subscription::findOrFail($id));
                 $done++;

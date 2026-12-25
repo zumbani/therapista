@@ -70,8 +70,11 @@ class AvailabilityService
             if ($rules->isNotEmpty()) {
                 $allowed = $rules->where('weekday', $date->dayOfWeekIso)
                     ->map(fn ($rule) => [$this->at($date, $rule->start_time), $this->at($date, $rule->end_time)])->values()->all();
-                $windows = $this->intersect($windows, $allowed);
+                $windows = $this->intersect($windows, array_values($allowed));
             }
+
+            // Keyed by timestamp, because overlapping hours can offer the same start twice.
+            $day = [];
 
             foreach ($windows as [$open, $close]) {
                 for ($start = $open; $start->addMinutes($mode->duration_minutes)->lessThanOrEqualTo($close); $start = $start->addMinutes($settings->slot_interval_minutes)) {
@@ -80,14 +83,14 @@ class AvailabilityService
                     }
 
                     if (! $this->overlaps($start, $start->addMinutes($mode->duration_minutes + $buffer), $busy)) {
-                        $result[$key][$start->getTimestamp()] = $start;
+                        $day[$start->getTimestamp()] = $start;
                     }
                 }
             }
 
-            if (isset($result[$key])) {
-                ksort($result[$key]);
-                $result[$key] = array_values($result[$key]);
+            if ($day !== []) {
+                ksort($day);
+                $result[$key] = array_values($day);
             }
         }
 
@@ -131,7 +134,7 @@ class AvailabilityService
 
             foreach ($services->where('is_bookable', true) as $service) {
                 foreach ($service->modes as $mode) {
-                    $locationIds = $mode->mode === ConsultationMode::InPerson ? $service->locations->modelKeys() : [null];
+                    $locationIds = $mode->mode === ConsultationMode::InPerson ? $service->locations->pluck('id')->all() : [null];
 
                     foreach ($locationIds as $locationId) {
                         $slots = $this->slots($therapist, $service, $mode, $locationId, $from, $from->addDays(13));
@@ -172,7 +175,7 @@ class AvailabilityService
             ->get(['id', 'starts_at', 'ends_at'])
             ->map(fn ($block) => [$block->starts_at, $block->ends_at]);
 
-        return array_values([...$bookings->all(), ...$blocks->all()]);
+        return [...$bookings->all(), ...$blocks->all()];
     }
 
     /** @param list<Span> $busy */
@@ -204,6 +207,7 @@ class AvailabilityService
                     && ($row->practice_location_id === null || $row->practice_location_id === $locationId))
                 ->map(fn (TherapistWorkingHour $row) => [$this->at($date, $row->start_time), $this->at($date, $row->end_time)])
                 ->values()->all());
+        $windows = array_values($windows);
 
         foreach ($exceptions->where('is_closed', true) as $closure) {
             if ($closure->start_time === null || $closure->end_time === null) {

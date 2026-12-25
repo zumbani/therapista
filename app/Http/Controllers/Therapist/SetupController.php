@@ -108,8 +108,8 @@ class SetupController extends Controller
         ], ['disciplines.required' => 'Choose your professional discipline.']);
 
         $before = $therapist->disciplines()->pluck('disciplines.id')->sort()->values()->all();
-        $therapist->disciplines()->sync(collect($data['disciplines'])->mapWithKeys(fn (int|string $id) => [$id => ['is_primary' => (int) $id === (int) $data['primary']]]));
-        $after = collect($data['disciplines'])->map(fn ($id) => (int) $id)->sort()->values()->all();
+        $therapist->disciplines()->sync(collect((array) $data['disciplines'])->mapWithKeys(fn (int|string $id) => [$id => ['is_primary' => (int) $id === (int) $data['primary']]]));
+        $after = collect((array) $data['disciplines'])->map(fn ($id) => (int) $id)->sort()->values()->all();
 
         if ($before !== $after) {
             $this->verification->factsChanged($therapist, 'professional discipline');
@@ -332,7 +332,7 @@ class SetupController extends Controller
             foreach ($rows as $row) {
                 $scheme = $therapist->medicalSchemes()->updateOrCreate(
                     ['medical_scheme_id' => $row['medical_scheme_id']],
-                    [...collect($row)->except(['medical_scheme_id', 'plans'])->all(), 'confirmed_at' => now()],
+                    [...collect((array) $row)->except(['medical_scheme_id', 'plans'])->all(), 'confirmed_at' => now()],
                 );
                 $scheme->plans()->sync($row['plan_scope'] === 'selected' ? ($row['plans'] ?? []) : []);
             }

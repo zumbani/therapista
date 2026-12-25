@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Presenters\ArticlePresenter;
 use App\Http\Presenters\TherapistPresenter;
 use App\Models\Category;
+use App\Models\CategoryFaq;
 use App\Models\City;
 use App\Models\Discipline;
 use App\Models\MedicalScheme;
@@ -60,7 +61,7 @@ class SearchController extends Controller
             intro: $category->landing_content ?: $category->description,
             title: $category->seo_title, description: $category->seo_description ?: $category->description,
             crumbs: [['Specialisations', route('specialisations.index')], [$category->name, route('specialisations.show', $category)], ...($city ? [[$city->name, url()->current()]] : [])],
-            faqs: $category->faqs()->get(['question', 'answer'])->toArray(),
+            faqs: array_values($category->faqs()->get()->map(fn (CategoryFaq $faq) => ['question' => $faq->question, 'answer' => $faq->answer])->all()),
             featured: ['category', $category->id],
         );
     }

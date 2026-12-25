@@ -25,7 +25,7 @@ class CalendarSyncService
     {
         $integration = $booking->therapist->calendarIntegration;
 
-        if (! $this->isUsable($integration)) {
+        if ($integration === null || ! $this->isUsable($integration)) {
             return;
         }
 
@@ -85,11 +85,9 @@ class CalendarSyncService
         $this->listings->refresh($therapist);
     }
 
-    /** @phpstan-assert-if-true CalendarIntegration $integration */
-    private function isUsable(?CalendarIntegration $integration): bool
+    private function isUsable(CalendarIntegration $integration): bool
     {
-        return $integration !== null
-            && $integration->status === 'connected'
+        return $integration->status === 'connected'
             && $this->entitlements->allows($integration->therapist, Feature::GoogleCalendar);
     }
 
@@ -131,7 +129,7 @@ class CalendarSyncService
     /** @param array<string, mixed> $event */
     private function isBusy(array $event): bool
     {
-        $declined = collect($event['attendees'] ?? [])
+        $declined = collect((array) ($event['attendees'] ?? []))
             ->contains(fn (array $attendee) => ($attendee['self'] ?? false) && ($attendee['responseStatus'] ?? '') === 'declined');
 
         return ($event['status'] ?? '') !== 'cancelled'

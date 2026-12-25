@@ -13,6 +13,7 @@ final readonly class AdminResource
      * @param  class-string<Model>  $model
      * @param  array<string, string>  $columns  attribute path => heading
      * @param  Closure(): list<Field>  $fields
+     * @param  'asc'|'desc'  $direction
      * @param  list<string>  $search
      * @param  list<string>  $with
      * @param  Closure(Model, bool): void|null  $saved  Runs after saving; the flag says whether the record is new.

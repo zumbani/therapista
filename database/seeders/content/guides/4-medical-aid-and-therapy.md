@@ -2,6 +2,7 @@ title: Medical Aid and Therapy: What to Check First
 category: Costs and medical aid
 description: Why your plan matters as much as your scheme, and the questions to ask before your first appointment.
 ---
+
 "Do you take Discovery?" is a natural first question, but the answer depends on your plan. A practitioner may accept some plans and networks of a scheme and not others.
 
 ## Ask your medical aid

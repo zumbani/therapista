@@ -2,6 +2,7 @@ title: Preparing for Your First Session
 category: Starting therapy
 description: What to bring, what you may be asked, and how to feel a little more ready.
 ---
+
 Feeling nervous before a first session is common. You do not need to prepare a speech.
 
 ## Before you go

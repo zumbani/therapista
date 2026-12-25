@@ -129,8 +129,8 @@ class ResourceController extends Controller
     {
         $definition = $this->authorized($resource);
         abort_unless($definition->canMerge, 404);
-        $into = $request->validate(['into' => ['required', 'integer']])['into'];
-        $merge->merge($definition->model::query()->findOrFail($id), $definition->model::query()->findOrFail($into));
+        $into = $definition->model::query()->whereKey($request->validate(['into' => ['required', 'integer']])['into'])->firstOrFail();
+        $merge->merge($definition->model::query()->findOrFail($id), $into);
         $this->options->flush();
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Merged. The old address now redirects.']);
 
@@ -206,7 +206,7 @@ class ResourceController extends Controller
             $row->fill($attributes)->save();
 
             foreach ($fields->where('type', 'relation') as $field) {
-                $row->{$field->name}()->sync(collect($data[$field->name] ?? [])->mapWithKeys(fn ($id) => [$id => $field->pivotValues()]));
+                $row->{$field->name}()->sync(collect((array) ($data[$field->name] ?? []))->mapWithKeys(fn ($id) => [$id => $field->pivotValues()]));
             }
         });
 

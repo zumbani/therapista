@@ -70,7 +70,7 @@ final class Field
         return (new self($name, $label, 'datetime'))->rules('nullable', 'date');
     }
 
-    /** @param Closure(): list<array{value: mixed, label: string}> $options */
+    /** @param Closure(): array<int, array{value: mixed, label: string}> $options */
     public static function select(string $name, string $label, Closure $options): self
     {
         $field = (new self($name, $label, 'select'))->rules('nullable');
@@ -82,7 +82,7 @@ final class Field
     /**
      * A many-to-many relation, edited as a list of ticks.
      *
-     * @param  Closure(): list<array{value: mixed, label: string}>  $options
+     * @param  Closure(): array<int, array{value: mixed, label: string}>  $options
      * @param  array<string, mixed>  $pivot
      */
     public static function relation(string $name, string $label, Closure $options, array $pivot = []): self

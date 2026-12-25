@@ -2,6 +2,7 @@ title: Online or Face-to-Face Therapy: Which Suits You?
 category: Starting therapy
 description: The practical differences between online and in-person sessions, and when one may suit you better.
 ---
+
 Many practitioners offer both, sometimes at different fees. Check the service on their profile, because a practitioner may offer individual sessions online but see children or do assessments only at their rooms.
 
 ## Online may suit you if

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ConsultationMode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,6 +11,7 @@ class WaitingListEntry extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
+        'preferred_mode' => ConsultationMode::class,
         'consented_at' => 'datetime',
         'notified_at' => 'datetime',
     ];

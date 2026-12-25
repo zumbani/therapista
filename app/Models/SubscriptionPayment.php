@@ -42,6 +42,12 @@ class SubscriptionPayment extends Model
         return $this->belongsTo(SubscriptionPlan::class, 'subscription_plan_id');
     }
 
+    /** @return BelongsTo<Coupon, $this> */
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
+    }
+
     /** @return HasMany<PaymentTransaction, $this> */
     public function transactions(): HasMany
     {

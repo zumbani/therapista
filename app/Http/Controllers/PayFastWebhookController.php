@@ -51,6 +51,6 @@ class PayFastWebhookController extends Controller
         }
 
         return IpUtils::checkIp($ip, self::RANGES)
-            || collect(config('therapista.payfast.hosts'))->flatMap(fn (string $host) => gethostbynamel($host) ?: [])->contains($ip);
+            || collect((array) config('therapista.payfast.hosts'))->flatMap(fn (string $host) => gethostbynamel($host) ?: [])->contains($ip);
     }
 }

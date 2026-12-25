@@ -100,6 +100,10 @@ class ReportService
         return ['title' => self::REPORTS[$key], 'columns' => $columns, 'rows' => $rows, 'chart' => $chart, 'value' => $value];
     }
 
+    /**
+     * @param  literal-string  $column
+     * @return literal-string
+     */
     private function day(string $column): string
     {
         return "DATE(CONVERT_TZ({$column}, '+00:00', '+02:00'))";

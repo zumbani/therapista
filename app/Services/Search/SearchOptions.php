@@ -17,7 +17,7 @@ class SearchOptions
 {
     private const CACHE_KEY = 'search-options';
 
-    /** @return array<string, list<array<string, mixed>>> */
+    /** @return array<string, array<int, array<string, mixed>>> */
     public function all(): array
     {
         return Cache::remember(self::CACHE_KEY, now()->addHour(), fn () => [

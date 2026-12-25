@@ -15,7 +15,7 @@ interface PaymentGateway
      */
     public function checkout(SubscriptionPayment $payment, string $itemName): array;
 
-    /** @param array<string, string> $data */
+    /** @param array<int|string, string> $data */
     public function hasValidSignature(array $data): bool;
 
     /**

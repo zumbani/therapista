@@ -8,9 +8,9 @@ use App\Enums\PlanScope;
 use App\Enums\VerificationStatus;
 use App\Models\FeaturedListing;
 use App\Models\Therapist;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class TherapistSearchService
@@ -137,7 +137,11 @@ class TherapistSearchService
         });
     }
 
-    /** Mode and fee must hold for the same service, not merely the same therapist. @param Builder<Therapist> $query */
+    /**
+     * Mode and fee must hold for the same service, not merely the same therapist.
+     *
+     * @param  Builder<Therapist>  $query
+     */
     private function services(Builder $query, SearchFilters $filters): void
     {
         $modes = match ($filters->mode) {
@@ -253,6 +257,7 @@ class TherapistSearchService
             ->orderByRaw('CRC32(CONCAT(therapists.id, ?))', [now()->format('Ymd')]);
     }
 
+    /** @return literal-string */
     private function distanceSql(): string
     {
         return '(6371 * ACOS(LEAST(1, COS(RADIANS(?)) * COS(RADIANS(latitude)) * COS(RADIANS(longitude) - RADIANS(?)) + SIN(RADIANS(?)) * SIN(RADIANS(latitude)))))';

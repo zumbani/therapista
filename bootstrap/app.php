@@ -28,7 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Signature-checked in the controller instead.
         $middleware->validateCsrfTokens(except: ['webhooks/payfast']);
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
         $middleware->append(SecurityHeaders::class);
 
         $middleware->web(append: [

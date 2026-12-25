@@ -8,8 +8,10 @@ use App\Models\CmsPage;
 use App\Models\Therapist;
 use App\Services\SeoService;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 class SitemapController extends Controller
 {
@@ -35,7 +37,7 @@ class SitemapController extends Controller
     {
         $urls = [];
         $add = function (string $loc, mixed $date = null) use (&$urls): void {
-            $urls[] = ['loc' => $loc, 'lastmod' => $date === null ? null : date('Y-m-d', strtotime((string) $date))];
+            $urls[] = ['loc' => $loc, 'lastmod' => $date === null ? null : Carbon::parse($date)->format('Y-m-d')];
         };
 
         foreach (['home', 'therapists.index', 'specialisations.index', 'medical-aid.index', 'join', 'match', 'resources.index', 'contact'] as $name) {
@@ -61,19 +63,19 @@ class SitemapController extends Controller
         $count = 'COUNT(DISTINCT practice_locations.therapist_id) total';
 
         $groups = [
-            [$places->clone()->groupBy('provinces.slug')->selectRaw("provinces.slug a, {$count}"), fn (object $row) => route('locations.show', $row->a)],
-            [$places->clone()->groupBy('provinces.slug', 'cities.slug')->selectRaw("provinces.slug a, cities.slug b, {$count}"), fn (object $row) => route('locations.show', [$row->a, $row->b])],
+            [$places->clone()->groupBy('provinces.slug')->selectRaw("provinces.slug a, {$count}"), fn (stdClass $row) => route('locations.show', $row->a)],
+            [$places->clone()->groupBy('provinces.slug', 'cities.slug')->selectRaw("provinces.slug a, cities.slug b, {$count}"), fn (stdClass $row) => route('locations.show', [$row->a, $row->b])],
             [$places->clone()->join('therapist_category', 'therapist_category.therapist_id', '=', 'practice_locations.therapist_id')->join('categories', 'categories.id', '=', 'therapist_category.category_id')
                 ->where('categories.is_active', true)->where('categories.is_searchable', true)
-                ->groupBy('categories.slug', 'cities.slug')->selectRaw("categories.slug a, cities.slug b, {$count}"), fn (object $row) => route('specialisations.show', [$row->a, $row->b])],
+                ->groupBy('categories.slug', 'cities.slug')->selectRaw("categories.slug a, cities.slug b, {$count}"), fn (stdClass $row) => route('specialisations.show', [$row->a, $row->b])],
             [$places->clone()->join('therapist_disciplines', 'therapist_disciplines.therapist_id', '=', 'practice_locations.therapist_id')->join('disciplines', 'disciplines.id', '=', 'therapist_disciplines.discipline_id')
-                ->groupBy('disciplines.slug', 'cities.slug')->selectRaw("disciplines.slug a, cities.slug b, {$count}"), fn (object $row) => route('disciplines.show', [$row->a, $row->b])],
+                ->groupBy('disciplines.slug', 'cities.slug')->selectRaw("disciplines.slug a, cities.slug b, {$count}"), fn (stdClass $row) => route('disciplines.show', [$row->a, $row->b])],
             [DB::table('therapist_category')->joinSub($listed->clone()->select('id'), 'listed', 'listed.id', '=', 'therapist_category.therapist_id')->join('categories', 'categories.id', '=', 'therapist_category.category_id')
-                ->where('categories.is_active', true)->where('categories.is_searchable', true)->groupBy('categories.slug')->selectRaw('categories.slug a, COUNT(*) total'), fn (object $row) => route('specialisations.show', $row->a)],
+                ->where('categories.is_active', true)->where('categories.is_searchable', true)->groupBy('categories.slug')->selectRaw('categories.slug a, COUNT(*) total'), fn (stdClass $row) => route('specialisations.show', $row->a)],
             [DB::table('therapist_disciplines')->joinSub($listed->clone()->select('id'), 'listed', 'listed.id', '=', 'therapist_disciplines.therapist_id')->join('disciplines', 'disciplines.id', '=', 'therapist_disciplines.discipline_id')
-                ->groupBy('disciplines.slug')->selectRaw('disciplines.slug a, COUNT(*) total'), fn (object $row) => route('disciplines.show', $row->a)],
+                ->groupBy('disciplines.slug')->selectRaw('disciplines.slug a, COUNT(*) total'), fn (stdClass $row) => route('disciplines.show', $row->a)],
             [DB::table('therapist_medical_schemes')->joinSub($listed->clone()->where('medical_aid_acceptance', '!=', 'no')->select('id'), 'listed', 'listed.id', '=', 'therapist_medical_schemes.therapist_id')->join('medical_schemes', 'medical_schemes.id', '=', 'therapist_medical_schemes.medical_scheme_id')
-                ->where('medical_schemes.is_active', true)->groupBy('medical_schemes.slug')->selectRaw('medical_schemes.slug a, COUNT(*) total'), fn (object $row) => route('medical-aid.show', $row->a)],
+                ->where('medical_schemes.is_active', true)->groupBy('medical_schemes.slug')->selectRaw('medical_schemes.slug a, COUNT(*) total'), fn (stdClass $row) => route('medical-aid.show', $row->a)],
         ];
 
         foreach ($groups as [$query, $url]) {

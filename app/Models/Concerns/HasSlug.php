@@ -14,7 +14,7 @@ trait HasSlug
                 return;
             }
 
-            $base = Str::slug((string) ($model->name ?? $model->title)) ?: Str::lower(Str::random(8));
+            $base = Str::slug((string) ($model->getAttribute('name') ?? $model->getAttribute('title'))) ?: Str::lower(Str::random(8));
             $slug = $base;
 
             for ($n = 2; static::query()->where('slug', $slug)->whereKeyNot($model->getKey() ?? 0)->exists(); $n++) {

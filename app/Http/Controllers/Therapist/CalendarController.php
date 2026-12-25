@@ -107,7 +107,7 @@ class CalendarController extends Controller
             'hours.*.practice_location_id' => ['nullable', 'integer', Rule::exists('practice_locations', 'id')->where('therapist_id', $therapist->id)->whereNull('deleted_at')],
         ], ['hours.*.end_time.after' => 'The end time must be after the start time.']);
 
-        foreach (collect($data['hours'])->groupBy('weekday') as $periods) {
+        foreach (collect((array) $data['hours'])->groupBy('weekday') as $periods) {
             $sorted = $periods->sortBy('start_time')->values();
 
             foreach ($sorted->skip(1) as $i => $period) {

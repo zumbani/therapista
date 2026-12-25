@@ -72,6 +72,7 @@ const show = (cell: string | number | boolean | null) =>
         <TableBox v-if="rows.data.length" class="mt-6">
             <thead>
                 <tr>
+                    <th>No.</th>
                     <th v-for="column in columns" :key="column">
                         {{ column }}
                     </th>
@@ -79,6 +80,7 @@ const show = (cell: string | number | boolean | null) =>
             </thead>
             <tbody>
                 <tr v-for="row in rows.data" :key="row.id">
+                    <td class="tabular-nums">{{ row.id }}</td>
                     <td v-for="(cell, index) in row.cells" :key="index">
                         <Link
                             v-if="index === 0"

@@ -1,6 +1,7 @@
 title: About Therapista
 description: Therapista helps people in South Africa find qualified therapists and wellness professionals, online or face-to-face.
 ---
+
 Finding the right person to talk to should not be the hardest part of asking for help.
 
 Therapista is a South African marketplace for therapists and wellness professionals. You can search by what you need, where you are, how you would like to meet, what you can afford and which medical aid plan you belong to. Then you contact the practitioner directly.

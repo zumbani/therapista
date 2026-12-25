@@ -53,7 +53,7 @@ class SubscriptionEntitlementService
             return $override->is_enabled ? $override->limit_value : 0;
         }
 
-        $planId = $therapist->subscription?->subscription_plan_id ?? $this->widestPublicPlan()?->id;
+        $planId = $therapist->subscription->subscription_plan_id ?? $this->widestPublicPlan()?->id;
 
         return $planId === null ? 0 : $this->planLimit($planId, $feature);
     }

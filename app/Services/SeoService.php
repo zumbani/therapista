@@ -59,7 +59,7 @@ class SeoService
     {
         $location = $therapist->locations->first();
 
-        return array_filter([
+        return [
             '@context' => 'https://schema.org',
             '@type' => 'ProfilePage',
             'mainEntity' => array_filter([
@@ -76,7 +76,7 @@ class SeoService
                     'address' => ['@type' => 'PostalAddress', 'addressLocality' => $location->city->name, 'addressRegion' => $location->province->name, 'addressCountry' => 'ZA'],
                 ],
             ]),
-        ]);
+        ];
     }
 
     /**

@@ -1,6 +1,7 @@
 title: Emergency Help
 description: Crisis and emergency numbers in South Africa. Therapista is not an emergency service.
 ---
+
 **Therapista is not an emergency service.** Practitioners listed here may not see your message for a day or more.
 
 ## If someone is in immediate danger

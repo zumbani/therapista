@@ -7,6 +7,9 @@ return [
     // Version recorded with every consent. Change it when the legal text changes.
     'terms_version' => '2026-12',
 
+    // The web server or load balancer in front of the application, separated by commas.
+    'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1'),
+
     'payfast' => [
         'sandbox' => env('PAYFAST_SANDBOX', true),
         'merchant_id' => env('PAYFAST_MERCHANT_ID'),

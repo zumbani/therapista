@@ -2,6 +2,7 @@ title: Understanding Therapy: What It Is and What to Expect
 category: Starting therapy
 description: What happens in therapy, how long it can take, and what a therapist can and cannot do.
 ---
+
 Therapy is a structured conversation with a trained professional. People go for many reasons: a difficult period, a relationship that is not working, a loss, or a pattern they would like to change. You do not need a diagnosis, and you do not need to be in crisis.
 
 ## What happens in a session

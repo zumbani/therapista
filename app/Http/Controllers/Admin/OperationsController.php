@@ -167,7 +167,7 @@ class OperationsController extends Controller
         Gate::authorize(Permission::ManageSettings->value);
 
         return Inertia::render('admin/Settings', [
-            'groups' => collect(config('therapista.settings'))->map(fn (array $definition, string $key) => [...$definition, 'key' => $key, 'value' => $settings->get($key)])->groupBy('group'),
+            'groups' => collect((array) config('therapista.settings'))->map(fn (array $definition, string $key) => [...$definition, 'key' => $key, 'value' => $settings->get($key)])->groupBy('group'),
         ]);
     }
 
@@ -211,7 +211,7 @@ class OperationsController extends Controller
 
         return Inertia::render('admin/Staff', [
             'staff' => User::role(array_map(fn (Role $role) => $role->value, Role::staff()))->with('roles')->orderBy('name')->get()->map(fn (User $user) => [
-                'id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->roles->first()?->name, 'two_factor' => $user->hasEnabledTwoFactorAuthentication(), 'last_login' => $user->last_login_at?->diffForHumans(),
+                'id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->getRoleNames()->first(), 'two_factor' => $user->hasEnabledTwoFactorAuthentication(), 'last_login' => $user->last_login_at?->diffForHumans(),
             ]),
             'roles' => array_map(fn (Role $role) => ['value' => $role->value, 'label' => Str::headline($role->value), 'permissions' => array_map(fn (Permission $p) => $p->value, $role->permissions())], Role::staff()),
         ]);

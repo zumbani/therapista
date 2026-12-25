@@ -37,6 +37,8 @@ class BookingPresenter
         $therapist = $booking->therapist;
         $showAddress = $booking->location !== null && ($booking->status->isAgreed() || ! $booking->location->hide_address);
 
+        $visitTo = $showAddress ? $booking->location : null;
+
         return [
             ...$this->summary($booking),
             'therapist' => [
@@ -46,8 +48,8 @@ class BookingPresenter
                 'slug' => $therapist->is_listed ? $therapist->slug : null,
             ],
             'location_name' => $booking->location?->name,
-            'address' => $showAddress ? $booking->location?->fullAddress() : null,
-            'directions' => $showAddress ? $booking->location?->directions : null,
+            'address' => $visitTo?->fullAddress(),
+            'directions' => $visitTo?->directions,
             'online_instructions' => $booking->mode === ConsultationMode::Online && $booking->status->isAgreed()
                 ? $therapist->bookingSettings?->online_instructions : null,
             'payment_arrangements' => $therapist->payment_arrangements,

@@ -41,7 +41,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ResourceRegistry
 {
-    /** @var array<string, resource>|null */
+    /** @var array<string, AdminResource>|null */
     private ?array $resources = null;
 
     public function find(string $key): AdminResource
@@ -49,7 +49,7 @@ class ResourceRegistry
         return $this->all()[$key] ?? throw new NotFoundHttpException;
     }
 
-    /** @return array<string, resource> */
+    /** @return array<string, AdminResource> */
     public function all(): array
     {
         return $this->resources ??= collect([
@@ -57,7 +57,7 @@ class ResourceRegistry
         ])->keyBy('key')->all();
     }
 
-    /** @return list<resource> */
+    /** @return list<AdminResource> */
     private function taxonomy(): array
     {
         $reference = Permission::ManageReferenceData;
@@ -102,7 +102,7 @@ class ResourceRegistry
         ];
     }
 
-    /** @return list<resource> */
+    /** @return list<AdminResource> */
     private function medicalAid(): array
     {
         $reference = Permission::ManageReferenceData;
@@ -134,7 +134,7 @@ class ResourceRegistry
         ];
     }
 
-    /** @return list<resource> */
+    /** @return list<AdminResource> */
     private function locations(): array
     {
         $reference = Permission::ManageReferenceData;
@@ -165,7 +165,7 @@ class ResourceRegistry
         ];
     }
 
-    /** @return list<resource> */
+    /** @return list<AdminResource> */
     private function content(): array
     {
         $content = Permission::ManageContent;
@@ -198,7 +198,7 @@ class ResourceRegistry
         ];
     }
 
-    /** @return list<resource> */
+    /** @return list<AdminResource> */
     private function commercial(): array
     {
         $billing = Permission::ManageSubscriptions;

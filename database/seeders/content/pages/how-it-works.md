@@ -1,6 +1,7 @@
 title: How Therapista Works
 description: Search, compare and contact therapists in South Africa. How enquiries, bookings, fees, medical aid and verification work.
 ---
+
 ## 1. Tell us what you are looking for
 
 Search by concern, profession, place, language, fee, consultation mode or medical aid plan. Not sure where to start? [Answer a few practical questions](/find-your-match) and we will suggest practitioners. We do not ask about your medical history.

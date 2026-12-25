@@ -83,7 +83,7 @@ class BookingController extends Controller
             'decline_reschedule' => $this->bookings->declineReschedule($booking, $user),
             'reschedule' => $this->bookings->rescheduleByTherapist($booking, CarbonImmutable::parse($data['starts_at'], config('therapista.timezone')), $user),
             'complete' => $this->bookings->complete($booking, $user),
-            'no_show' => $this->bookings->markNoShow($booking, $user),
+            default => $this->bookings->markNoShow($booking, $user),
         };
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Appointment updated.']);
 

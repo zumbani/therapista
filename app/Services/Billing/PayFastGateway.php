@@ -138,7 +138,7 @@ class PayFastGateway implements PaymentGateway
         ]);
     }
 
-    /** @param array<string, string> $data */
+    /** @param array<int|string, string> $data */
     private function sign(array $data): string
     {
         $passphrase = (string) config('therapista.payfast.passphrase');
@@ -146,7 +146,7 @@ class PayFastGateway implements PaymentGateway
         return md5($this->encode($data).($passphrase === '' ? '' : '&passphrase='.urlencode($passphrase)));
     }
 
-    /** @param array<string, string> $data */
+    /** @param array<int|string, string> $data */
     private function encode(array $data): string
     {
         return implode('&', array_map(

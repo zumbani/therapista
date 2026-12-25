@@ -1,7 +1,8 @@
 title: Terms and Conditions
 description: The terms for using Therapista as a client or as a listed practitioner.
 ---
-*Draft prepared for launch. These terms must be reviewed by a South African attorney before the site opens to the public.*
+
+_Draft prepared for launch. These terms must be reviewed by a South African attorney before the site opens to the public._
 
 ## 1. What Therapista is
 

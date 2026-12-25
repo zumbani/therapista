@@ -79,7 +79,7 @@ class BookingController extends Controller
         abort_unless($therapist->is_listed, 404);
         $botCheck->ensureHuman($request);
         $data = $request->validated();
-        $service = $therapist->services()->with('modes')->findOrFail($data['service_id']);
+        $service = $therapist->services()->with('modes')->whereKey($data['service_id'])->firstOrFail();
 
         $booking = $this->bookings->create(
             $therapist, $service, ConsultationMode::from($data['mode']),
@@ -146,7 +146,7 @@ class BookingController extends Controller
             'body' => ['required', 'string', 'min:10', 'max:1500'],
             'display_name' => ['required', 'string', 'max:60'],
         ]);
-        $reviews->submit($booking, $data, $request->user());
+        $reviews->submit($booking, (int) $data['rating'], $data['body'], $data['display_name'], $request->user());
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Thank you. Your review will appear once it has been checked.']);
 
         return redirect($booking->manageUrl());

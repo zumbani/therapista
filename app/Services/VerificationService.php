@@ -97,7 +97,7 @@ class VerificationService
     }
 
     /**
-     * @param  array{register_checked: bool, qualification_checked: bool, title_checked: bool, expires_on?: string|null, message_to_therapist?: string|null, internal_notes?: string|null}  $data
+     * @param  array<string, mixed>  $data
      */
     public function decide(TherapistVerification $verification, VerificationStatus $decision, array $data, User $reviewer): void
     {

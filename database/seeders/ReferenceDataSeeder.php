@@ -150,7 +150,7 @@ class ReferenceDataSeeder extends Seeder
             ]);
 
             if ($category->wasRecentlyCreated) {
-                $category->types()->sync(array_map(fn (string $letter) => $ids[$letter], str_split($letters)));
+                $category->types()->sync(array_values(array_intersect_key($ids, array_flip(str_split($letters)))));
             }
         }
     }

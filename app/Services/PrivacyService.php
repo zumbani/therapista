@@ -33,7 +33,7 @@ class PrivacyService
         private readonly AuditLogger $audit,
     ) {}
 
-    /** @param array{name: string, email: string, type: string, details?: string|null} $data */
+    /** @param array<string, string|null> $data name, email, type and details, already validated */
     public function open(array $data, ?User $user): DataSubjectRequest
     {
         $request = DataSubjectRequest::create([

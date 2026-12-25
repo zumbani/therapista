@@ -2,6 +2,7 @@ title: Therapy Approaches Explained in Plain Language
 category: Understanding approaches
 description: Short explanations of CBT, EMDR, psychodynamic therapy, play therapy and other approaches you will see on profiles.
 ---
+
 Practitioners list the approaches they use. You do not have to choose one yourself, but it can help to know what the words mean.
 
 - **Cognitive behavioural therapy (CBT)** looks at how thoughts, feelings and actions affect each other. It is usually structured and includes tasks between sessions.

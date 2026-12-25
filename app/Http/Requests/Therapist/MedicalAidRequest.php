@@ -40,7 +40,7 @@ class MedicalAidRequest extends FormRequest
                 return;
             }
 
-            $schemes = MedicalSchemePlan::whereIn('id', collect($this->input('schemes', []))->pluck('plans')->flatten()->filter())->pluck('medical_scheme_id', 'id');
+            $schemes = MedicalSchemePlan::whereIn('id', collect((array) $this->input('schemes', []))->pluck('plans')->flatten()->filter())->pluck('medical_scheme_id', 'id');
 
             foreach ($this->input('schemes', []) as $index => $row) {
                 foreach ($row['plans'] ?? [] as $plan) {

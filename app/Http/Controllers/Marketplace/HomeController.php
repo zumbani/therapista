@@ -26,10 +26,6 @@ class HomeController extends Controller
 {
     public function __invoke(TherapistSearchService $search, TherapistPresenter $presenter, ArticlePresenter $articles, SearchOptions $options, SeoService $seo, Settings $settings, BotCheck $botCheck): Response
     {
-        $cards = fn (Builder $query) => $query->with(TherapistSearchService::CARD_RELATIONS)
-            ->orderByDesc('profile_score')->orderByRaw('CRC32(CONCAT(id, ?))', [now()->format('Ymd')])->limit(4)->get()
-            ->map(fn (Therapist $therapist) => $presenter->card($therapist))->all();
-
         // Shared by every visitor and cheap to be five minutes behind.
         $content = Cache::remember('homepage', now()->addMinutes(5), fn () => [
             'popularCategories' => Category::public()->where('is_popular', true)->orderBy('sort_order')->get(['name', 'slug', 'icon', 'description'])->toArray(),
@@ -41,9 +37,9 @@ class HomeController extends Controller
                 'count' => Therapist::listed()->whereHas('locations', fn (Builder $q) => $q->where('province_id', $province->id)->where('is_active', true))->count(),
             ])->all(),
             'schemes' => MedicalScheme::where('is_active', true)->where('is_popular', true)->orderBy('sort_order')->get(['short_name', 'slug'])->toArray(),
-            'online' => $cards(Therapist::listed()->where('offers_online', true)),
-            'inPerson' => $cards(Therapist::listed()->where('offers_in_person', true)),
-            'medicalAid' => $cards(Therapist::listed()->where('medical_aid_acceptance', '!=', 'no')->has('medicalSchemes')),
+            'online' => $this->cards($presenter, Therapist::listed()->where('offers_online', true)),
+            'inPerson' => $this->cards($presenter, Therapist::listed()->where('offers_in_person', true)),
+            'medicalAid' => $this->cards($presenter, Therapist::listed()->where('medical_aid_acceptance', '!=', 'no')->has('medicalSchemes')),
             'faqs' => Faq::where('is_active', true)->where('audience', 'clients')->orderBy('sort_order')->get(['question', 'answer'])->toArray(),
             'articles' => BlogPost::published()->with(['category', 'therapist'])->latest('published_at')->limit(3)->get()->map($articles->card(...))->all(),
         ]);
@@ -65,5 +61,18 @@ class HomeController extends Controller
                 ],
             ),
         ]);
+    }
+
+    /**
+     * Four complete profiles, in an order that changes every day so that everyone gets a turn.
+     *
+     * @param  Builder<Therapist>  $query
+     * @return array<int, mixed>
+     */
+    private function cards(TherapistPresenter $presenter, Builder $query): array
+    {
+        return $query->with(TherapistSearchService::CARD_RELATIONS)
+            ->orderByDesc('profile_score')->orderByRaw('CRC32(CONCAT(id, ?))', [now()->format('Ymd')])->limit(4)->get()
+            ->map(fn (Therapist $therapist) => $presenter->card($therapist))->all();
     }
 }

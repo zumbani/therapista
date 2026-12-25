@@ -22,15 +22,14 @@ class ReviewService
         return $booking->status === BookingStatus::Completed && $booking->review()->doesntExist() && $booking->ends_at->greaterThan(now()->subDays(60));
     }
 
-    /** @param array{rating: int, body: string, display_name: string} $data */
-    public function submit(Booking $booking, array $data, ?User $user): TherapistReview
+    public function submit(Booking $booking, int $rating, string $body, string $displayName, ?User $user): TherapistReview
     {
         if (! $this->canReview($booking)) {
             throw new BookingException('A review can only be left once, within 60 days of a completed appointment.');
         }
 
         return $booking->review()->create([
-            ...$data, 'therapist_id' => $booking->therapist_id, 'user_id' => $user?->id, 'status' => ReviewStatus::Pending,
+            'rating' => $rating, 'body' => $body, 'display_name' => $displayName, 'therapist_id' => $booking->therapist_id, 'user_id' => $user?->id, 'status' => ReviewStatus::Pending,
         ]);
     }
 
