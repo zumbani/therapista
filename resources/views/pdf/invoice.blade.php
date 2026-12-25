@@ -17,6 +17,7 @@
     </style>
 </head>
 <body>
+    <img src="data:image/png;base64,{{ base64_encode((string) file_get_contents(public_path('images/logo/therapista.png'))) }}" alt="Therapista" style="height: 58px; margin-bottom: 24px">
     <h1>{{ $company['vat'] ? 'Tax invoice' : 'Invoice' }}</h1>
     <p class="muted">{{ $invoice->number }}</p>
     <table class="meta">
