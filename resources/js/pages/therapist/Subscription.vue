@@ -113,7 +113,7 @@ const send = () => {
         title="Package and billing"
         description="Your package decides which tools you have. It never changes your place in search results."
     >
-        <div class="grid gap-10">
+        <div class="grid grid-cols-1 gap-10">
             <p v-if="!subscription" class="rounded-lg bg-mist p-4">
                 Choose a package to list your practice.
                 <template v-if="setup.submitted"

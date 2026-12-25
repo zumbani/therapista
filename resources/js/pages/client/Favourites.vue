@@ -15,6 +15,7 @@ defineProps<{ therapists: Card[] }>();
         description="Only you can see this list. The practitioners are not told."
     >
         <div v-if="therapists.length" class="grid gap-5 xl:grid-cols-2">
+            <h2 class="sr-only">Practitioners</h2>
             <TherapistCard
                 v-for="item in therapists"
                 :key="item.id"

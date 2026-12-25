@@ -260,6 +260,7 @@ const sorts = computed(() =>
                         class="grid gap-4 rounded-2xl bg-clay-soft/50 p-4"
                         aria-label="Featured practitioners"
                     >
+                        <h2 class="sr-only">Featured practitioners</h2>
                         <p class="text-sm text-muted-foreground">
                             Featured practitioners pay for this position. It
                             does not change the order of the results below.
@@ -272,6 +273,7 @@ const sorts = computed(() =>
                             featured
                         />
                     </section>
+                    <h2 class="sr-only">Results</h2>
                     <TherapistCard
                         v-for="item in results.data"
                         :key="item.id"

@@ -590,7 +590,7 @@ const save = () =>
                     >
                         <strong>Verified by Therapista</strong
                         ><template v-if="therapist.verified_on">
-                            on {{ therapist.verified_on }}</template
+                            in {{ therapist.verified_on }}</template
                         >. We checked the registration, qualifications and
                         professional title against documents and the public
                         register. This is not a guarantee of treatment quality

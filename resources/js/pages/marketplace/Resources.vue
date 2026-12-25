@@ -46,6 +46,7 @@ defineProps<{
             v-if="posts.data.length"
             class="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
         >
+            <h2 class="sr-only">Articles</h2>
             <ArticleTile
                 v-for="item in posts.data"
                 :key="item.slug"

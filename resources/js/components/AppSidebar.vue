@@ -314,7 +314,7 @@ const groups = computed<NavGroup[]>(() => {
             <Link
                 href="/dashboard"
                 class="px-2 group-data-[collapsible=icon]:px-0"
-                aria-label="Dashboard"
+                aria-label="Therapista dashboard"
             >
                 <AppLogo class="group-data-[collapsible=icon]:hidden" />
                 <span

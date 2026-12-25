@@ -8,7 +8,9 @@ defineProps<{ title?: string; description?: string }>();
 
 <template>
     <div class="flex min-h-svh flex-col items-center bg-mist px-4 py-10">
-        <Link href="/" aria-label="Therapista home"><AppLogo /></Link>
+        <header>
+            <Link href="/" aria-label="Therapista home"><AppLogo /></Link>
+        </header>
         <main class="panel mt-8 w-full max-w-md sm:p-8">
             <h1 class="display text-2xl">{{ title }}</h1>
             <p v-if="description" class="mt-1 text-sm text-muted-foreground">

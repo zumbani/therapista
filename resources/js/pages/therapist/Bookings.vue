@@ -93,7 +93,9 @@ const showHistory = () =>
                                 :label="item.status_label"
                             />
                         </div>
-                        <BookingActions :booking="item" class="mt-4" brief />
+                        <div class="mt-4">
+                            <BookingActions :booking="item" brief />
+                        </div>
                     </li>
                 </ul>
             </section>

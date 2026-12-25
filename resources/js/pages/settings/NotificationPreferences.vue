@@ -15,6 +15,7 @@ const save = () =>
 
 <template>
     <Head title="Notification settings" />
+    <h1 class="sr-only">Notification settings</h1>
     <form class="space-y-6" @submit.prevent="save">
         <Heading
             variant="small"

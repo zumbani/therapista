@@ -10,6 +10,7 @@ import EmptyState from '@/components/site/EmptyState.vue';
 import PageShell from '@/components/site/PageShell.vue';
 import TableBox from '@/components/site/TableBox.vue';
 import { Button } from '@/components/ui/button';
+import { addDays, shortDate } from '@/lib/dates';
 import type { Option } from '@/types';
 
 const props = defineProps<{
@@ -39,14 +40,33 @@ const show = () =>
 const exportUrl = (format: string) =>
     `/admin/reports/${report.value}/export?format=${format}&from=${props.from}&to=${props.to}`;
 
-const points = computed(() =>
+// Daily reports leave out empty days. On the line they count as zero.
+function everyDay() {
+    const totals = new Map(
+        props.report.rows.map((row) => [
+            row[0],
+            Number(row[props.report.value]),
+        ]),
+    );
+    const days = [];
+
+    for (let date = props.from; date <= props.to; date = addDays(date, 1)) {
+        days.push({ label: shortDate(date), value: totals.get(date) ?? 0 });
+    }
+
+    return days;
+}
+
+const byRow = () =>
     props.report.rows.map((row) => ({
         label: row
             .slice(0, props.report.value)
             .filter((cell) => typeof cell === 'string')
             .join(', '),
         value: Number(row[props.report.value]),
-    })),
+    }));
+const points = computed(() =>
+    props.report.chart === 'line' ? everyDay() : byRow(),
 );
 </script>
 
@@ -77,7 +97,13 @@ const points = computed(() =>
             <Button type="submit">Show</Button>
         </form>
         <template v-if="props.report.rows.length">
-            <section v-if="props.report.chart" class="panel mt-8">
+            <section
+                v-if="
+                    props.report.chart &&
+                    points.some((point) => point.value > 0)
+                "
+                class="panel mt-8"
+            >
                 <h2 class="mb-4 font-semibold">
                     {{ props.report.columns[props.report.value] }}
                 </h2>

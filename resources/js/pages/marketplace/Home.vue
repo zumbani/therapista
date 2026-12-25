@@ -87,7 +87,7 @@ const rows = [
             aria-hidden="true"
         >
             <WindingPath
-                class="absolute -top-10 right-0 h-[34rem] translate-x-1/3 opacity-60 sm:translate-x-16 sm:opacity-100 xl:right-[calc(50%-40rem)] xl:translate-x-0"
+                class="absolute -top-10 right-0 hidden h-[34rem] sm:block sm:translate-x-16 xl:right-[calc(50%-40rem)] xl:translate-x-0"
             />
         </div>
         <div class="shell relative pt-14 pb-10 sm:pt-24">

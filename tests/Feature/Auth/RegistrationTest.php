@@ -27,7 +27,11 @@ class RegistrationTest extends TestCase
     public function test_new_users_can_register()
     {
         $response = $this->post(route('register.store'), [
-            'name' => 'Test User',
+            'account_type' => 'client',
+            'first_name' => 'Test',
+            'last_name' => 'User',
+            'terms' => true,
+            'privacy' => true,
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',

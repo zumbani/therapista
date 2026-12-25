@@ -64,6 +64,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
+            // Some errors happen before the middleware has shared what the layout needs,
+            // and a failing database must not break the page that says something failed.
+            if (Inertia::getShared('auth') === null) {
+                Inertia::share(rescue(
+                    fn () => app(HandleInertiaRequests::class)->share($request),
+                    fn () => HandleInertiaRequests::withoutDatabase(),
+                    report: false,
+                ));
+            }
+
             return Inertia::render('Error', [
                 'status' => $response->getStatusCode(),
                 'message' => $exception instanceof HttpExceptionInterface && $response->getStatusCode() === 403 ? $exception->getMessage() : null,

@@ -175,7 +175,7 @@ const saveBlock = () =>
                                         type="time"
                                         :label="`${day.label} from`"
                                         hide-label
-                                        class="w-32"
+                                        class="w-36"
                                     />
                                     <span class="text-sm">to</span>
                                     <TextField
@@ -183,7 +183,7 @@ const saveBlock = () =>
                                         type="time"
                                         :label="`${day.label} until`"
                                         hide-label
-                                        class="w-32"
+                                        class="w-36"
                                     />
                                     <SelectField
                                         class="min-w-52 flex-1 sm:max-w-72"

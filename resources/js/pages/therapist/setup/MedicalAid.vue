@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
-import { ChevronDown, X } from '@lucide/vue';
+import { ChevronDown } from '@lucide/vue';
 import { computed } from 'vue';
 import AreaField from '@/components/form/AreaField.vue';
 import CheckField from '@/components/form/CheckField.vue';
@@ -197,14 +197,6 @@ const save = () =>
                                     >{{ summary(row) }}</span
                                 >
                             </span>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                :aria-label="`Remove ${find(row.medical_scheme_id)?.short_name}`"
-                                @click.prevent="form.schemes.splice(index, 1)"
-                                ><X
-                            /></Button>
                             <ChevronDown
                                 class="size-5 text-muted-foreground transition-transform group-open:rotate-180"
                                 aria-hidden="true"
@@ -311,6 +303,16 @@ const save = () =>
                                     :maxlength="1000"
                                 />
                             </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                class="justify-self-start"
+                                @click="form.schemes.splice(index, 1)"
+                                >Remove
+                                {{
+                                    find(row.medical_scheme_id)?.short_name
+                                }}</Button
+                            >
                         </div>
                     </details>
                 </div>

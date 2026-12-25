@@ -23,6 +23,7 @@ defineProps<{ related: Card[]; seo: Seo }>();
             ><Link href="/therapists">Find a therapist</Link></Button
         >
         <div v-if="related.length" class="mt-10 grid gap-5 md:grid-cols-3">
+            <h2 class="sr-only">Others who may suit you</h2>
             <TherapistCard
                 v-for="item in related"
                 :key="item.id"

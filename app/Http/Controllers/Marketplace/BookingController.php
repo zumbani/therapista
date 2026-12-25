@@ -23,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -157,10 +158,10 @@ class BookingController extends Controller
         $ownsBooking = $request->user() !== null && $booking->user_id === $request->user()->id;
 
         // The link is signed for the manage page and carried along to its actions.
-        $signed = $request->has('signature') && hash_equals(
-            (string) parse_url($booking->manageUrl(), PHP_URL_QUERY),
-            http_build_query(['expires' => $request->input('expires'), 'signature' => $request->input('signature')]),
-        );
+        // Checking the signature itself keeps older emails working after a reschedule.
+        $signed = $request->has('signature') && URL::hasValidSignature(Request::create(
+            route('bookings.manage', $booking).'?'.http_build_query($request->only(['expires', 'signature'])),
+        ));
 
         abort_unless($ownsBooking || $signed, 403, 'This booking link is not valid or has expired.');
     }

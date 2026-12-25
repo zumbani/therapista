@@ -117,6 +117,7 @@ const searchUrl = computed(
                 {{ relaxed.map((key) => wishes[key]).join(' and ') }}.
             </p>
             <div class="mt-8 grid gap-5 lg:grid-cols-2">
+                <h2 class="sr-only">Practitioners</h2>
                 <TherapistCard
                     v-for="item in matches.data"
                     :key="item.id"

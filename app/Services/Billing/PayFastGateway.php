@@ -150,7 +150,7 @@ class PayFastGateway implements PaymentGateway
     private function encode(array $data): string
     {
         return implode('&', array_map(
-            fn (string $key, string $value) => $key.'='.urlencode(trim($value)),
+            fn (int|string $key, string $value) => $key.'='.urlencode(trim($value)),
             array_keys($data),
             $data,
         ));

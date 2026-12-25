@@ -13,7 +13,9 @@ defineProps<{ title: string; description?: string; narrow?: boolean }>();
     >
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <slot name="above" />
+                <div v-if="$slots.above" class="mb-2">
+                    <slot name="above" />
+                </div>
                 <h1 class="display text-3xl">{{ title }}</h1>
                 <p
                     v-if="description"

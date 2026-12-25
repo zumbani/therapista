@@ -33,7 +33,7 @@ const previous = computed(() => props.setup.steps[index.value - 1]);
                 Step {{ index + 1 }} of {{ setup.steps.length }}
             </p>
         </template>
-        <div class="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
             <nav aria-label="Profile steps">
                 <ol
                     class="flex gap-1 overflow-x-auto pb-2 lg:sticky lg:top-6 lg:flex-col lg:pb-0"

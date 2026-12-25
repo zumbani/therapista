@@ -6,7 +6,7 @@ defineProps<{ comparison: PlanComparison }>();
 </script>
 
 <template>
-    <div class="overflow-x-auto rounded-xl border bg-card">
+    <div class="overflow-x-auto rounded-xl border bg-card" tabindex="0">
         <table class="w-full min-w-lg text-left text-sm">
             <caption class="sr-only">
                 What each package includes

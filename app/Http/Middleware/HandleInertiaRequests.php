@@ -29,6 +29,29 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * What the public layout needs when nothing else can be loaded.
+     *
+     * @return array<string, mixed>
+     */
+    public static function withoutDatabase(): array
+    {
+        $settings = fn (string $key) => config('therapista.settings')[$key]['default'];
+
+        return [
+            'name' => config('app.name'),
+            'auth' => ['user' => null, 'area' => null, 'permissions' => [], 'unread' => 0],
+            'features' => null,
+            'site' => [
+                'email' => $settings('contact.email'),
+                'phone' => $settings('contact.phone'),
+                'suicide_line' => $settings('crisis.suicide_line'),
+                'mental_health_line' => $settings('crisis.mental_health_line'),
+            ],
+            'sidebarOpen' => true,
+        ];
+    }
+
+    /**
      * Define the props that are shared by default.
      *
      * @see https://inertiajs.com/shared-data

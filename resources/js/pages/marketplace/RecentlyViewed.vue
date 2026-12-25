@@ -21,6 +21,7 @@ defineProps<{ therapists: Card[]; seo: Seo }>();
             >
         </div>
         <div v-if="therapists.length" class="mt-8 grid gap-5 lg:grid-cols-2">
+            <h2 class="sr-only">Practitioners</h2>
             <TherapistCard
                 v-for="item in therapists"
                 :key="item.id"

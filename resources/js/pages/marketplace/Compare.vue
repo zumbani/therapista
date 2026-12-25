@@ -122,7 +122,10 @@ function remove(therapist: TherapistProfile) {
             >
         </EmptyState>
         <template v-else>
-            <div class="mt-8 overflow-x-auto rounded-xl border bg-card">
+            <div
+                class="mt-8 overflow-x-auto rounded-xl border bg-card"
+                tabindex="0"
+            >
                 <table class="w-full text-left text-sm">
                     <caption class="sr-only">
                         Practitioners side by side
