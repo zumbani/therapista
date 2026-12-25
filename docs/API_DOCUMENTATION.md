@@ -8,46 +8,59 @@ Dates are formatted for `Africa/Johannesburg` and amounts are formatted in rand.
 
 ## `GET /therapists`
 
-| Parameter | Values |
-|---|---|
-| `name` | Words from the practitioner's name |
-| `discipline`, `specialisation`, `language`, `for` | One slug, or several separated by commas. `for` is the client group. |
-| `province`, `city`, `suburb` | Slug. Ignored when `mode=online`, because online sessions have no location. |
-| `radius` | `5`, `10`, `25`, `50` or `100` km around the city or suburb |
-| `mode` | `online`, `in_person` or `both` |
-| `medical_aid` | `1` for anyone who accepts medical aid |
-| `scheme` | Scheme slug |
-| `plan` | Plan number from `/medical-schemes` |
-| `registered_with` | Council abbreviation, such as `HPCSA` |
-| `gender` | `female`, `male` or `non-binary` |
-| `min_fee`, `max_fee` | Whole rand |
-| `accepting`, `verified`, `bookable` | `1` |
-| `available` | `today` or `week` |
-| `sort` | `relevance`, `nearest`, `fee_low`, `fee_high`, `newest`, `verified` or `available` |
-| `page`, `per_page` | `per_page` is 1 to 50, normally 12 |
+| Parameter                                         | Values                                                                             |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `name`                                            | Words from the practitioner's name                                                 |
+| `discipline`, `specialisation`, `language`, `for` | One slug, or several separated by commas. `for` is the client group.               |
+| `province`, `city`, `suburb`                      | Slug. Ignored when `mode=online`, because online sessions have no location.        |
+| `radius`                                          | `5`, `10`, `25`, `50` or `100` km around the city or suburb                        |
+| `mode`                                            | `online`, `in_person` or `both`                                                    |
+| `medical_aid`                                     | `1` for anyone who accepts medical aid                                             |
+| `scheme`                                          | Scheme slug                                                                        |
+| `plan`                                            | Plan number from `/medical-schemes`                                                |
+| `registered_with`                                 | Council abbreviation, such as `HPCSA`                                              |
+| `gender`                                          | `female`, `male` or `non-binary`                                                   |
+| `min_fee`, `max_fee`                              | Whole rand                                                                         |
+| `accepting`, `verified`, `bookable`               | `1`                                                                                |
+| `available`                                       | `today` or `week`                                                                  |
+| `sort`                                            | `relevance`, `nearest`, `fee_low`, `fee_high`, `newest`, `verified` or `available` |
+| `page`, `per_page`                                | `per_page` is 1 to 50, normally 12                                                 |
 
 Unknown slugs are ignored, so old links keep working. `meta.filters` shows which filters were applied.
 
 ```json
 {
-  "data": [{
-    "id": 1,
-    "slug": "naledi-mokoena-johannesburg",
-    "name": "Naledi Mokoena",
-    "title": "Clinical Psychologist",
-    "verified": true,
-    "discipline": "Clinical Psychologist",
-    "specialisations": ["Anxiety / Panic", "CBT"],
-    "location": "Rosebank, Johannesburg",
-    "online": true,
-    "in_person": true,
-    "fee_from": "R1,000",
-    "medical_aid": { "acceptance": "selected", "schemes": ["Discovery Health", "GEMS"], "more": 0, "match": null },
-    "can_book": true,
-    "next_available": "Mon 28 Dec, 09:00",
-    "url": "https://therapista.co.za/therapists/naledi-mokoena-johannesburg"
-  }],
-  "meta": { "current_page": 1, "last_page": 18, "per_page": 1, "total": 18, "filters": {} }
+    "data": [
+        {
+            "id": 1,
+            "slug": "naledi-mokoena-johannesburg",
+            "name": "Naledi Mokoena",
+            "title": "Clinical Psychologist",
+            "verified": true,
+            "discipline": "Clinical Psychologist",
+            "specialisations": ["Anxiety / Panic", "CBT"],
+            "location": "Rosebank, Johannesburg",
+            "online": true,
+            "in_person": true,
+            "fee_from": "R1,000",
+            "medical_aid": {
+                "acceptance": "selected",
+                "schemes": ["Discovery Health", "GEMS"],
+                "more": 0,
+                "match": null
+            },
+            "can_book": true,
+            "next_available": "Mon 28 Dec, 09:00",
+            "url": "https://therapista.co.za/therapists/naledi-mokoena-johannesburg"
+        }
+    ],
+    "meta": {
+        "current_page": 1,
+        "last_page": 18,
+        "per_page": 1,
+        "total": 18,
+        "filters": {}
+    }
 }
 ```
 
@@ -69,12 +82,12 @@ Each returns `data` as a list of `value` and `label`. Medical schemes also hold 
 
 ## Errors
 
-| Code | Meaning |
-|---|---|
-| `404` | No such practitioner or list |
+| Code  | Meaning                                    |
+| ----- | ------------------------------------------ |
+| `404` | No such practitioner or list               |
 | `422` | A parameter is invalid. `errors` names it. |
-| `429` | Too many requests |
-| `503` | Maintenance |
+| `429` | Too many requests                          |
+| `503` | Maintenance                                |
 
 ## Payment notifications
 

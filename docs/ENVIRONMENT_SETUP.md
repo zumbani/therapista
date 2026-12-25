@@ -2,13 +2,13 @@
 
 ## What you need
 
-| | Version used to build this |
-|---|---|
-| PHP | 8.3, with `bcmath curl gd intl mbstring mysql redis xml zip` |
-| Composer | 2 |
-| Node.js | 22 |
-| MySQL | 8.0 |
-| Redis | 7 |
+|          | Version used to build this                                   |
+| -------- | ------------------------------------------------------------ |
+| PHP      | 8.3, with `bcmath curl gd intl mbstring mysql redis xml zip` |
+| Composer | 2                                                            |
+| Node.js  | 22                                                           |
+| MySQL    | 8.0                                                          |
+| Redis    | 7                                                            |
 
 ## Steps
 
@@ -50,15 +50,15 @@ php artisan schedule:work
 
 `DemoSeeder` creates these, all with the password `password`. Never run it in production.
 
-| Email | What it is |
-|---|---|
-| `admin@example.com` | Administrator |
-| `verifier@example.com` | Verification administrator |
-| `support@example.com` | Support administrator |
-| `naledi@example.com` | Practitioner on Premium |
-| `themba@example.com` | Practitioner on Basic |
-| `pending@example.com` | Practitioner waiting for verification |
-| `client@example.com` | Client |
+| Email                  | What it is                            |
+| ---------------------- | ------------------------------------- |
+| `admin@example.com`    | Administrator                         |
+| `verifier@example.com` | Verification administrator            |
+| `support@example.com`  | Support administrator                 |
+| `naledi@example.com`   | Practitioner on Premium               |
+| `themba@example.com`   | Practitioner on Basic                 |
+| `pending@example.com`  | Practitioner waiting for verification |
+| `client@example.com`   | Client                                |
 
 Staff need two-factor authentication everywhere except when `APP_ENV=local`.
 
@@ -66,14 +66,14 @@ Staff need two-factor authentication everywhere except when `APP_ENV=local`.
 
 Everything below is optional in development. When a key is missing, the feature is hidden or falls back as described.
 
-| Service | Variables | Without it |
-|---|---|---|
-| PayFast | `PAYFAST_*` | Subscriptions cannot be paid for. `.env.example` lists the shared sandbox merchant. |
-| Google Calendar | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The connection option is hidden. |
-| Email | `MAIL_*` | Messages are written to `storage/logs/laravel.log`. |
-| Cloudflare Turnstile | `TURNSTILE_*` | A hidden field, a timing check and rate limits still apply. |
-| BulkSMS | `SMS_DRIVER=bulksms`, `BULKSMS_*` | Reminders go by email only. |
-| ClamAV | `CLAMAV_HOST` | Documents are marked as not scanned. |
+| Service              | Variables                                  | Without it                                                                          |
+| -------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| PayFast              | `PAYFAST_*`                                | Subscriptions cannot be paid for. `.env.example` lists the shared sandbox merchant. |
+| Google Calendar      | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The connection option is hidden.                                                    |
+| Email                | `MAIL_*`                                   | Messages are written to `storage/logs/laravel.log`.                                 |
+| Cloudflare Turnstile | `TURNSTILE_*`                              | A hidden field, a timing check and rate limits still apply.                         |
+| BulkSMS              | `SMS_DRIVER=bulksms`, `BULKSMS_*`          | Reminders go by email only.                                                         |
+| ClamAV               | `CLAMAV_HOST`                              | Documents are marked as not scanned.                                                |
 
 PayFast cannot reach `localhost`. To test a complete payment, expose the site through a tunnel and set `APP_URL` to the tunnel address. The notification address is `/webhooks/payfast`.
 

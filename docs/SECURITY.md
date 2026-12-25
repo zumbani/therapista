@@ -14,24 +14,24 @@ Create the first administrator with `php artisan therapista:admin`. No default a
 
 ## Who can do what
 
-| Role | Access |
-|---|---|
-| Administrator | Everything |
-| Verification administrator | Practitioner profiles and verification documents |
-| Support administrator | Accounts, bookings and support messages. No documents, payments changes or settings. |
-| Practitioner | Their own profile, enquiries, bookings and invoices |
-| Client | Their own bookings, enquiries and saved practitioners |
+| Role                       | Access                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------ |
+| Administrator              | Everything                                                                           |
+| Verification administrator | Practitioner profiles and verification documents                                     |
+| Support administrator      | Accounts, bookings and support messages. No documents, payments changes or settings. |
+| Practitioner               | Their own profile, enquiries, bookings and invoices                                  |
+| Client                     | Their own bookings, enquiries and saved practitioners                                |
 
 Permissions are checked on the server for each request. Policies stop one practitioner from opening another's records, and tests cover this.
 
 ## Personal information
 
-| Information | Protection |
-|---|---|
-| Messages in enquiries and bookings, practitioner notes | Encrypted in the database |
-| Calendar and payment tokens, payment notifications | Encrypted in the database |
-| Verification documents | Private disk with random names. Every view is recorded. |
-| Card details | Never reach Therapista. PayFast holds them. |
+| Information                                            | Protection                                              |
+| ------------------------------------------------------ | ------------------------------------------------------- |
+| Messages in enquiries and bookings, practitioner notes | Encrypted in the database                               |
+| Calendar and payment tokens, payment notifications     | Encrypted in the database                               |
+| Verification documents                                 | Private disk with random names. Every view is recorded. |
+| Card details                                           | Never reach Therapista. PayFast holds them.             |
 
 A message to a therapist can reveal someone's health. For that reason messages are left out of emails, calendar entries, logs and exports, and administrators cannot read them in the booking screens. Forms ask clients not to include detailed medical information.
 
@@ -54,15 +54,15 @@ The PayFast address ranges in `config/therapista.php` **could not be confirmed a
 
 ## POPIA
 
-| Requirement | What exists | What you must do |
-|---|---|---|
-| Information Officer | Name and address in Settings, shown in the privacy policy | Appoint one and register with the Information Regulator |
-| Consent | Recorded with purpose, version and time | Update `terms_version` when the text changes |
-| Access and correction | People download their data or send a request. Staff see the due date. | Answer within 30 days |
-| Deletion | Accounts are anonymised. Invoices and bookings are kept without contact details where the law needs them. | Decide with a lawyer how long to keep them |
-| Retention | Enquiries are deleted after 24 months and booking messages after 12, set in Settings | Confirm the periods |
-| Operators | Listed in the privacy policy | Sign agreements with PayFast, the host, and the email, SMS and backup providers |
-| Information outside South Africa | Mentioned in the privacy policy | Check where each provider stores data |
+| Requirement                      | What exists                                                                                               | What you must do                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Information Officer              | Name and address in Settings, shown in the privacy policy                                                 | Appoint one and register with the Information Regulator                         |
+| Consent                          | Recorded with purpose, version and time                                                                   | Update `terms_version` when the text changes                                    |
+| Access and correction            | People download their data or send a request. Staff see the due date.                                     | Answer within 30 days                                                           |
+| Deletion                         | Accounts are anonymised. Invoices and bookings are kept without contact details where the law needs them. | Decide with a lawyer how long to keep them                                      |
+| Retention                        | Enquiries are deleted after 24 months and booking messages after 12, set in Settings                      | Confirm the periods                                                             |
+| Operators                        | Listed in the privacy policy                                                                              | Sign agreements with PayFast, the host, and the email, SMS and backup providers |
+| Information outside South Africa | Mentioned in the privacy policy                                                                           | Check where each provider stores data                                           |
 
 The terms, privacy policy and other legal pages are **drafts written for this project. An attorney must review them before launch.**
 
@@ -78,12 +78,12 @@ The terms, privacy policy and other legal pages are **drafts written for this pr
 
 ## Regular work
 
-| How often | What |
-|---|---|
-| Weekly | Read failed jobs, refused notifications and staff actions in the audit log |
-| Monthly | `composer audit` and `npm audit`, server updates, a restore test |
-| Every quarter | Remove staff who no longer need access |
-| Every January | Review medical schemes and plans |
+| How often     | What                                                                       |
+| ------------- | -------------------------------------------------------------------------- |
+| Weekly        | Read failed jobs, refused notifications and staff actions in the audit log |
+| Monthly       | `composer audit` and `npm audit`, server updates, a restore test           |
+| Every quarter | Remove staff who no longer need access                                     |
+| Every January | Review medical schemes and plans                                           |
 
 ## Reporting a problem
 

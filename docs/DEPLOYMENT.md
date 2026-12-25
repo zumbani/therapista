@@ -1,17 +1,17 @@
 # Deployment
 
-These steps have not been run on a real server. The nginx file passed a syntax check, a backup was restored with the restore script, and the release script was checked for syntax only. Try the whole thing on a staging server first.
+The release script was run twice in a test folder, including migrations, seeding, the backup before migrating and the switch to the new version. A backup was restored with the restore script, and the nginx file passed a syntax check. The rest, such as certificates, supervisor and cron, **has not been run on a real server**. Try the whole thing on a staging server first.
 
 ## Before you start
 
-| You need | For |
-|---|---|
-| Ubuntu 24.04 server, 2 CPUs and 4 GB memory or more | Everything |
-| DNS for `therapista.co.za` and `www` | The site and its certificate |
-| PayFast merchant account with **tokenization** and a passphrase switched on | Subscriptions |
-| An email provider, with SPF, DKIM and DMARC set for the domain | Confirmations and reminders |
-| Storage outside this server, S3-compatible | Backups |
-| Google Cloud project with the Calendar API and a consent screen | Calendar connection. Google may need weeks to verify it, so apply early. |
+| You need                                                                    | For                                                                      |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Ubuntu 24.04 server, 2 CPUs and 4 GB memory or more                         | Everything                                                               |
+| DNS for `therapista.co.za` and `www`                                        | The site and its certificate                                             |
+| PayFast merchant account with **tokenization** and a passphrase switched on | Subscriptions                                                            |
+| An email provider, with SPF, DKIM and DMARC set for the domain              | Confirmations and reminders                                              |
+| Storage outside this server, S3-compatible                                  | Backups                                                                  |
+| Google Cloud project with the Calendar API and a consent screen             | Calendar connection. Google may need weeks to verify it, so apply early. |
 
 ## 1. Install the software
 
@@ -77,12 +77,12 @@ Without `BACKUP_S3_BUCKET`, backups stay on the same server and are lost with it
 
 ## 5. Install the server files
 
-| From | To |
-|---|---|
-| `deploy/php/therapista.ini` | `/etc/php/8.3/fpm/conf.d/99-therapista.ini` |
-| `deploy/supervisor/therapista.conf` | `/etc/supervisor/conf.d/therapista.conf` |
-| `deploy/cron/therapista` | `/etc/cron.d/therapista`, after step 6 |
-| `deploy/nginx/therapista.conf` | `/etc/nginx/sites-available/therapista.conf` |
+| From                                | To                                           |
+| ----------------------------------- | -------------------------------------------- |
+| `deploy/php/therapista.ini`         | `/etc/php/8.3/fpm/conf.d/99-therapista.ini`  |
+| `deploy/supervisor/therapista.conf` | `/etc/supervisor/conf.d/therapista.conf`     |
+| `deploy/cron/therapista`            | `/etc/cron.d/therapista`, after step 6       |
+| `deploy/nginx/therapista.conf`      | `/etc/nginx/sites-available/therapista.conf` |
 
 ## 6. Make the first release
 
@@ -140,19 +140,20 @@ For a real restore, put the site in maintenance mode, back up what is left, load
 
 ## Monitoring
 
-| What | How |
-|---|---|
-| Is the site up | Point an outside monitor, such as UptimeRobot, at `https://therapista.co.za/up` |
-| Database, Redis, queue, scheduler, failed jobs, payments, backups | Checked hourly. Problems go to `OPS_ALERT_EMAIL` and show under Admin, Health. |
-| Errors | `storage/logs`. For grouped alerts, add a service such as Sentry or Laravel Nightwatch. None is installed. |
-| Processor, memory, disk | Your host's alerts. Warn at 80% disk use. |
-| Slow queries | `slow_query_log = 1` and `long_query_time = 1` in MySQL |
+| What                                                              | How                                                                                                        |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Is the site up                                                    | Point an outside monitor, such as UptimeRobot, at `https://therapista.co.za/up`                            |
+| Database, Redis, queue, scheduler, failed jobs, payments, backups | Checked hourly. Problems go to `OPS_ALERT_EMAIL` and show under Admin, Health.                             |
+| Errors                                                            | `storage/logs`. For grouped alerts, add a service such as Sentry or Laravel Nightwatch. None is installed. |
+| Processor, memory, disk                                           | Your host's alerts. Warn at 80% disk use.                                                                  |
+| Slow queries                                                      | `slow_query_log = 1` and `long_query_time = 1` in MySQL                                                    |
 
 The hourly check runs on this server, so it cannot report that the server itself is down. The outside monitor is not optional.
 
 ## Launch checklist
 
 **Business and legal**
+
 - [ ] An attorney has reviewed the terms, privacy policy and other legal pages
 - [ ] Information Officer appointed, registered, and entered in Settings
 - [ ] Company name, address and VAT number entered in Settings
@@ -162,6 +163,7 @@ The hourly check runs on this server, so it cannot report that the server itself
 - [ ] Medical scheme plans updated for the new year
 
 **Server**
+
 - [ ] Domain and HTTPS work, and `www` redirects
 - [ ] `APP_DEBUG=false` and `APP_ENV=production`
 - [ ] Admin, Health shows no critical problem
@@ -170,6 +172,7 @@ The hourly check runs on this server, so it cannot report that the server itself
 - [ ] Email arrives in Gmail and Outlook, not in spam
 
 **The site**
+
 - [ ] Administrator uses two-factor authentication
 - [ ] No demo accounts exist
 - [ ] A test practitioner registered, uploaded documents and was verified

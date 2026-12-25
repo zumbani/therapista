@@ -6,18 +6,18 @@ The brief asks for SpaDays and FunQuest to be inspected first. Neither repositor
 
 ## Technology
 
-| Part | Choice |
-|---|---|
-| Backend | PHP 8.3, Laravel 13.49 |
-| Pages | Inertia 3, Vue 3 and TypeScript, rendered on the server for public pages |
-| Styling | Tailwind CSS 4, with Reka UI for accessible menus and dialogs |
-| Build | Vite 8 through vite-plus. Wayfinder generates typed links. |
-| Data | MySQL 8. Redis for cache, sessions and queues. |
-| Sign-in | Laravel Fortify: passwords, two-factor codes, passkeys, email confirmation |
-| Permissions | spatie/laravel-permission |
-| Payments | PayFast behind a `PaymentGateway` interface |
-| Documents | dompdf for invoices, openspout for Excel, intervention/image for photos |
-| Backups | spatie/laravel-backup |
+| Part        | Choice                                                                     |
+| ----------- | -------------------------------------------------------------------------- |
+| Backend     | PHP 8.3, Laravel 13.49                                                     |
+| Pages       | Inertia 3, Vue 3 and TypeScript, rendered on the server for public pages   |
+| Styling     | Tailwind CSS 4, with Reka UI for accessible menus and dialogs              |
+| Build       | Vite 8 through vite-plus. Wayfinder generates typed links.                 |
+| Data        | MySQL 8. Redis for cache, sessions and queues.                             |
+| Sign-in     | Laravel Fortify: passwords, two-factor codes, passkeys, email confirmation |
+| Permissions | spatie/laravel-permission                                                  |
+| Payments    | PayFast behind a `PaymentGateway` interface                                |
+| Documents   | dompdf for invoices, openspout for Excel, intervention/image for photos    |
+| Backups     | spatie/laravel-backup                                                      |
 
 Exact versions are in `composer.lock` and `package-lock.json`.
 
@@ -89,28 +89,28 @@ Notifications, calendar changes and payment notifications go through the Redis q
 
 Photos are resized during the upload, not in the queue as the brief suggests, so the practitioner sees the result immediately. Daily statistics are counted as they happen, so there is no separate aggregation job.
 
-| When | What |
-|---|---|
-| Every 5 minutes | Heartbeats for the scheduler and the queue |
+| When             | What                                                                   |
+| ---------------- | ---------------------------------------------------------------------- |
+| Every 5 minutes  | Heartbeats for the scheduler and the queue                             |
 | Every 10 minutes | Appointment reminders, closing past appointments, next available times |
-| Every 15 minutes | Google Calendar import |
-| Hourly | Renewals, payment retries and grace periods; health check |
-| 01:00 to 01:30 | Backups |
-| 02:30 | Registration reminders, expired verifications, data retention |
+| Every 15 minutes | Google Calendar import                                                 |
+| Hourly           | Renewals, payment retries and grace periods; health check              |
+| 01:00 to 01:30   | Backups                                                                |
+| 02:30            | Registration reminders, expired verifications, data retention          |
 
 ## Research
 
 Read on 25 December 2026 unless noted.
 
-| Topic | Source |
-|---|---|
-| Registered medical schemes | Council for Medical Schemes, Annual Report 2025/26 |
-| Scheme plans | 2026 guides. The address is stored with each scheme. |
-| Crisis numbers | sadag.org |
-| Privacy | Protection of Personal Information Act and its regulations as amended in April 2025 |
-| Soulvyns | Home page. Free listing, enhanced from R150 a month, full platform R500 a month with payments and video. Filters by medical aid and cost. |
-| TherapyRoute | Home page. Filters for issue, profession, client group and language. Results favour verified and nearby. |
-| Therapist Directory South Africa | Home page. 75 categories and featured adverts. |
+| Topic                            | Source                                                                                                                                    |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Registered medical schemes       | Council for Medical Schemes, Annual Report 2025/26                                                                                        |
+| Scheme plans                     | 2026 guides. The address is stored with each scheme.                                                                                      |
+| Crisis numbers                   | sadag.org                                                                                                                                 |
+| Privacy                          | Protection of Personal Information Act and its regulations as amended in April 2025                                                       |
+| Soulvyns                         | Home page. Free listing, enhanced from R150 a month, full platform R500 a month with payments and video. Filters by medical aid and cost. |
+| TherapyRoute                     | Home page. Filters for issue, profession, client group and language. Results favour verified and nearby.                                  |
+| Therapist Directory South Africa | Home page. 75 categories and featured adverts.                                                                                            |
 
 Only home pages of these three were read, and the international platforms named in the brief were not reviewed. No text, images or branding were copied.
 
