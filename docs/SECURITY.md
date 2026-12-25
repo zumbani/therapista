@@ -1,0 +1,90 @@
+# Security and privacy
+
+This describes what is built, what someone must still do, and what to do when something goes wrong. It is not legal advice.
+
+## Accounts
+
+- Passwords are hashed with bcrypt. In production they need at least 12 characters and are checked against known leaks.
+- Staff must use two-factor authentication before the administration area opens. Practitioners and clients may use two-factor codes or passkeys.
+- Email addresses must be confirmed before an account can be used.
+- Sign-in allows five attempts a minute for each address and account.
+- Suspended accounts are signed out on their next request.
+
+Create the first administrator with `php artisan therapista:admin`. No default account exists.
+
+## Who can do what
+
+| Role | Access |
+|---|---|
+| Administrator | Everything |
+| Verification administrator | Practitioner profiles and verification documents |
+| Support administrator | Accounts, bookings and support messages. No documents, payments changes or settings. |
+| Practitioner | Their own profile, enquiries, bookings and invoices |
+| Client | Their own bookings, enquiries and saved practitioners |
+
+Permissions are checked on the server for each request. Policies stop one practitioner from opening another's records, and tests cover this.
+
+## Personal information
+
+| Information | Protection |
+|---|---|
+| Messages in enquiries and bookings, practitioner notes | Encrypted in the database |
+| Calendar and payment tokens, payment notifications | Encrypted in the database |
+| Verification documents | Private disk with random names. Every view is recorded. |
+| Card details | Never reach Therapista. PayFast holds them. |
+
+A message to a therapist can reveal someone's health. For that reason messages are left out of emails, calendar entries, logs and exports, and administrators cannot read them in the booking screens. Forms ask clients not to include detailed medical information.
+
+**Losing `APP_KEY` makes the encrypted fields unreadable.** Keep a copy in a password manager, separate from the backups. To change it, put the old key in `APP_PREVIOUS_KEYS`.
+
+## The web application
+
+- A content security policy allows scripts only from the site itself and Turnstile.
+- Forms have CSRF protection. The PayFast address is the one exception, with its own checks.
+- Uploads are checked by content, limited in size, renamed and optionally scanned. Photos are re-encoded, which removes hidden location data.
+- Public forms have rate limits, a hidden field and a timing check. Turnstile is optional.
+- Exported spreadsheets neutralise cells that would run as formulas.
+- Sensitive actions by staff are recorded in the audit log.
+
+## Payments
+
+A notification must come from a PayFast address, carry a valid signature and name our merchant number. The job then asks PayFast to confirm it and compares the amount. Each is stored once, so repeats do nothing. Returning to the "thank you" page never activates a subscription.
+
+The PayFast address ranges in `config/therapista.php` **could not be confirmed against PayFast's documentation**. Compare them before launch. Set `PAYFAST_IP_RANGES` if they differ. Refused notifications appear in the audit log as `payfast.notification_refused`.
+
+## POPIA
+
+| Requirement | What exists | What you must do |
+|---|---|---|
+| Information Officer | Name and address in Settings, shown in the privacy policy | Appoint one and register with the Information Regulator |
+| Consent | Recorded with purpose, version and time | Update `terms_version` when the text changes |
+| Access and correction | People download their data or send a request. Staff see the due date. | Answer within 30 days |
+| Deletion | Accounts are anonymised. Invoices and bookings are kept without contact details where the law needs them. | Decide with a lawyer how long to keep them |
+| Retention | Enquiries are deleted after 24 months and booking messages after 12, set in Settings | Confirm the periods |
+| Operators | Listed in the privacy policy | Sign agreements with PayFast, the host, and the email, SMS and backup providers |
+| Information outside South Africa | Mentioned in the privacy policy | Check where each provider stores data |
+
+The terms, privacy policy and other legal pages are **drafts written for this project. An attorney must review them before launch.**
+
+## If personal information may have leaked
+
+1. **Contain it.** Suspend the account or take the feature offline. `php artisan down` closes the site. Do not delete anything.
+2. **Keep evidence.** Copy the nginx logs, `storage/logs` and an export of the audit log somewhere safe. Write down times and what you did.
+3. **Close the hole.** Change exposed passwords and keys. Clear all sessions with `redis-cli -n 0 FLUSHDB` if sign-ins may be stolen. This also empties waiting queue jobs, so stop the workers and let them finish first.
+4. **Work out who is affected** and which information was involved. Treat messages to therapists as health information.
+5. **Notify.** POPIA section 22 requires notice to the Information Regulator and the people affected as soon as reasonably possible. The Information Officer decides, with legal advice.
+6. **Tell people plainly** what happened, what was exposed, what you have done and what they should do.
+7. **Review it** within two weeks and record what will change.
+
+## Regular work
+
+| How often | What |
+|---|---|
+| Weekly | Read failed jobs, refused notifications and staff actions in the audit log |
+| Monthly | `composer audit` and `npm audit`, server updates, a restore test |
+| Every quarter | Remove staff who no longer need access |
+| Every January | Review medical schemes and plans |
+
+## Reporting a problem
+
+Use the contact address on the site. Do not open a public GitHub issue about a security problem.

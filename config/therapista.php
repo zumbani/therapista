@@ -15,6 +15,8 @@ return [
         'merchant_id' => env('PAYFAST_MERCHANT_ID'),
         'merchant_key' => env('PAYFAST_MERCHANT_KEY'),
         'passphrase' => env('PAYFAST_PASSPHRASE'),
+        // Where payment notifications may come from. The addresses the hosts resolve to count as well.
+        'ip_ranges' => env('PAYFAST_IP_RANGES', '197.97.145.144/28,41.74.179.192/27,102.216.36.0/28,102.216.36.128/28,144.126.193.139/32'),
         'hosts' => ['www.payfast.co.za', 'w1w.payfast.co.za', 'w2w.payfast.co.za', 'sandbox.payfast.co.za', 'ips.payfast.co.za'],
     ],
 

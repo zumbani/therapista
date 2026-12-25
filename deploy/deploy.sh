@@ -3,8 +3,8 @@
 #   deploy.sh [branch or tag]
 set -euo pipefail
 
-REPO="https://github.com/zumbani/therapista.git"
-BASE="/var/www/therapista"
+REPO="${REPO:-https://github.com/zumbani/therapista.git}"
+BASE="${BASE:-/var/www/therapista}"
 REF="${1:-main}"
 RELEASE="$BASE/releases/$(date +%Y%m%d%H%M%S)"
 KEEP=5

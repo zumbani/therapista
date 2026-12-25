@@ -16,9 +16,6 @@ use Symfony\Component\HttpFoundation\IpUtils;
  */
 class PayFastWebhookController extends Controller
 {
-    /** Published by PayFast. DNS lookups of its hosts are checked as well. */
-    private const RANGES = ['197.97.145.144/28', '41.74.179.192/27', '102.216.36.0/28', '102.216.36.128/28', '144.126.193.139/32'];
-
     public function __invoke(Request $request, PaymentGateway $gateway, AuditLogger $audit): Response
     {
         // Read the raw body: the signature covers field order and empty values,
@@ -50,7 +47,7 @@ class PayFastWebhookController extends Controller
             return true;
         }
 
-        return IpUtils::checkIp($ip, self::RANGES)
+        return IpUtils::checkIp($ip, array_map(trim(...), explode(',', (string) config('therapista.payfast.ip_ranges'))))
             || collect((array) config('therapista.payfast.hosts'))->flatMap(fn (string $host) => gethostbynamel($host) ?: [])->contains($ip);
     }
 }
