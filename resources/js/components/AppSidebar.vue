@@ -32,7 +32,6 @@ import {
 } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -316,11 +315,11 @@ const groups = computed<NavGroup[]>(() => {
                 class="px-2 group-data-[collapsible=icon]:px-0"
                 aria-label="Therapista dashboard"
             >
-                <AppLogo class="group-data-[collapsible=icon]:hidden" />
-                <span
-                    class="hidden size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground group-data-[collapsible=icon]:flex"
-                    ><AppLogoIcon class="size-5"
-                /></span>
+                <AppLogo class="h-10 group-data-[collapsible=icon]:hidden" />
+                <AppLogo
+                    variant="mark"
+                    class="hidden h-8 group-data-[collapsible=icon]:block"
+                />
             </Link>
         </SidebarHeader>
 

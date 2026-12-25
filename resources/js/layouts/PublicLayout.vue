@@ -76,7 +76,7 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
         >
             <div class="shell flex h-16 items-center gap-6">
                 <Link href="/" aria-label="Therapista home" class="shrink-0"
-                    ><AppLogo
+                    ><AppLogo class="h-11"
                 /></Link>
                 <nav
                     class="hidden flex-1 items-center gap-1 lg:flex"
@@ -160,6 +160,7 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
 
         <footer class="mt-20 bg-deep text-deep-foreground">
             <div class="shell py-14">
+                <AppLogo variant="full" on-dark class="mb-8 h-20" />
                 <p class="max-w-3xl text-sm leading-relaxed">
                     <strong>Need help now?</strong> Therapista is not an
                     emergency service. Call
