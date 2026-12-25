@@ -56,15 +56,16 @@ class TherapistSearchService
 
     /**
      * Paid placements for a page. They are shown in their own labelled strip and
-     * never change the order of the results below.
+     * never change the order of the results below. On a search they must match it
+     * like everyone else, so nobody pays to appear for a plan they do not accept.
      *
      * @return Collection<int, Therapist>
      */
-    public function featured(string $placement, ?int $targetId = null, int $limit = 3): Collection
+    public function featured(string $placement, ?int $targetId = null, int $limit = 3, ?SearchFilters $filters = null): Collection
     {
         $ids = FeaturedListing::live($placement, $targetId)->pluck('therapist_id');
 
-        return Therapist::listed()->with(self::CARD_RELATIONS)->whereKey($ids)->inRandomOrder()->limit($limit)->get();
+        return $this->query($filters ?? new SearchFilters)->with(self::CARD_RELATIONS)->whereKey($ids)->inRandomOrder()->limit($limit)->get();
     }
 
     /** @param Builder<Therapist> $query */

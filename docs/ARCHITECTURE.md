@@ -48,7 +48,7 @@ Routes are split by audience: `web.php` (public and client account), `therapist.
 
 ### 2. Medical aid is recorded by scheme and by plan
 
-For each scheme a practitioner chooses all plans, named plans, or "please confirm". A search for a plan the practitioner has not confirmed still shows them, marked as unconfirmed, because hiding them would lose real matches and showing them as accepted would mislead. The disclaimer from the brief appears wherever medical aid does.
+For each scheme a practitioner chooses all plans, named plans, or "please confirm". A search by plan finds only practitioners who confirmed that plan or all plans. A search by scheme finds everyone who accepts the scheme and says which plans they confirmed. The disclaimer from the brief appears wherever medical aid does.
 
 Schemes and administrators are separate tables: Discovery Health (Pty) Ltd administers schemes other than Discovery's own.
 
@@ -65,7 +65,7 @@ Each service has one row per mode in `service_modes`, with its own fee and lengt
 
 ### Search
 
-`TherapistListingService` is the only code that writes the search columns on `therapists`. It runs when a profile, subscription or verification changes, and every ten minutes for "next available". Ranking never looks at what someone pays. Paid placement appears in its own strip, labelled "Featured".
+`TherapistListingService` is the only code that writes the search columns on `therapists`. It runs when a profile, subscription or verification changes, and every ten minutes for "next available". Ranking never looks at what someone pays. Paid placement appears in its own strip, labelled "Featured", and must match the same search.
 
 An online search ignores location, because the practitioner does not have to be nearby.
 
@@ -114,4 +114,4 @@ Read on 25 December 2026 unless noted.
 
 Only home pages of these three were read, and the international platforms named in the brief were not reviewed. No text, images or branding were copied.
 
-Therapista differs by filtering on the exact plan, showing how certain a medical aid match is, and booking by service and mode.
+Therapista differs by filtering on the exact plan and by booking by service and mode.

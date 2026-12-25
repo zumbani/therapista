@@ -64,7 +64,7 @@ Unknown slugs are ignored, so old links keep working. `meta.filters` shows which
 }
 ```
 
-When you filter by scheme or plan, `medical_aid.match` says how sure the answer is, for example that the practitioner accepts the scheme but has not confirmed that plan. Show it with every result. Being listed is not a guarantee of cover.
+When you filter by scheme or plan, `medical_aid.match` names the scheme, the plans the practitioner confirmed and any note on claiming. Show it with every result. Being listed is not a guarantee of cover.
 
 ## `GET /therapists/{slug}`
 

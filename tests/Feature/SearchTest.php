@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ConsultationMode;
 use App\Enums\MedicalAidAcceptance;
 use App\Enums\PlanScope;
+use App\Models\FeaturedListing;
 use App\Models\MedicalScheme;
 use App\Models\Therapist;
 use App\Services\Search\SearchFilters;
@@ -54,6 +55,19 @@ class SearchTest extends TestCase
         $this->assertSame(['Right Plan', 'Whole Scheme'], $this->names(['scheme' => 'discovery-health', 'plan' => (string) $plan->id]));
         $this->assertSame(['Never Said', 'Other Plan', 'Right Plan', 'Whole Scheme'], $this->names(['scheme' => 'discovery-health']));
         $this->assertCount(5, $this->names(['medical_aid' => '1']));
+    }
+
+    public function test_a_featured_practitioner_must_match_the_search(): void
+    {
+        $scheme = MedicalScheme::where('slug', 'discovery-health')->firstOrFail();
+        $wanted = $scheme->plans()->where('name', 'Classic Comprehensive')->firstOrFail();
+        $other = $scheme->plans()->where('name', 'KeyCare Plus')->firstOrFail();
+        $featured = $this->therapist('Paid For A Place');
+        $this->accepts($featured, 'discovery-health', PlanScope::Selected, ['KeyCare Plus']);
+        FeaturedListing::create(['therapist_id' => $featured->id, 'placement' => 'search', 'starts_at' => now()->subDay(), 'ends_at' => now()->addDay()]);
+
+        $this->get("/therapists?plan={$wanted->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('featured', 0)->etc());
+        $this->get("/therapists?plan={$other->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('featured', 1)->etc());
     }
 
     public function test_a_scheme_that_only_covers_face_to_face_does_not_match_an_online_search(): void

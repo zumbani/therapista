@@ -191,7 +191,7 @@ class SearchController extends Controller
             'options' => fn () => $this->options->all(),
             'results' => $results->through(fn (Therapist $therapist) => $this->presenter->card($therapist, $filters)),
             'featured' => $results->currentPage() === 1
-                ? $this->search->featured($featured[0] ?? 'search', $featured[1] ?? null)->map(fn (Therapist $therapist) => $this->presenter->card($therapist, $filters)) : [],
+                ? $this->search->featured($featured[0] ?? 'search', $featured[1] ?? null, filters: $filters)->map(fn (Therapist $therapist) => $this->presenter->card($therapist, $filters)) : [],
             'favourites' => $request->user()?->favourites()->pluck('therapists.id') ?? [],
             'seo' => $seo,
         ]);

@@ -25,7 +25,7 @@ What people must review:
 
 | Check                           | Result                                                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Automated tests                 | 85 passed, 761 assertions, on MySQL                                                                             |
+| Automated tests                 | 86 passed, on MySQL                                                                                             |
 | PHP static analysis, level 7    | No errors                                                                                                       |
 | TypeScript, lint and formatting | No errors                                                                                                       |
 | Concurrent booking              | Six processes tried to book one slot. One succeeded and five were refused.                                      |
