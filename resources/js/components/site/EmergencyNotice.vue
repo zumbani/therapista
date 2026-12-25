@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { LifeBuoy } from '@lucide/vue';
+import NoticeText from '@/components/content/NoticeText.vue';
+import { useContent } from '@/composables/useContent';
 
-const site = usePage().props.site;
-const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
+const page = usePage();
+const { text } = useContent(() => page.props.layout.notices);
 </script>
 
 <template>
@@ -13,13 +15,10 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
     >
         <LifeBuoy class="mt-0.5 size-5 shrink-0 text-clay" aria-hidden="true" />
         <p>
-            <strong>Therapista is not an emergency service.</strong> If someone
-            is in danger, call <a href="tel:112" class="link">112</a> or go to
-            the nearest emergency department. The Suicide Crisis Helpline is
-            <a :href="dial(site.suicide_line)" class="link whitespace-nowrap">{{
-                site.suicide_line
-            }}</a
-            >. <Link href="/emergency-help" class="link">More numbers</Link>
+            <strong>{{ text('emergency.title') }}</strong>{{ ' '
+            }}<NoticeText :text="text('emergency.text')" link-class="link" />
+            {{ ' '
+            }}<Link href="/emergency-help" class="link">More numbers</Link>
         </p>
     </aside>
 </template>

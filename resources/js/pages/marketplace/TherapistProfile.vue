@@ -27,6 +27,7 @@ import PersonAvatar from '@/components/site/PersonAvatar.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
 import VerifiedBadge from '@/components/site/VerifiedBadge.vue';
 import { Button } from '@/components/ui/button';
+import { useContent } from '@/composables/useContent';
 import type {
     Challenge,
     Seo,
@@ -57,6 +58,7 @@ const props = defineProps<{
 
 const user = computed(() => usePage().props.auth.user);
 const url = computed(() => `/therapists/${props.therapist.slug}`);
+const notices = useContent(() => usePage().props.layout.notices);
 const isWaiting = ref(false);
 const numbers = ref<Record<string, string>>({});
 const contactFailed = ref(false);
@@ -424,8 +426,7 @@ const save = () =>
                         {{ therapist.payment_arrangements }}
                     </p>
                     <p class="mt-3 text-sm text-muted-foreground">
-                        You pay the practitioner directly. Therapista does not
-                        collect consultation fees.
+                        {{ notices.text('payment.profile') }}
                     </p>
                 </section>
 

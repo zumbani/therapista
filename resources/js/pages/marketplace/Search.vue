@@ -31,6 +31,8 @@ const props = defineProps<{
     landing: {
         heading: string;
         intro: string;
+        image?: string | null;
+        image_alt?: string;
         faqs: { question: string; answer: string }[];
     } | null;
     filters: Filters;
@@ -163,6 +165,12 @@ const sorts = computed(() =>
             v-if="landing?.intro"
             class="prose mt-3 max-w-3xl text-muted-foreground"
             v-html="landing.intro"
+        />
+        <img
+            v-if="landing?.image"
+            :src="landing.image"
+            :alt="landing.image_alt"
+            class="mt-6 max-h-80 w-full rounded-2xl object-cover"
         />
 
         <div class="mt-8 grid gap-10 lg:grid-cols-[17.5rem_minmax(0,1fr)]">

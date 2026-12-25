@@ -1,8 +1,13 @@
+<script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
+import { useContent } from '@/composables/useContent';
+
+const page = usePage();
+const { text } = useContent(() => page.props.layout.notices);
+</script>
+
 <template>
     <p class="rounded-xl bg-clay-soft/60 p-4 text-sm leading-relaxed">
-        Medical aid information is supplied by the practitioner and is provided
-        for general guidance. Benefits, authorisations, provider networks and
-        reimbursement depend on your individual scheme and plan. Please confirm
-        your benefits directly with your medical aid before your appointment.
+        {{ text('medical_aid.text') }}
     </p>
 </template>

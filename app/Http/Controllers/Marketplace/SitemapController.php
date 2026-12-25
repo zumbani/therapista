@@ -52,7 +52,7 @@ class SitemapController extends Controller
             $add(route('resources.show', $post), $post->updated_at);
         }
 
-        foreach (CmsPage::where('is_published', true)->get(['slug', 'updated_at']) as $page) {
+        foreach (CmsPage::published()->get(['slug', 'updated_at']) as $page) {
             $add(url($page->slug), $page->updated_at);
         }
 

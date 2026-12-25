@@ -18,6 +18,8 @@ final readonly class AdminResource
      * @param  list<string>  $with
      * @param  Closure(Model, bool): void|null  $saved  Runs after saving; the flag says whether the record is new.
      * @param  Closure(Model): string|null  $deleteBlocker  Returns why a record cannot be deleted, or an empty string.
+     * @param  Closure(Model): array<string, string>|null  $check  Problems that depend on the record as a whole, keyed by field.
+     * @param  Closure(Model): string|null  $address  Where the record appears on the site.
      */
     public function __construct(
         public string $key,
@@ -37,5 +39,7 @@ final readonly class AdminResource
         public ?Closure $deleteBlocker = null,
         public ?string $help = null,
         public bool $canCreate = true,
+        public ?Closure $check = null,
+        public ?Closure $address = null,
     ) {}
 }

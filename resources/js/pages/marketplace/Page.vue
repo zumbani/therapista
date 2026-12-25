@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import DraftNotice from '@/components/content/DraftNotice.vue';
 import Accordion from '@/components/marketplace/Accordion.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
 import { Button } from '@/components/ui/button';
 import type { Seo } from '@/types';
 
 const props = defineProps<{
-    page: { title: string; slug: string; body: string; updated: string | null };
+    page: {
+        title: string;
+        slug: string;
+        body: string;
+        updated: string | null;
+        image: string | null;
+        image_alt: string;
+        is_draft: boolean;
+    };
     faqs: { question: string; answer: string; audience: string }[];
     seo: Seo;
 }>();
@@ -32,6 +41,7 @@ const isLegal = computed(() =>
     <SeoHead :seo="seo" />
     <div class="shell pt-12">
         <article class="mx-auto max-w-3xl">
+            <DraftNotice v-if="page.is_draft" />
             <h1 class="display text-4xl sm:text-5xl">{{ page.title }}</h1>
             <p
                 v-if="isLegal && page.updated"
@@ -39,6 +49,12 @@ const isLegal = computed(() =>
             >
                 Last updated {{ page.updated }}
             </p>
+            <img
+                v-if="page.image"
+                :src="page.image"
+                :alt="page.image_alt"
+                class="mt-8 w-full rounded-2xl"
+            />
             <div class="prose mt-8" v-html="page.body" />
             <section v-for="group in groups" :key="group.key" class="mt-12">
                 <h2 class="display text-2xl">{{ group.title }}</h2>

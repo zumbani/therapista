@@ -182,6 +182,8 @@ class ResourceController extends Controller
             'resource' => ['key' => $definition->key, 'label' => $definition->label, 'singular' => $definition->singular, 'can_merge' => $definition->canMerge && $row !== null],
             'id' => $row?->getKey(),
             'title' => $row === null ? null : $this->title($row),
+            'address' => $row === null || $definition->address === null ? null : ($definition->address)($row),
+            'versions' => $row !== null && method_exists($row, 'versionList') ? $row->versionList() : [],
             'fields' => array_map(fn (Field $field) => $field->toArray(), $fields),
             'values' => $values,
             'mergeOptions' => $definition->canMerge && $row !== null
@@ -202,8 +204,15 @@ class ResourceController extends Controller
             }
         }
 
-        DB::transaction(function () use ($row, $attributes, $fields, $data) {
-            $row->fill($attributes)->save();
+        $row->fill($attributes);
+        $problems = $definition->check === null ? [] : ($definition->check)($row);
+
+        if ($problems !== []) {
+            throw ValidationException::withMessages($problems);
+        }
+
+        DB::transaction(function () use ($row, $fields, $data) {
+            $row->save();
 
             foreach ($fields->where('type', 'relation') as $field) {
                 $row->{$field->name}()->sync(collect((array) ($data[$field->name] ?? []))->mapWithKeys(fn ($id) => [$id => $field->pivotValues()]));
@@ -218,7 +227,8 @@ class ResourceController extends Controller
         $this->options->flush();
         Inertia::flash('toast', ['type' => 'success', 'message' => Str::ucfirst($definition->singular).' saved.']);
 
-        return to_route('admin.resources.index', $definition->key);
+        // Someone writing usually wants to look at the page and carry on.
+        return $definition->address === null ? to_route('admin.resources.index', $definition->key) : to_route('admin.resources.edit', [$definition->key, $row->getKey()]);
     }
 
     /**

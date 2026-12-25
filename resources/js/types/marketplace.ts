@@ -1,3 +1,52 @@
+export type ContentRow = Record<string, string>;
+
+/** What an administrator wrote for a page: the sections to show, in order, and their fields. */
+export type SiteContent = {
+    order: string[];
+    text: Record<string, Record<string, string | ContentRow[]>>;
+};
+
+export type ContentFieldDefinition = {
+    label: string;
+    type: 'text' | 'area' | 'markdown' | 'image' | 'link';
+    help?: string;
+    optional?: boolean;
+};
+export type ContentListDefinition = {
+    label: string;
+    type: 'list';
+    item: string;
+    fields: Record<string, ContentFieldDefinition>;
+};
+export type ContentSection = {
+    label: string;
+    help?: string;
+    fixed?: boolean;
+    fields: Record<string, ContentFieldDefinition | ContentListDefinition>;
+};
+
+export type MediaItem = {
+    id: number;
+    kind: 'image' | 'video' | 'document';
+    path: string;
+    url: string;
+    name: string;
+    alt: string | null;
+    width: number | null;
+    height: number | null;
+    type: string;
+    size: string;
+    captions: boolean;
+    date: string | null;
+};
+
+export type Version = {
+    id: number;
+    when: string;
+    who: string;
+    current: boolean;
+};
+
 export type Option = {
     value: string | number;
     label: string;

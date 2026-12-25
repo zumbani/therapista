@@ -81,6 +81,10 @@ class PagesTest extends TestCase
             }
         }
 
+        foreach (array_keys((array) config('content')) as $page) {
+            $this->get("/admin/website/{$page}")->assertOk();
+        }
+
         foreach (array_keys(ReportService::REPORTS) as $report) {
             $this->get("/admin/reports/{$report}")->assertOk();
         }
@@ -96,7 +100,7 @@ class PagesTest extends TestCase
         $values = [
             'therapist' => $therapist->slug, 'category' => 'anxiety-panic', 'discipline' => 'clinical-psychologists', 'province' => 'gauteng', 'city' => 'johannesburg', 'suburb' => 'rosebank-johannesburg',
             'scheme' => 'discovery-health', 'post' => 'choosing-a-therapist', 'slug' => $therapist->slug, 'list' => 'disciplines', 'step' => 'profile', 'enquiry' => Enquiry::value('uuid'),
-            'booking' => $therapist->bookings()->value('reference'), 'key' => 'revenue', 'verification' => TherapistVerification::value('id'),
+            'booking' => $therapist->bookings()->value('reference'), 'key' => 'revenue', 'page' => 'home', 'verification' => TherapistVerification::value('id'),
         ];
         $urls = [];
 
