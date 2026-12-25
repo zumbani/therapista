@@ -10,14 +10,11 @@ class FeaturedListing extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'starts_at' => 'datetime',
-            'ends_at' => 'datetime',
-            'is_active' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'is_active' => 'boolean',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

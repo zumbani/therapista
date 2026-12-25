@@ -24,28 +24,25 @@ class Therapist extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'show_telephone' => 'boolean',
-            'show_whatsapp' => 'boolean',
-            'client_status' => ClientStatus::class,
-            'medical_aid_acceptance' => MedicalAidAcceptance::class,
-            'medical_aid_updated_at' => 'datetime',
-            'status' => TherapistStatus::class,
-            'verification_status' => VerificationStatus::class,
-            'verified_at' => 'datetime',
-            'verification_expires_on' => 'date',
-            'onboarding_completed_at' => 'datetime',
-            'published_at' => 'datetime',
-            'is_listed' => 'boolean',
-            'offers_online' => 'boolean',
-            'offers_in_person' => 'boolean',
-            'can_book' => 'boolean',
-            'next_available_at' => 'datetime',
-            'listing_refreshed_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'show_telephone' => 'boolean',
+        'show_whatsapp' => 'boolean',
+        'client_status' => ClientStatus::class,
+        'medical_aid_acceptance' => MedicalAidAcceptance::class,
+        'medical_aid_updated_at' => 'datetime',
+        'status' => TherapistStatus::class,
+        'verification_status' => VerificationStatus::class,
+        'verified_at' => 'datetime',
+        'verification_expires_on' => 'date',
+        'onboarding_completed_at' => 'datetime',
+        'published_at' => 'datetime',
+        'is_listed' => 'boolean',
+        'offers_online' => 'boolean',
+        'offers_in_person' => 'boolean',
+        'can_book' => 'boolean',
+        'next_available_at' => 'datetime',
+        'listing_refreshed_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

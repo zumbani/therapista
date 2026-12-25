@@ -11,15 +11,12 @@ class Coupon extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'starts_at' => 'datetime',
-            'ends_at' => 'datetime',
-            'is_active' => 'boolean',
-            'billing_interval' => BillingInterval::class,
-        ];
-    }
+    protected $casts = [
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'is_active' => 'boolean',
+        'billing_interval' => BillingInterval::class,
+    ];
 
     /** @return BelongsTo<SubscriptionPlan, $this> */
     public function plan(): BelongsTo

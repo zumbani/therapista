@@ -11,11 +11,8 @@ class CmsPage extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_published' => 'boolean',
-            'is_system' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_published' => 'boolean',
+        'is_system' => 'boolean',
+    ];
 }

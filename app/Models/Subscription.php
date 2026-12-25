@@ -14,24 +14,21 @@ class Subscription extends Model
 
     protected $hidden = ['gateway_token'];
 
-    protected function casts(): array
-    {
-        return [
-            'billing_interval' => BillingInterval::class,
-            'pending_interval' => BillingInterval::class,
-            'status' => SubscriptionStatus::class,
-            'started_at' => 'datetime',
-            'trial_ends_at' => 'datetime',
-            'current_period_start' => 'datetime',
-            'current_period_end' => 'datetime',
-            'grace_ends_at' => 'datetime',
-            'cancel_at_period_end' => 'boolean',
-            'cancelled_at' => 'datetime',
-            'ended_at' => 'datetime',
-            'next_retry_at' => 'datetime',
-            'gateway_token' => 'encrypted',
-        ];
-    }
+    protected $casts = [
+        'billing_interval' => BillingInterval::class,
+        'pending_interval' => BillingInterval::class,
+        'status' => SubscriptionStatus::class,
+        'started_at' => 'datetime',
+        'trial_ends_at' => 'datetime',
+        'current_period_start' => 'datetime',
+        'current_period_end' => 'datetime',
+        'grace_ends_at' => 'datetime',
+        'cancel_at_period_end' => 'boolean',
+        'cancelled_at' => 'datetime',
+        'ended_at' => 'datetime',
+        'next_retry_at' => 'datetime',
+        'gateway_token' => 'encrypted',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

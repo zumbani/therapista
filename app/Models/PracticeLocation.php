@@ -13,20 +13,17 @@ class PracticeLocation extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'hide_address' => 'boolean',
-            'has_parking' => 'boolean',
-            'wheelchair_accessible' => 'boolean',
-            'near_public_transport' => 'boolean',
-            'is_primary' => 'boolean',
-            'is_active' => 'boolean',
-            'premises_type' => PremisesType::class,
-            'latitude' => 'float',
-            'longitude' => 'float',
-        ];
-    }
+    protected $casts = [
+        'hide_address' => 'boolean',
+        'has_parking' => 'boolean',
+        'wheelchair_accessible' => 'boolean',
+        'near_public_transport' => 'boolean',
+        'is_primary' => 'boolean',
+        'is_active' => 'boolean',
+        'premises_type' => PremisesType::class,
+        'latitude' => 'float',
+        'longitude' => 'float',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

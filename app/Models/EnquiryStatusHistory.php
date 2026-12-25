@@ -12,13 +12,10 @@ class EnquiryStatusHistory extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'from_status' => EnquiryStatus::class,
-            'to_status' => EnquiryStatus::class,
-        ];
-    }
+    protected $casts = [
+        'from_status' => EnquiryStatus::class,
+        'to_status' => EnquiryStatus::class,
+    ];
 
     /** @return BelongsTo<Enquiry, $this> */
     public function enquiry(): BelongsTo

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Admin\AdminResource;
 use App\Admin\Field;
-use App\Admin\Resource;
 use App\Admin\ResourceRegistry;
 use App\Http\Controllers\Controller;
 use App\Services\AuditLogger;
@@ -73,6 +73,7 @@ class ResourceController extends Controller
                 'cells' => array_map(fn (string $path) => $this->display(data_get($row, $path)), array_keys($definition->columns)),
             ]),
             'q' => $term,
+            'siblings' => array_values(array_map(fn (AdminResource $other) => ['key' => $other->key, 'label' => $other->label], array_filter($this->registry->all(), fn (AdminResource $other) => $other->section === $definition->section && $request->user()->can($other->permission->value)))),
         ]);
     }
 
@@ -137,7 +138,7 @@ class ResourceController extends Controller
     }
 
     /** @param Builder<Model> $query */
-    private function export(Resource $definition, Builder $query): StreamedResponse
+    private function export(AdminResource $definition, Builder $query): StreamedResponse
     {
         $this->audit->record("{$definition->key}.exported");
 
@@ -160,7 +161,7 @@ class ResourceController extends Controller
         return is_bool($shown) ? ($shown ? 'Yes' : 'No') : (string) $shown;
     }
 
-    private function authorized(string $key): Resource
+    private function authorized(string $key): AdminResource
     {
         $definition = $this->registry->find($key);
         Gate::authorize($definition->permission->value);
@@ -168,7 +169,7 @@ class ResourceController extends Controller
         return $definition;
     }
 
-    private function form(Resource $definition, ?Model $row): Response
+    private function form(AdminResource $definition, ?Model $row): Response
     {
         $fields = ($definition->fields)();
         $values = [];
@@ -188,7 +189,7 @@ class ResourceController extends Controller
         ]);
     }
 
-    private function save(Request $request, Resource $definition, Model $row): RedirectResponse
+    private function save(Request $request, AdminResource $definition, Model $row): RedirectResponse
     {
         $fields = collect(($definition->fields)());
         $data = $request->validate($this->rules($fields, $row));

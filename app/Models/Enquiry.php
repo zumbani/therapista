@@ -15,17 +15,14 @@ class Enquiry extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'status' => EnquiryStatus::class,
-            'preferred_mode' => ConsultationMode::class,
-            'message' => 'encrypted',
-            'is_spam' => 'boolean',
-            'consented_at' => 'datetime',
-            'read_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'status' => EnquiryStatus::class,
+        'preferred_mode' => ConsultationMode::class,
+        'message' => 'encrypted',
+        'is_spam' => 'boolean',
+        'consented_at' => 'datetime',
+        'read_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

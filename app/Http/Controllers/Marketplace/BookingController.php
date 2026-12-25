@@ -49,7 +49,7 @@ class BookingController extends Controller
 
         return Inertia::render('marketplace/Book', [
             'therapist' => $therapists->profile($therapist),
-            'preselect' => ['service' => $request->integer('service') ?: null, 'mode' => $request->string('mode')->toString() ?: null],
+            'preselect' => ['service' => $request->integer('service') ?: null, 'mode' => $request->string('mode')->toString() ?: null, 'location' => $request->integer('location') ?: null, 'starts_at' => $request->string('starts_at')->toString() ?: null],
             'client' => $request->user()?->only(['first_name', 'last_name', 'email', 'phone']),
             'paymentNotice' => NotificationCentre::PAYMENT_NOTICE,
             'challenge' => $botCheck->challenge(),

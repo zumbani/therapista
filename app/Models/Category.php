@@ -15,14 +15,11 @@ class Category extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-            'is_searchable' => 'boolean',
-            'is_popular' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_searchable' => 'boolean',
+        'is_popular' => 'boolean',
+    ];
 
     /** @return BelongsToMany<CategoryType, $this> */
     public function types(): BelongsToMany

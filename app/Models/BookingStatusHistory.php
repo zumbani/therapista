@@ -12,13 +12,10 @@ class BookingStatusHistory extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'from_status' => BookingStatus::class,
-            'to_status' => BookingStatus::class,
-        ];
-    }
+    protected $casts = [
+        'from_status' => BookingStatus::class,
+        'to_status' => BookingStatus::class,
+    ];
 
     /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo

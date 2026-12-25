@@ -14,18 +14,15 @@ class SubscriptionPayment extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'status' => PaymentStatus::class,
-            'purpose' => PaymentPurpose::class,
-            'billing_interval' => BillingInterval::class,
-            'period_start' => 'datetime',
-            'period_end' => 'datetime',
-            'last_attempt_at' => 'datetime',
-            'paid_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'status' => PaymentStatus::class,
+        'purpose' => PaymentPurpose::class,
+        'billing_interval' => BillingInterval::class,
+        'period_start' => 'datetime',
+        'period_end' => 'datetime',
+        'last_attempt_at' => 'datetime',
+        'paid_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Subscription, $this> */
     public function subscription(): BelongsTo

@@ -16,20 +16,17 @@ class TherapistMedicalScheme extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'direct_billing' => 'boolean',
-            'client_claims' => 'boolean',
-            'referral_required' => 'boolean',
-            'gp_referral_required' => 'boolean',
-            'preauthorisation_required' => 'boolean',
-            'scheme_rates_accepted' => 'boolean',
-            'plan_scope' => PlanScope::class,
-            'covered_mode' => ConsultationMode::class,
-            'confirmed_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'direct_billing' => 'boolean',
+        'client_claims' => 'boolean',
+        'referral_required' => 'boolean',
+        'gp_referral_required' => 'boolean',
+        'preauthorisation_required' => 'boolean',
+        'scheme_rates_accepted' => 'boolean',
+        'plan_scope' => PlanScope::class,
+        'covered_mode' => ConsultationMode::class,
+        'confirmed_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

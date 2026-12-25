@@ -15,15 +15,12 @@ class ServiceMode extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'mode' => ConsultationMode::class,
-            'offers_video' => 'boolean',
-            'offers_telephone' => 'boolean',
-            'offers_other_online' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'mode' => ConsultationMode::class,
+        'offers_video' => 'boolean',
+        'offers_telephone' => 'boolean',
+        'offers_other_online' => 'boolean',
+    ];
 
     /** @return BelongsTo<TherapistService, $this> */
     public function service(): BelongsTo

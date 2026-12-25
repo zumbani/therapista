@@ -16,22 +16,19 @@ class Booking extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'mode' => ConsultationMode::class,
-            'online_channel' => OnlineChannel::class,
-            'status' => BookingStatus::class,
-            'message' => 'encrypted',
-            'starts_at' => 'datetime',
-            'ends_at' => 'datetime',
-            'blocked_from' => 'datetime',
-            'blocked_until' => 'datetime',
-            'terms_accepted_at' => 'datetime',
-            'confirmed_at' => 'datetime',
-            'cancelled_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'mode' => ConsultationMode::class,
+        'online_channel' => OnlineChannel::class,
+        'status' => BookingStatus::class,
+        'message' => 'encrypted',
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
+        'blocked_from' => 'datetime',
+        'blocked_until' => 'datetime',
+        'terms_accepted_at' => 'datetime',
+        'confirmed_at' => 'datetime',
+        'cancelled_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

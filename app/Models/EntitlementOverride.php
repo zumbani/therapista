@@ -9,13 +9,10 @@ class EntitlementOverride extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_enabled' => 'boolean',
-            'expires_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'is_enabled' => 'boolean',
+        'expires_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

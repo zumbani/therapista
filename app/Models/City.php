@@ -13,15 +13,12 @@ class City extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-            'is_popular' => 'boolean',
-            'latitude' => 'float',
-            'longitude' => 'float',
-        ];
-    }
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_popular' => 'boolean',
+        'latitude' => 'float',
+        'longitude' => 'float',
+    ];
 
     /** @return BelongsTo<Province, $this> */
     public function province(): BelongsTo

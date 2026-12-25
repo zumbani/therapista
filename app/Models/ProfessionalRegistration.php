@@ -10,14 +10,11 @@ class ProfessionalRegistration extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'expires_on' => 'date',
-            'verified_at' => 'datetime',
-            'status' => VerificationStatus::class,
-        ];
-    }
+    protected $casts = [
+        'expires_on' => 'date',
+        'verified_at' => 'datetime',
+        'status' => VerificationStatus::class,
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

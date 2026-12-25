@@ -12,15 +12,12 @@ class CalendarIntegration extends Model
 
     protected $hidden = ['access_token', 'refresh_token'];
 
-    protected function casts(): array
-    {
-        return [
-            'access_token' => 'encrypted',
-            'refresh_token' => 'encrypted',
-            'token_expires_at' => 'datetime',
-            'last_synced_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'access_token' => 'encrypted',
+        'refresh_token' => 'encrypted',
+        'token_expires_at' => 'datetime',
+        'last_synced_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

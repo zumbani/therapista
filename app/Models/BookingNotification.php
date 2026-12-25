@@ -9,13 +9,10 @@ class BookingNotification extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'for_starts_at' => 'datetime',
-            'sent_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'for_starts_at' => 'datetime',
+        'sent_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo

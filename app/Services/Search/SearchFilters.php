@@ -108,7 +108,7 @@ final class SearchFilters
         $filters->acceptsMedicalAid = $flag('medical_aid') || $filters->scheme !== null;
 
         $filters->authority = $text('registered_with') ? ProfessionalAuthority::where('abbreviation', $text('registered_with'))->first() : null;
-        $filters->gender = in_array($text('gender'), ['female', 'male', 'non_binary'], true) ? $text('gender') : null;
+        $filters->gender = in_array($text('gender'), ['female', 'male', 'non-binary'], true) ? $text('gender') : null;
         $filters->minFeeCents = is_numeric($text('min_fee')) ? max(0, Money::fromRand($text('min_fee'))) : null;
         $filters->maxFeeCents = is_numeric($text('max_fee')) ? max(0, Money::fromRand($text('max_fee'))) : null;
         $filters->acceptingClients = $flag('accepting');

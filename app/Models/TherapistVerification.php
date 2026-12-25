@@ -11,18 +11,15 @@ class TherapistVerification extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'status' => VerificationStatus::class,
-            'submitted_at' => 'datetime',
-            'decided_at' => 'datetime',
-            'expires_on' => 'date',
-            'register_checked' => 'boolean',
-            'qualification_checked' => 'boolean',
-            'title_checked' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'status' => VerificationStatus::class,
+        'submitted_at' => 'datetime',
+        'decided_at' => 'datetime',
+        'expires_on' => 'date',
+        'register_checked' => 'boolean',
+        'qualification_checked' => 'boolean',
+        'title_checked' => 'boolean',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

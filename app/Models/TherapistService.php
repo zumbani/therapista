@@ -15,15 +15,12 @@ class TherapistService extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'accepts_medical_aid' => 'boolean',
-            'accepts_new_clients' => 'boolean',
-            'is_bookable' => 'boolean',
-            'is_active' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'accepts_medical_aid' => 'boolean',
+        'accepts_new_clients' => 'boolean',
+        'is_bookable' => 'boolean',
+        'is_active' => 'boolean',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

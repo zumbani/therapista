@@ -39,17 +39,13 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         });
     }
 
-    /** @return array<string, string> */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'last_login_at' => 'datetime',
-            'password' => 'hashed',
-            'two_factor_confirmed_at' => 'datetime',
-            'account_type' => AccountType::class,
-        ];
-    }
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'last_login_at' => 'datetime',
+        'password' => 'hashed',
+        'two_factor_confirmed_at' => 'datetime',
+        'account_type' => AccountType::class,
+    ];
 
     /** @return HasOne<Therapist, $this> */
     public function therapist(): HasOne

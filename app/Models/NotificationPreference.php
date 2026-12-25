@@ -9,12 +9,9 @@ class NotificationPreference extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'enabled' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'enabled' => 'boolean',
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

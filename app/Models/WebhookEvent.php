@@ -8,11 +8,8 @@ class WebhookEvent extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'payload' => 'encrypted:array',
-            'processed_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'payload' => 'encrypted:array',
+        'processed_at' => 'datetime',
+    ];
 }

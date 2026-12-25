@@ -77,6 +77,7 @@ class BookingPresenter
                 'has_started' => $booking->starts_at->isPast(),
                 'cancellation_reason' => $booking->cancellation_reason,
                 'proposed' => $this->proposal($booking),
+                'slug' => $booking->therapist->slug,
                 'service_id' => $booking->therapist_service_id,
                 'location_id' => $booking->practice_location_id,
                 'created' => $booking->created_at?->setTimezone($booking->timezone)->format('j M Y, H:i'),

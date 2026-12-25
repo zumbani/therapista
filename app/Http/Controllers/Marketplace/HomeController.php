@@ -12,6 +12,8 @@ use App\Models\Faq;
 use App\Models\MedicalScheme;
 use App\Models\Province;
 use App\Models\Therapist;
+use App\Services\BotCheck;
+use App\Services\Search\SearchOptions;
 use App\Services\Search\TherapistSearchService;
 use App\Services\SeoService;
 use App\Support\Settings;
@@ -22,7 +24,7 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function __invoke(TherapistSearchService $search, TherapistPresenter $presenter, ArticlePresenter $articles, SeoService $seo, Settings $settings): Response
+    public function __invoke(TherapistSearchService $search, TherapistPresenter $presenter, ArticlePresenter $articles, SearchOptions $options, SeoService $seo, Settings $settings, BotCheck $botCheck): Response
     {
         $cards = fn (Builder $query) => $query->with(TherapistSearchService::CARD_RELATIONS)
             ->orderByDesc('profile_score')->orderByRaw('CRC32(CONCAT(id, ?))', [now()->format('Ymd')])->limit(4)->get()
@@ -48,8 +50,10 @@ class HomeController extends Controller
 
         return Inertia::render('marketplace/Home', [
             ...$content,
+            'categories' => $options->all()['categories'],
             'headline' => $settings->string('home.headline'),
             'subheading' => $settings->string('home.subheading'),
+            'challenge' => $botCheck->challenge(),
             'featured' => $search->featured('homepage', limit: 4)->map(fn (Therapist $therapist) => $presenter->card($therapist)),
             'seo' => $seo->page(
                 'Find a Therapist in South Africa | Therapista',

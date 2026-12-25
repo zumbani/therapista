@@ -24,7 +24,7 @@ defineOptions({
 });
 
 const page = usePage();
-const user = computed(() => page.props.auth.user);
+const user = computed(() => page.props.auth.user!);
 </script>
 
 <template>
@@ -36,7 +36,7 @@ const user = computed(() => page.props.auth.user);
         <Heading
             variant="small"
             title="Profile"
-            description="Update your name and email address"
+            description="Your name and how we reach you"
         />
 
         <Form
@@ -45,17 +45,39 @@ const user = computed(() => page.props.auth.user);
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="first_name">First name</Label>
                 <Input
-                    id="name"
-                    class="mt-1 block w-full"
-                    name="name"
-                    :default-value="user.name"
+                    id="first_name"
+                    name="first_name"
+                    :default-value="user.first_name"
                     required
-                    autocomplete="name"
-                    placeholder="Full name"
+                    autocomplete="given-name"
                 />
-                <InputError class="mt-2" :message="errors.name" />
+                <InputError :message="errors.first_name" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="last_name">Surname</Label>
+                <Input
+                    id="last_name"
+                    name="last_name"
+                    :default-value="user.last_name"
+                    required
+                    autocomplete="family-name"
+                />
+                <InputError :message="errors.last_name" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="phone">Telephone number (optional)</Label>
+                <Input
+                    id="phone"
+                    name="phone"
+                    :default-value="user.phone ?? undefined"
+                    type="tel"
+                    autocomplete="tel"
+                />
+                <InputError :message="errors.phone" />
             </div>
 
             <div class="grid gap-2">
@@ -87,7 +109,7 @@ const user = computed(() => page.props.auth.user);
 
                 <div
                     v-if="page.props.status === 'verification-link-sent'"
-                    class="mt-2 text-sm font-medium text-green-600"
+                    class="mt-2 text-sm font-medium text-good"
                 >
                     A new verification link has been sent to your email address.
                 </div>
@@ -101,5 +123,16 @@ const user = computed(() => page.props.auth.user);
         </Form>
     </div>
 
-    <DeleteUser />
+    <div class="space-y-3">
+        <Heading
+            variant="small"
+            title="Your information"
+            description="Download everything we hold about you. We ask for your password first."
+        />
+        <Button variant="outline" as-child>
+            <a href="/settings/my-information">Download my information</a>
+        </Button>
+    </div>
+
+    <DeleteUser v-if="page.props.auth.area !== 'admin'" />
 </template>

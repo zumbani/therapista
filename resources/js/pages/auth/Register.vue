@@ -1,114 +1,134 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import CheckField from '@/components/form/CheckField.vue';
+import ChoiceCards from '@/components/form/ChoiceCards.vue';
+import FormErrors from '@/components/form/FormErrors.vue';
+import TextField from '@/components/form/TextField.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { login } from '@/routes';
-import { store } from '@/routes/register';
 
-defineProps<{
-    passwordRules: string;
-}>();
+const props = defineProps<{ passwordRules: string; type: string }>();
 
 defineOptions({
     layout: {
-        title: 'Create an account',
-        description: 'Enter your details below to create your account',
+        title: 'Create your account',
+        description:
+            'You do not need an account to search, enquire or book as a client.',
     },
 });
+
+const form = useForm({
+    account_type: props.type,
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    password: '',
+    password_confirmation: '',
+    terms: false,
+    privacy: false,
+});
+const isTherapist = computed(() => form.account_type === 'therapist');
+const submit = () =>
+    form.post('/register', {
+        onFinish: () => form.reset('password', 'password_confirmation'),
+    });
 </script>
 
 <template>
-    <Head title="Register" />
+    <Head title="Create your account" />
 
-    <Form
-        v-bind="store.form()"
-        :reset-on-success="['password', 'password_confirmation']"
-        v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
-    >
-        <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="name">Name</Label>
-                <Input
-                    id="name"
-                    type="text"
-                    required
-                    v-focus
-                    :tabindex="1"
-                    autocomplete="name"
-                    name="name"
-                    placeholder="Full name"
-                />
-                <InputError :message="errors.name" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    required
-                    :tabindex="2"
-                    autocomplete="email"
-                    name="email"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    required
-                    :tabindex="3"
-                    autocomplete="new-password"
-                    name="password"
-                    placeholder="Password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    required
-                    :tabindex="4"
-                    autocomplete="new-password"
-                    name="password_confirmation"
-                    placeholder="Confirm password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password_confirmation" />
-            </div>
-
-            <Button
-                type="submit"
-                class="mt-2 w-full"
-                tabindex="5"
-                :disabled="processing"
-                data-test="register-user-button"
-            >
-                <Spinner v-if="processing" />
-                Create account
-            </Button>
+    <form class="grid gap-5" @submit.prevent="submit">
+        <FormErrors />
+        <ChoiceCards
+            v-model="form.account_type"
+            legend="I am here to"
+            :options="[
+                { value: 'client', label: 'Find support' },
+                { value: 'therapist', label: 'List my practice' },
+            ]"
+            :error="form.errors.account_type"
+        />
+        <div class="grid gap-5 sm:grid-cols-2">
+            <TextField
+                v-model="form.first_name"
+                label="First name"
+                autocomplete="given-name"
+                required
+                :error="form.errors.first_name"
+            />
+            <TextField
+                v-model="form.last_name"
+                label="Surname"
+                autocomplete="family-name"
+                required
+                :error="form.errors.last_name"
+            />
         </div>
-
-        <div class="text-center text-sm text-muted-foreground">
+        <TextField
+            v-model="form.email"
+            label="Email address"
+            type="email"
+            autocomplete="username"
+            required
+            :error="form.errors.email"
+        />
+        <TextField
+            v-model="form.phone"
+            label="Mobile number"
+            type="tel"
+            autocomplete="tel"
+            :optional="!isTherapist"
+            :hint="
+                isTherapist
+                    ? 'For our team. It is only public if you choose to show it.'
+                    : undefined
+            "
+            :error="form.errors.phone"
+        />
+        <TextField
+            v-model="form.password"
+            label="Password"
+            type="password"
+            autocomplete="new-password"
+            required
+            hint="At least 12 characters. A few unrelated words work well."
+            :passwordrules="passwordRules"
+            :error="form.errors.password"
+        />
+        <TextField
+            v-model="form.password_confirmation"
+            label="Password again"
+            type="password"
+            autocomplete="new-password"
+            required
+            :passwordrules="passwordRules"
+            :error="form.errors.password_confirmation"
+        />
+        <div class="grid gap-3">
+            <CheckField v-model="form.terms" :error="form.errors.terms">
+                I accept the
+                <a href="/terms" target="_blank" class="link">terms</a>.
+            </CheckField>
+            <CheckField v-model="form.privacy" :error="form.errors.privacy">
+                I have read the
+                <a href="/privacy" target="_blank" class="link"
+                    >privacy policy</a
+                >
+                and agree to how my information is used.
+            </CheckField>
+        </div>
+        <Button
+            type="submit"
+            size="lg"
+            :disabled="form.processing"
+            data-test="register-user-button"
+            >Create account</Button
+        >
+        <p class="text-center text-sm text-muted-foreground">
             Already have an account?
-            <TextLink
-                :href="login()"
-                class="underline underline-offset-4"
-                :tabindex="6"
-                >Log in</TextLink
-            >
-        </div>
-    </Form>
+            <TextLink href="/login">Log in</TextLink>
+        </p>
+    </form>
 </template>

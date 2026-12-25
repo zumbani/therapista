@@ -9,12 +9,9 @@ class EnquiryNote extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'body' => 'encrypted',
-        ];
-    }
+    protected $casts = [
+        'body' => 'encrypted',
+    ];
 
     /** @return BelongsTo<Enquiry, $this> */
     public function enquiry(): BelongsTo

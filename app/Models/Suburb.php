@@ -12,14 +12,11 @@ class Suburb extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-            'latitude' => 'float',
-            'longitude' => 'float',
-        ];
-    }
+    protected $casts = [
+        'is_active' => 'boolean',
+        'latitude' => 'float',
+        'longitude' => 'float',
+    ];
 
     /** @return BelongsTo<City, $this> */
     public function city(): BelongsTo

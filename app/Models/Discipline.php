@@ -16,14 +16,11 @@ class Discipline extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_protected_title' => 'boolean',
-            'requires_registration' => 'boolean',
-            'is_active' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_protected_title' => 'boolean',
+        'requires_registration' => 'boolean',
+        'is_active' => 'boolean',
+    ];
 
     /** @return BelongsToMany<ProfessionalAuthority, $this> */
     public function authorities(): BelongsToMany

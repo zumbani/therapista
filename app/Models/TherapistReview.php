@@ -11,14 +11,11 @@ class TherapistReview extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'status' => ReviewStatus::class,
-            'response_status' => ReviewStatus::class,
-            'moderated_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'status' => ReviewStatus::class,
+        'response_status' => ReviewStatus::class,
+        'moderated_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

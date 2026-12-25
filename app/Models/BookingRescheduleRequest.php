@@ -10,15 +10,12 @@ class BookingRescheduleRequest extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'previous_starts_at' => 'datetime',
-            'proposed_starts_at' => 'datetime',
-            'responded_at' => 'datetime',
-            'previous_status' => BookingStatus::class,
-        ];
-    }
+    protected $casts = [
+        'previous_starts_at' => 'datetime',
+        'proposed_starts_at' => 'datetime',
+        'responded_at' => 'datetime',
+        'previous_status' => BookingStatus::class,
+    ];
 
     /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo

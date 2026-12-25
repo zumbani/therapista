@@ -12,12 +12,9 @@ class AuditLog extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'changes' => 'array',
-        ];
-    }
+    protected $casts = [
+        'changes' => 'array',
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

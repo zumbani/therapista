@@ -11,10 +11,7 @@ class Language extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_official' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_official' => 'boolean',
+    ];
 }

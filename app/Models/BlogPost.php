@@ -15,13 +15,10 @@ class BlogPost extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'status' => PostStatus::class,
-            'published_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'status' => PostStatus::class,
+        'published_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<BlogCategory, $this> */
     public function category(): BelongsTo

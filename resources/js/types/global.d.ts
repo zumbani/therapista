@@ -19,6 +19,13 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            features: Record<string, boolean | number | null> | null;
+            site: {
+                email: string;
+                phone: string;
+                suicide_line: string;
+                mental_health_line: string;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

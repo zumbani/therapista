@@ -10,12 +10,9 @@ class ServiceAvailabilityRule extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'mode' => ConsultationMode::class,
-        ];
-    }
+    protected $casts = [
+        'mode' => ConsultationMode::class,
+    ];
 
     /** @return BelongsTo<TherapistService, $this> */
     public function service(): BelongsTo

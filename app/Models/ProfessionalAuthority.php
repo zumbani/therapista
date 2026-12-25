@@ -9,13 +9,10 @@ class ProfessionalAuthority extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_statutory' => 'boolean',
-            'is_active' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_statutory' => 'boolean',
+        'is_active' => 'boolean',
+    ];
 
     /** @return BelongsToMany<Discipline, $this> */
     public function disciplines(): BelongsToMany

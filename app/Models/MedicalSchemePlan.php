@@ -9,13 +9,10 @@ class MedicalSchemePlan extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-            'reviewed_on' => 'date',
-        ];
-    }
+    protected $casts = [
+        'is_active' => 'boolean',
+        'reviewed_on' => 'date',
+    ];
 
     /** @return BelongsTo<MedicalScheme, $this> */
     public function scheme(): BelongsTo

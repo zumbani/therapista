@@ -1,43 +1,21 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
-import { home } from '@/routes';
+import AppLogo from '@/components/AppLogo.vue';
+import { Toaster } from '@/components/ui/sonner';
 
-defineProps<{
-    title?: string;
-    description?: string;
-}>();
+defineProps<{ title?: string; description?: string }>();
 </script>
 
 <template>
-    <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
-    >
-        <div class="w-full max-w-sm">
-            <div class="flex flex-col gap-8">
-                <div class="flex flex-col items-center gap-4">
-                    <Link
-                        :href="home()"
-                        class="flex flex-col items-center gap-2 font-medium"
-                    >
-                        <div
-                            class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
-                        >
-                            <AppLogoIcon
-                                class="size-9 fill-current text-[var(--foreground)] dark:text-white"
-                            />
-                        </div>
-                        <span class="sr-only">{{ title }}</span>
-                    </Link>
-                    <div class="space-y-2 text-center">
-                        <h1 class="text-xl font-medium">{{ title }}</h1>
-                        <p class="text-center text-sm text-muted-foreground">
-                            {{ description }}
-                        </p>
-                    </div>
-                </div>
-                <slot />
-            </div>
-        </div>
+    <div class="flex min-h-svh flex-col items-center bg-mist px-4 py-10">
+        <Link href="/" aria-label="Therapista home"><AppLogo /></Link>
+        <main class="panel mt-8 w-full max-w-md sm:p-8">
+            <h1 class="display text-2xl">{{ title }}</h1>
+            <p v-if="description" class="mt-1 text-sm text-muted-foreground">
+                {{ description }}
+            </p>
+            <div class="mt-6"><slot /></div>
+        </main>
+        <Toaster position="top-center" />
     </div>
 </template>

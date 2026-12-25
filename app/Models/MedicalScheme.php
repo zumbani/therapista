@@ -13,15 +13,12 @@ class MedicalScheme extends Model
 
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-            'is_popular' => 'boolean',
-            'effective_from' => 'date',
-            'reviewed_on' => 'date',
-        ];
-    }
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_popular' => 'boolean',
+        'effective_from' => 'date',
+        'reviewed_on' => 'date',
+    ];
 
     /** @return BelongsTo<MedicalSchemeAdministrator, $this> */
     public function administrator(): BelongsTo

@@ -9,14 +9,11 @@ class DataSubjectRequest extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'due_on' => 'date',
-            'completed_at' => 'datetime',
-            'details' => 'encrypted',
-        ];
-    }
+    protected $casts = [
+        'due_on' => 'date',
+        'completed_at' => 'datetime',
+        'details' => 'encrypted',
+    ];
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

@@ -9,12 +9,9 @@ class Invoice extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'issued_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'issued_at' => 'datetime',
+    ];
 
     /** @return BelongsTo<SubscriptionPayment, $this> */
     public function payment(): BelongsTo

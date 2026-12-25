@@ -9,12 +9,9 @@ class SubscriptionFeature extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'is_visible' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_visible' => 'boolean',
+    ];
 
     /** @return BelongsToMany<SubscriptionPlan, $this> */
     public function plans(): BelongsToMany

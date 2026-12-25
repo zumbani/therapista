@@ -10,12 +10,9 @@ class TherapistWorkingHour extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'mode' => ConsultationMode::class,
-        ];
-    }
+    protected $casts = [
+        'mode' => ConsultationMode::class,
+    ];
 
     /** @return BelongsTo<Therapist, $this> */
     public function therapist(): BelongsTo

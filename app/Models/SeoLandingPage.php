@@ -8,10 +8,7 @@ class SeoLandingPage extends Model
 {
     protected $guarded = ['id'];
 
-    protected function casts(): array
-    {
-        return [
-            'force_noindex' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'force_noindex' => 'boolean',
+    ];
 }
