@@ -8,6 +8,7 @@ Laravel 13, Inertia and Vue 3 with server rendering, MySQL 8 and Redis.
 
 | If you want to                           | Read                                                             |
 | ---------------------------------------- | ---------------------------------------------------------------- |
+| Change the website from the admin area   | [docs/WEBSITE_EDITING.md](docs/WEBSITE_EDITING.md)               |
 | Run it on your computer                  | [docs/ENVIRONMENT_SETUP.md](docs/ENVIRONMENT_SETUP.md)           |
 | Put it on a server and launch            | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                         |
 | Understand how it is built and why       | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                     |
