@@ -181,8 +181,8 @@ const submit = () =>
                 </section>
             </div>
 
-            <aside>
-                <div class="panel lg:sticky lg:top-24">
+            <aside class="self-start lg:sticky lg:top-24">
+                <div class="panel">
                     <h2 class="display text-xl">Your appointment</h2>
                     <dl class="mt-4 grid gap-3 text-sm">
                         <div>

@@ -32,8 +32,8 @@ class PayFastGateway implements PaymentGateway
         $fields = array_filter([
             'merchant_id' => (string) config('therapista.payfast.merchant_id'),
             'merchant_key' => (string) config('therapista.payfast.merchant_key'),
-            'return_url' => route('therapist.subscription.return', $payment->reference),
-            'cancel_url' => route('therapist.subscription.cancelled', $payment->reference),
+            'return_url' => route('therapist.subscription.return'),
+            'cancel_url' => route('therapist.subscription.cancelled'),
             'notify_url' => route('webhooks.payfast'),
             'name_first' => Str::limit(Str::ascii($user->first_name), 95, ''),
             'name_last' => Str::limit(Str::ascii($user->last_name), 95, ''),
