@@ -1,0 +1,391 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ConsultationMode;
+use App\Enums\Feature;
+use App\Enums\VerificationStatus;
+use App\Models\BlogPost;
+use App\Models\Booking;
+use App\Models\BookingRescheduleRequest;
+use App\Models\DataSubjectRequest;
+use App\Models\Enquiry;
+use App\Models\NewsletterSubscriber;
+use App\Models\ProfessionalRegistration;
+use App\Models\Subscription;
+use App\Models\SubscriptionPayment;
+use App\Models\Therapist;
+use App\Models\TherapistReview;
+use App\Models\WaitingListEntry;
+use App\Notifications\PlatformNotification;
+use App\Support\Money;
+use App\Support\Settings;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
+
+/** All outgoing messages, in one place. Each method is one event. */
+class NotificationCentre
+{
+    /** Topics people can switch off, with the audience that sees them. */
+    public const TOPICS = [
+        'enquiries' => ['label' => 'New enquiries', 'audience' => 'therapist'],
+        'bookings' => ['label' => 'Booking requests and changes', 'audience' => 'both'],
+        'reminders' => ['label' => 'Appointment reminders', 'audience' => 'both'],
+        'reviews' => ['label' => 'Reviews', 'audience' => 'both'],
+        'articles' => ['label' => 'Article submissions', 'audience' => 'therapist'],
+        'waiting_list' => ['label' => 'Waiting list activity', 'audience' => 'therapist'],
+    ];
+
+    public const PAYMENT_NOTICE = 'Payment for your consultation is arranged directly with the therapist. Therapista does not collect consultation fees.';
+
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly SubscriptionEntitlementService $entitlements,
+    ) {}
+
+    // Enquiries -----------------------------------------------------------------
+
+    public function enquiryReceived(Enquiry $enquiry): void
+    {
+        $therapist = $enquiry->therapist;
+
+        $therapist->user->notify(new PlatformNotification(
+            topic: 'enquiries',
+            subject: "New enquiry from {$enquiry->name}",
+            lines: array_values(array_filter([
+                "{$enquiry->name} sent you an enquiry through Therapista.",
+                'Preferred contact: '.ucfirst($enquiry->contact_method).'.',
+                $enquiry->preferred_mode ? "Preferred consultation: {$enquiry->preferred_mode->label()}." : null,
+                "Email: {$enquiry->email}",
+                $enquiry->phone ? "Telephone: {$enquiry->phone}" : null,
+                'For privacy, the message itself is in your dashboard. You can also reply to this email to write to the client.',
+            ])),
+            actionText: 'Read the message',
+            actionUrl: route('therapist.enquiries.show', $enquiry),
+            dashboardText: "New enquiry from {$enquiry->name}",
+            essential: true,
+            replyTo: $enquiry->email,
+        ));
+
+        $this->guest($enquiry->email, 'enquiries', "Your enquiry to {$therapist->display_name}", [
+            "We have passed your enquiry to {$therapist->display_name}, who will contact you directly.",
+            'If you do not hear back within a few working days, you are welcome to contact another practitioner.',
+            $this->crisisLine(),
+        ], 'View the profile', (string) $therapist->profileUrl());
+    }
+
+    // Bookings ------------------------------------------------------------------
+
+    public function bookingCreated(Booking $booking): void
+    {
+        $confirmed = $booking->status->isAgreed();
+        $when = $this->when($booking);
+
+        $this->toTherapist($booking,
+            $confirmed ? "New booking: {$when}" : "Booking request: {$when}",
+            [$confirmed ? "{$booking->clientName()} booked an appointment." : "{$booking->clientName()} asked for an appointment. Please approve or decline it.", ...$this->details($booking)],
+            $confirmed ? "New booking from {$booking->clientName()}, {$when}" : "Booking request from {$booking->clientName()}, {$when}",
+        );
+
+        $this->toClient($booking,
+            $confirmed ? "Appointment confirmed: {$when}" : 'We have sent your booking request',
+            [
+                $confirmed ? "Your appointment with {$booking->therapist->display_name} is confirmed."
+                    : "{$booking->therapist->display_name} will approve or decline your request. The time is held for you until then.",
+                ...$this->details($booking, forClient: true),
+                self::PAYMENT_NOTICE,
+            ],
+            $confirmed ? "Therapista: your appointment is confirmed for {$when}." : null,
+        );
+    }
+
+    public function bookingConfirmed(Booking $booking): void
+    {
+        $this->toClient($booking, "Appointment confirmed: {$this->when($booking)}", [
+            "{$booking->therapist->display_name} has confirmed your appointment.",
+            ...$this->details($booking, forClient: true),
+            self::PAYMENT_NOTICE,
+        ], "Therapista: your appointment is confirmed for {$this->when($booking)}.");
+    }
+
+    public function bookingDeclined(Booking $booking, ?string $reason): void
+    {
+        $this->toClient($booking, 'Your booking request was not accepted', array_values(array_filter([
+            "{$booking->therapist->display_name} could not accept your request for {$this->when($booking)}.",
+            $reason ? "Message from the practitioner: {$reason}" : null,
+            'You can choose another time on their profile, or look for another practitioner.',
+        ])));
+    }
+
+    public function bookingCancelled(Booking $booking, bool $byClient): void
+    {
+        $when = $this->when($booking);
+        $reason = $booking->cancellation_reason ? "Reason given: {$booking->cancellation_reason}" : null;
+
+        if ($byClient) {
+            $this->toTherapist($booking, "Appointment cancelled: {$when}", array_values(array_filter([
+                "{$booking->clientName()} cancelled the appointment on {$when}. The time is open for booking again.", $reason,
+            ])), "{$booking->clientName()} cancelled {$when}");
+            $this->toClient($booking, 'Your appointment is cancelled', ["Your appointment with {$booking->therapist->display_name} on {$when} has been cancelled."]);
+
+            return;
+        }
+
+        $this->toClient($booking, "Appointment cancelled: {$when}", array_values(array_filter([
+            "{$booking->therapist->display_name} had to cancel your appointment on {$when}.", $reason,
+            'You can book another time on their profile.',
+        ])), "Therapista: your appointment on {$when} was cancelled by the practitioner.");
+    }
+
+    public function rescheduleRequested(BookingRescheduleRequest $request): void
+    {
+        $booking = $request->booking;
+        $proposed = $request->proposed_starts_at->setTimezone($booking->timezone)->format('D j M Y, H:i');
+
+        $this->toTherapist($booking, "Reschedule request from {$booking->clientName()}", array_values(array_filter([
+            "{$booking->clientName()} would like to move the appointment on {$this->when($booking)} to {$proposed}.",
+            $request->reason ? "Reason given: {$request->reason}" : null,
+            'The original time stays reserved until you decide.',
+        ])), "{$booking->clientName()} asked to move to {$proposed}");
+    }
+
+    public function rescheduleDeclined(Booking $booking): void
+    {
+        $this->toClient($booking, 'Your appointment stays at the original time', [
+            "{$booking->therapist->display_name} could not move your appointment. It is still booked for {$this->when($booking)}.",
+        ]);
+    }
+
+    public function bookingRescheduled(Booking $booking, bool $byClient): void
+    {
+        $when = $this->when($booking);
+        $this->toClient($booking, "New appointment time: {$when}", [
+            $byClient ? "Your appointment with {$booking->therapist->display_name} has been moved."
+                : "{$booking->therapist->display_name} moved your appointment. If the new time does not suit you, you can cancel or ask for another time.",
+            ...$this->details($booking, forClient: true),
+        ], "Therapista: your appointment is now on {$when}.");
+
+        if ($byClient) {
+            $this->toTherapist($booking, "Appointment moved to {$when}", ["{$booking->clientName()} moved their appointment.", ...$this->details($booking)], "{$booking->clientName()} moved to {$when}");
+        }
+    }
+
+    public function bookingReminder(Booking $booking, string $lead): void
+    {
+        $when = $this->when($booking);
+        $this->toClient($booking, "Reminder: appointment {$lead}", [
+            "This is a reminder of your appointment with {$booking->therapist->display_name}.",
+            ...$this->details($booking, forClient: true),
+        ], "Therapista reminder: appointment {$when}.", topic: 'reminders');
+        $this->toTherapist($booking, "Reminder: {$booking->clientName()}, {$when}", $this->details($booking), null, topic: 'reminders');
+    }
+
+    public function reviewInvitation(Booking $booking): void
+    {
+        $this->toClient($booking, 'How was your experience?', [
+            "Your appointment with {$booking->therapist->display_name} is marked as completed. If you would like to, you can leave a short review to help others choose.",
+            'Please do not mention why you attended or any health details. Reviews are public once approved.',
+        ], topic: 'reviews');
+    }
+
+    // Subscriptions ---------------------------------------------------------------
+
+    public function paymentReceived(SubscriptionPayment $payment): void
+    {
+        $this->billing($payment->therapist, 'Payment received', [
+            'We received your payment of '.Money::format($payment->amount_cents)." for the {$payment->plan->name} package.",
+            'Your subscription runs until '.$payment->period_end?->setTimezone(config('therapista.timezone'))->format('j F Y').'.',
+            'Your invoice is in your dashboard.',
+        ], 'View subscription');
+    }
+
+    public function paymentFailed(Subscription $subscription, string $reason): void
+    {
+        $this->billing($subscription->therapist, 'Action needed: subscription payment', [
+            "We could not take the payment for your {$subscription->plan->name} package. {$reason}",
+            'Your profile stays live until '.$subscription->grace_ends_at?->setTimezone(config('therapista.timezone'))->format('j F Y').'. Please pay before then to avoid interruption.',
+        ], 'Pay now');
+    }
+
+    public function subscriptionEnded(Subscription $subscription): void
+    {
+        $this->billing($subscription->therapist, 'Your Therapista subscription has ended', [
+            'Your profile is no longer listed and new bookings are switched off.',
+            'Your profile, enquiries, appointments and history are all kept. Renew at any time to go live again.',
+        ], 'Renew subscription');
+    }
+
+    public function subscriptionCancelled(Subscription $subscription): void
+    {
+        $this->billing($subscription->therapist, 'Your subscription will not renew', [
+            'Your profile stays live until '.$subscription->current_period_end?->setTimezone(config('therapista.timezone'))->format('j F Y').'. No further payments will be taken.',
+        ], 'View subscription');
+    }
+
+    public function renewalReminder(Subscription $subscription, int $amountCents, bool $isTrial): void
+    {
+        $date = $subscription->current_period_end?->setTimezone(config('therapista.timezone'))->format('j F Y');
+        $hasCard = $subscription->gateway_token !== null;
+
+        $this->billing($subscription->therapist, $isTrial ? "Your free trial ends on {$date}" : "Your subscription renews on {$date}", [
+            $hasCard ? 'We will charge '.Money::format($amountCents)." to your card on {$date}."
+                : 'Add a payment before then to stay listed. The amount is '.Money::format($amountCents).'.',
+            'You can change package or cancel at any time in your dashboard.',
+        ], $hasCard ? 'View subscription' : 'Pay now');
+    }
+
+    // Verification ------------------------------------------------------------------
+
+    public function verificationDecided(Therapist $therapist, VerificationStatus $status, ?string $message): void
+    {
+        [$subject, $line] = match ($status) {
+            VerificationStatus::Verified => ['You are verified on Therapista', 'We checked your registration and qualifications. The Verified by Therapista badge now shows on your profile.'],
+            VerificationStatus::InformationRequired => ['We need more information to verify you', 'Please update your verification submission.'],
+            VerificationStatus::Rejected => ['Your verification was not approved', 'We could not verify the details you submitted.'],
+            VerificationStatus::Suspended => ['Your verification has been suspended', 'The verified badge has been removed from your profile.'],
+            VerificationStatus::Expired => ['Your verification has expired', 'Please submit your current registration so that we can verify you again.'],
+            default => ['Your verification status changed', "Your status is now: {$status->label()}."],
+        };
+
+        $therapist->user->notify(new PlatformNotification('verification', $subject,
+            array_values(array_filter([$line, $message ? "Note from the team: {$message}" : null])),
+            'View verification', route('therapist.verification'), $subject, essential: true));
+    }
+
+    public function registrationExpiring(ProfessionalRegistration $registration): void
+    {
+        $date = $registration->expires_on?->format('j F Y');
+        $registration->therapist->user->notify(new PlatformNotification('verification', "Your registration expires on {$date}", [
+            "Your {$registration->authority->abbreviation} registration on Therapista expires on {$date}.",
+            'Update the expiry date and upload your new certificate to keep your verified badge.',
+        ], 'Update registration', route('therapist.verification'), "Registration expires {$date}", essential: true));
+    }
+
+    // Community ---------------------------------------------------------------------
+
+    public function reviewPublished(TherapistReview $review): void
+    {
+        $review->therapist->user->notify(new PlatformNotification('reviews', 'You have a new review', [
+            "A client left a {$review->rating}-star review. You can respond or dispute it from your dashboard.",
+        ], 'Read the review', route('therapist.reviews'), "New {$review->rating}-star review"));
+    }
+
+    public function articleDecided(BlogPost $post, bool $published): void
+    {
+        $post->therapist?->user->notify(new PlatformNotification('articles',
+            $published ? 'Your article is published' : 'Your article needs changes',
+            array_values(array_filter(["\"{$post->title}\"", $post->editor_note])),
+            'View articles', route('therapist.articles'), $published ? "Published: {$post->title}" : "Changes requested: {$post->title}"));
+    }
+
+    public function waitingListJoined(WaitingListEntry $entry): void
+    {
+        $entry->therapist->user->notify(new PlatformNotification('waiting_list', 'Someone joined your waiting list', [
+            "{$entry->name} would like to know when you have availability.",
+        ], 'View waiting list', route('therapist.waiting-list'), "{$entry->name} joined your waiting list"));
+    }
+
+    public function waitingListAvailable(WaitingListEntry $entry): void
+    {
+        $this->guest($entry->email, 'waiting_list', "{$entry->therapist->display_name} has availability", [
+            'You asked us to let you know when this practitioner has space. Times can fill quickly, and this message does not reserve one.',
+        ], 'See available times', (string) $entry->therapist->profileUrl());
+    }
+
+    public function newsletterConfirmation(NewsletterSubscriber $subscriber): void
+    {
+        $this->guest($subscriber->email, 'newsletter', 'Please confirm your subscription', [
+            'Confirm that you would like occasional mental health and wellness updates from Therapista. If this was not you, ignore this email.',
+        ], 'Confirm subscription', URL::temporarySignedRoute('newsletter.confirm', now()->addDays(7), ['subscriber' => $subscriber->id]));
+    }
+
+    public function dataRequestReceived(DataSubjectRequest $request): void
+    {
+        $this->guest($request->email, 'privacy', "We received your privacy request {$request->reference}", [
+            'We will respond by '.$request->due_on->format('j F Y').'. We may contact you first to confirm your identity.',
+        ]);
+        $this->operations('New privacy request', "Request {$request->reference} ({$request->type}) is due by {$request->due_on->format('j F Y')}.", $this->settings->string('privacy.officer_email'));
+    }
+
+    public function operations(string $subject, string $message, ?string $email = null): void
+    {
+        $address = $email ?: (config('therapista.ops_email') ?: $this->settings->string('contact.email'));
+
+        if (filled($address)) {
+            $this->guest($address, 'operations', "[Therapista] {$subject}", [$message]);
+        }
+    }
+
+    // Helpers -------------------------------------------------------------------------
+
+    /** @param list<string> $lines */
+    private function guest(string $email, string $topic, string $subject, array $lines, ?string $action = null, ?string $url = null): void
+    {
+        Notification::route('mail', $email)->notify(new PlatformNotification($topic, $subject, $lines, $action, $url));
+    }
+
+    /** @param list<string> $lines */
+    private function billing(Therapist $therapist, string $subject, array $lines, string $action): void
+    {
+        $therapist->user->notify(new PlatformNotification('billing', $subject, $lines, $action, route('therapist.subscription'), $subject, essential: true));
+    }
+
+    /** @param list<string> $lines */
+    private function toTherapist(Booking $booking, string $subject, array $lines, ?string $dashboard, string $topic = 'bookings'): void
+    {
+        $booking->therapist->user->notify(new PlatformNotification($topic, $subject, $lines, 'Open appointment', route('therapist.bookings.show', $booking), $dashboard));
+    }
+
+    /** @param list<string> $lines */
+    private function toClient(Booking $booking, string $subject, array $lines, ?string $sms = null, string $topic = 'bookings'): void
+    {
+        $notification = new PlatformNotification(
+            $topic, $subject, $lines, 'Manage your booking', $booking->manageUrl(),
+            $booking->user === null ? null : $subject,
+            $this->entitlements->allows($booking->therapist, Feature::Reminders) ? $sms : null,
+        );
+
+        // A guest booked with an email address, a client with an account.
+        $booking->user === null
+            ? Notification::route('mail', $booking->email)->notify($notification)
+            : $booking->user->notify($notification);
+    }
+
+    private function when(Booking $booking): string
+    {
+        return $booking->localStart()->format('D j M Y, H:i');
+    }
+
+    /** @return list<string> */
+    private function details(Booking $booking, bool $forClient = false): array
+    {
+        $lines = [
+            "Service: {$booking->service_name} ({$booking->duration_minutes} minutes)",
+            "When: {$this->when($booking)} (South African time)",
+            'Consultation: '.$booking->mode->label().($booking->online_channel ? ", {$booking->online_channel->label()}" : ''),
+        ];
+
+        if ($booking->mode === ConsultationMode::InPerson && $booking->location !== null) {
+            // A private address is only given once the appointment is agreed.
+            $lines[] = 'Where: '.($booking->status->isAgreed() || ! $booking->location->hide_address
+                ? "{$booking->location->name}, {$booking->location->fullAddress()}"
+                : "{$booking->location->areaLabel()} (full address sent on confirmation)");
+        }
+
+        $instructions = $booking->therapist->bookingSettings?->online_instructions;
+
+        if ($forClient && $booking->mode === ConsultationMode::Online && $booking->status->isAgreed() && $instructions) {
+            $lines[] = 'How to join: '.Str::squish($instructions);
+        }
+
+        $lines[] = "Reference: {$booking->reference}";
+
+        return $lines;
+    }
+
+    private function crisisLine(): string
+    {
+        return "Therapista is not an emergency service. If you are in crisis, call the Suicide Crisis Helpline on {$this->settings->string('crisis.suicide_line')} at any time.";
+    }
+}
