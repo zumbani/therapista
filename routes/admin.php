@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\TherapistController;
 use App\Http\Controllers\Admin\VerificationController;
+use App\Http\Controllers\Admin\WebsiteController;
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +67,23 @@ Route::middleware(['auth', 'verified', EnsureStaff::class])->prefix('admin')->na
         Route::post('staff', 'saveStaff')->name('staff.save');
         Route::delete('staff/{user}', 'removeStaff')->name('staff.remove');
         Route::get('audit', 'audit')->name('audit');
+    });
+
+    Route::controller(WebsiteController::class)->name('website.')->group(function () {
+        Route::get('website', 'index')->name('index');
+        Route::post('website/preview', 'preview')->name('preview');
+        Route::post('website/versions/{revision}/restore', 'restore')->name('restore');
+        Route::get('website/{page}', 'edit')->name('edit');
+        Route::put('website/{page}', 'save')->name('save');
+        Route::delete('website/{page}/draft', 'discard')->name('discard');
+    });
+
+    Route::controller(MediaController::class)->prefix('media')->name('media.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        // Sent as a form because it may carry a file.
+        Route::post('{media}', 'update')->name('update');
+        Route::delete('{media}', 'destroy')->name('destroy');
     });
 
     Route::controller(ResourceController::class)->prefix('data/{resource}')->name('resources.')->group(function () {

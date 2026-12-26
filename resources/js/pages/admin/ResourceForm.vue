@@ -2,6 +2,9 @@
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import type { Component } from 'vue';
+import ImageField from '@/components/content/ImageField.vue';
+import MarkdownField from '@/components/content/MarkdownField.vue';
+import VersionList from '@/components/content/VersionList.vue';
 import AreaField from '@/components/form/AreaField.vue';
 import CheckField from '@/components/form/CheckField.vue';
 import Combobox from '@/components/form/Combobox.vue';
@@ -11,13 +14,14 @@ import TextField from '@/components/form/TextField.vue';
 import ConfirmButton from '@/components/site/ConfirmButton.vue';
 import PageShell from '@/components/site/PageShell.vue';
 import { Button } from '@/components/ui/button';
-import type { Option } from '@/types';
+import type { Option, Version } from '@/types';
 
 type Value = string | number | boolean | number[] | null;
 type FieldType =
     | 'text'
     | 'textarea'
     | 'markdown'
+    | 'image'
     | 'number'
     | 'money'
     | 'toggle'
@@ -46,6 +50,8 @@ const props = defineProps<{
     fields: FormField[];
     values: Record<string, Value>;
     mergeOptions: Option[];
+    address: string | null;
+    versions: Version[];
 }>();
 const page = usePage();
 const base = `/admin/data/${props.resource.key}`;
@@ -66,9 +72,17 @@ function control(field: FormField): Component {
         return (field.options?.length ?? 0) > 20 ? Combobox : SelectField;
     }
 
+    if (field.type === 'markdown') {
+        return MarkdownField;
+    }
+
+    if (field.type === 'image') {
+        return ImageField;
+    }
+
     return field.type === 'toggle'
         ? CheckField
-        : field.type === 'textarea' || field.type === 'markdown'
+        : field.type === 'textarea'
           ? AreaField
           : TextField;
 }
@@ -81,8 +95,6 @@ function extras(field: FormField): Record<string, unknown> {
             return { options: field.options ?? [], placeholder: 'Choose one' };
         case 'textarea':
             return { rows: 4 };
-        case 'markdown':
-            return { rows: 18 };
         case 'number':
             return { type: 'number', step: 'any' };
         case 'money':
@@ -96,23 +108,29 @@ function extras(field: FormField): Record<string, unknown> {
     }
 }
 
-const hint = (field: FormField) =>
-    field.help ??
-    (field.type === 'markdown'
-        ? 'Use ## for a heading, - for a list, **bold** and [text](https://address) for a link.'
-        : undefined);
+// Start again from what was stored, which may include an address made from the title.
+const options = { preserveState: 'errors' } as const;
 const error = (name: string) =>
     Object.entries(page.props.errors ?? {}).find(
         ([key]) => key === name || key.startsWith(`${name}.`),
     )?.[1];
 const save = () =>
-    props.id ? form.put(`${base}/${props.id}`) : form.post(base);
+    props.id
+        ? form.put(`${base}/${props.id}`, options)
+        : form.post(base, options);
 </script>
 
 <template>
     <PageShell :title="title ?? `Add ${resource.singular}`" narrow>
         <template #above>
             <Link :href="base" class="link text-sm">{{ resource.label }}</Link>
+        </template>
+        <template v-if="address" #actions>
+            <Button variant="outline" as-child
+                ><a :href="address" target="_blank" rel="noopener"
+                    >View on the site</a
+                ></Button
+            >
         </template>
         <FormErrors :keys="['delete']" class="mb-6" />
         <form class="grid gap-5" @submit.prevent="save">
@@ -122,7 +140,7 @@ const save = () =>
                 :key="field.name"
                 v-model="form[field.name]"
                 :label="field.label"
-                :hint="hint(field)"
+                :hint="field.help ?? undefined"
                 :error="error(field.name)"
                 v-bind="{
                     ...extras(field),
@@ -138,6 +156,13 @@ const save = () =>
                 >Save</Button
             >
         </form>
+        <VersionList
+            v-if="versions.length > 1"
+            :versions="versions"
+            class="mt-12 border-t pt-8"
+            confirm="Restore"
+            note="The text goes back to what it was at that time, and visitors see it at once if the page is published."
+        />
         <section v-if="id && resource.can_merge" class="mt-12 border-t pt-8">
             <h2 class="display text-2xl">Merge a duplicate</h2>
             <p class="mt-1 mb-4 text-sm text-muted-foreground">

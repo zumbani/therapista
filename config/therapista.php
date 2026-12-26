@@ -62,9 +62,6 @@ return [
         'listing.registration_reminder_days' => ['group' => 'Listings', 'label' => 'Days before a registration expires to remind the practitioner', 'type' => 'integer', 'default' => 45],
         'seo.min_inventory' => ['group' => 'Search engines', 'label' => 'Practitioners needed before a landing page is indexed', 'type' => 'integer', 'default' => 3],
 
-        'home.headline' => ['group' => 'Homepage', 'label' => 'Headline', 'type' => 'string', 'default' => 'Find the Right Therapist for Your Journey.'],
-        'home.subheading' => ['group' => 'Homepage', 'label' => 'Supporting text', 'type' => 'text', 'default' => 'Connect with qualified therapists and wellness professionals across South Africa. Explore specialists, compare services and find the support that suits your needs.'],
-
         'contact.email' => ['group' => 'Contact and compliance', 'label' => 'Public support email', 'type' => 'string', 'default' => 'support@therapista.co.za'],
         'contact.phone' => ['group' => 'Contact and compliance', 'label' => 'Public support telephone', 'type' => 'string', 'default' => ''],
         'privacy.officer_name' => ['group' => 'Contact and compliance', 'label' => 'Information Officer', 'type' => 'string', 'default' => ''],
@@ -72,6 +69,7 @@ return [
         'privacy.enquiry_retention_months' => ['group' => 'Contact and compliance', 'label' => 'Months to keep enquiries', 'type' => 'integer', 'default' => 24],
         'privacy.booking_message_retention_months' => ['group' => 'Contact and compliance', 'label' => 'Months to keep booking messages after the appointment', 'type' => 'integer', 'default' => 12],
 
+        'crisis.emergency' => ['group' => 'Emergency information', 'label' => 'Emergency number', 'type' => 'string', 'default' => '112', 'help' => 'Works from any cellphone in South Africa.'],
         'crisis.suicide_line' => ['group' => 'Emergency information', 'label' => 'Suicide Crisis Helpline', 'type' => 'string', 'default' => '0800 567 567', 'help' => 'SADAG. Checked at sadag.org on 25 December 2026.'],
         'crisis.mental_health_line' => ['group' => 'Emergency information', 'label' => 'Mental health helpline (24 hours)', 'type' => 'string', 'default' => '0800 456 789', 'help' => 'Cipla / SADAG. Checked at sadag.org on 25 December 2026.'],
     ],

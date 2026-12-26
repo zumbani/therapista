@@ -238,6 +238,15 @@
             @apply font-medium text-primary underline underline-offset-4;
         }
 
+        & img,
+        & video {
+            @apply h-auto max-w-full rounded-2xl;
+        }
+
+        & video {
+            @apply w-full bg-deep;
+        }
+
         & blockquote {
             @apply rounded-lg bg-mist px-5 py-4 text-sm;
         }

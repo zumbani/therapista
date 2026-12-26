@@ -12,15 +12,18 @@ import EmergencyNotice from '@/components/site/EmergencyNotice.vue';
 import EmptyState from '@/components/site/EmptyState.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
 import { Button } from '@/components/ui/button';
+import { useContent } from '@/composables/useContent';
 import type {
     Option,
     Paginated,
     SchemeOption,
     Seo,
+    SiteContent,
     TherapistCard as Card,
 } from '@/types';
 
 const props = defineProps<{
+    content: SiteContent;
     options: {
         categories: Option[];
         languages: Option[];
@@ -32,6 +35,7 @@ const props = defineProps<{
     relaxed: string[];
     seo: Seo;
 }>();
+const { text } = useContent(() => props.content);
 
 const step = ref(0);
 const answers = reactive<Record<string, string | number | null>>({
@@ -99,15 +103,10 @@ const searchUrl = computed(
     <div class="shell pt-10" :class="{ 'max-w-3xl': !matches }">
         <template v-if="matches">
             <h1 class="display text-4xl">
-                {{
-                    matches.total
-                        ? 'Practitioners who may suit you'
-                        : 'No matches yet'
-                }}
+                {{ matches.total ? text('results.heading') : 'No matches yet' }}
             </h1>
             <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-                These match the practical answers you gave. This is not a
-                diagnosis or clinical advice, and we did not store your answers.
+                {{ text('results.text') }}
             </p>
             <p
                 v-if="relaxed.length && matches.total"
@@ -142,10 +141,9 @@ const searchUrl = computed(
         </template>
 
         <template v-else>
-            <h1 class="display text-4xl">Help me choose</h1>
+            <h1 class="display text-4xl">{{ text('intro.heading') }}</h1>
             <p class="mt-3 leading-relaxed text-muted-foreground">
-                Three short steps about practical things. Skip anything you
-                like. We do not store your answers.
+                {{ text('intro.text') }}
             </p>
             <form class="panel mt-8" @submit.prevent="next">
                 <p class="text-sm text-muted-foreground" aria-live="polite">

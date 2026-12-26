@@ -6,9 +6,11 @@ import CategoryIcon from '@/components/marketplace/CategoryIcon.vue';
 import Crumbs from '@/components/site/Crumbs.vue';
 import EmptyState from '@/components/site/EmptyState.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
-import type { Seo } from '@/types';
+import { useContent } from '@/composables/useContent';
+import type { Seo, SiteContent } from '@/types';
 
 const props = defineProps<{
+    content: SiteContent;
     groups: {
         name: string;
         description: string | null;
@@ -21,6 +23,7 @@ const props = defineProps<{
     }[];
     seo: Seo;
 }>();
+const { text } = useContent(() => props.content);
 
 const term = ref('');
 const shown = computed(() =>
@@ -41,11 +44,9 @@ const shown = computed(() =>
     <SeoHead :seo="seo" />
     <div class="shell pt-8">
         <Crumbs :items="seo.breadcrumbs" />
-        <h1 class="display mt-3 text-4xl">Specialisations</h1>
+        <h1 class="display mt-3 text-4xl">{{ text('intro.heading') }}</h1>
         <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-            Browse by what you are dealing with, the approach you prefer or who
-            the support is for. Practitioners from different professions may
-            work with the same concern.
+            {{ text('intro.text') }}
         </p>
         <TextField
             v-model="term"

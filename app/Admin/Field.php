@@ -2,7 +2,9 @@
 
 namespace App\Admin;
 
+use App\Models\MediaFile;
 use Closure;
+use Illuminate\Validation\Rule;
 
 /** One input on an admin form: how it looks, how it is checked and how it is stored. */
 final class Field
@@ -37,7 +39,13 @@ final class Field
 
     public static function markdown(string $name, string $label): self
     {
-        return (new self($name, $label, 'markdown'))->rules('nullable', 'string', 'max:100000')->help('Markdown: # heading, **bold**, - list, [text](https://link).');
+        return (new self($name, $label, 'markdown'))->rules('nullable', 'string', 'max:100000');
+    }
+
+    /** A picture from the media library. */
+    public static function image(string $name, string $label): self
+    {
+        return (new self($name, $label, 'image'))->rules('nullable', Rule::exists(MediaFile::class, 'path')->where('kind', 'image'));
     }
 
     public static function number(string $name, string $label, int $min = 0, int $max = 1000000): self

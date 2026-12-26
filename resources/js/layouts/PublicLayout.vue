@@ -3,65 +3,33 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Menu, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
+import NoticeText from '@/components/content/NoticeText.vue';
+import SmartLink from '@/components/content/SmartLink.vue';
 import CompareBar from '@/components/marketplace/CompareBar.vue';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
+import { useContent } from '@/composables/useContent';
 
 const page = usePage();
 const auth = computed(() => page.props.auth);
 const site = computed(() => page.props.site);
+const menus = useContent(() => page.props.layout.menus);
+const notices = useContent(() => page.props.layout.notices);
 const isOpen = ref(false);
 
-const menu = [
-    { label: 'Find a therapist', href: '/therapists' },
-    { label: 'Specialisations', href: '/specialisations' },
-    { label: 'Online therapy', href: '/online-therapy' },
-    { label: 'Medical aid', href: '/medical-aid' },
-    { label: 'How it works', href: '/how-it-works' },
-    { label: 'Resources', href: '/resources' },
-];
-const footer = [
-    {
-        title: 'Find help',
-        links: [
-            { label: 'Find a therapist', href: '/therapists' },
-            { label: 'Help me choose', href: '/find-your-match' },
-            { label: 'Online therapy', href: '/online-therapy' },
-            { label: 'Face-to-face therapy', href: '/face-to-face-therapy' },
-            { label: 'Search by medical aid', href: '/medical-aid' },
-        ],
-    },
-    {
-        title: 'About',
-        links: [
-            { label: 'About Therapista', href: '/about' },
-            { label: 'How it works', href: '/how-it-works' },
-            { label: 'Questions', href: '/faq' },
-            { label: 'Resources', href: '/resources' },
-            { label: 'Contact', href: '/contact' },
-        ],
-    },
-    {
-        title: 'Professionals',
-        links: [
-            { label: 'List your practice', href: '/join' },
-            { label: 'Packages and prices', href: '/join#packages' },
-            { label: 'Log in', href: '/login' },
-        ],
-    },
-    {
-        title: 'Legal',
-        links: [
-            { label: 'Terms', href: '/terms' },
-            { label: 'Privacy', href: '/privacy' },
-            { label: 'Cookies', href: '/cookies' },
-            { label: 'Your information', href: '/privacy-requests' },
-        ],
-    },
-];
+const menu = computed(() => menus.rows('header.links'));
+const social = computed(() => menus.rows('social.links'));
+const footer = computed(() =>
+    page.props.layout.menus.order
+        .filter((section) => section.startsWith('column_'))
+        .map((section) => ({
+            key: section,
+            title: menus.text(`${section}.title`),
+            links: menus.rows(`${section}.links`),
+        })),
+);
 const path = computed(() => page.url.split('?')[0]);
 watch(path, () => (isOpen.value = false));
-const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
 </script>
 
 <template>
@@ -71,6 +39,14 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
             class="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
             >Skip to content</a
         >
+        <p
+            v-if="page.props.layout.preview"
+            class="bg-warn-soft px-4 py-2.5 text-center text-sm"
+            role="status"
+        >
+            This is a preview of your drafts. Visitors do not see them yet.
+            <Link :href="path" class="link">Show the published page</Link>
+        </p>
         <header
             class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur"
         >
@@ -82,18 +58,18 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
                     class="hidden flex-1 items-center gap-1 lg:flex"
                     aria-label="Main"
                 >
-                    <Link
-                        v-for="item in menu"
-                        :key="item.href"
-                        :href="item.href"
+                    <SmartLink
+                        v-for="(item, index) in menu"
+                        :key="index"
+                        :href="item.url"
                         class="rounded-lg px-2.5 py-2 text-sm whitespace-nowrap hover:bg-accent"
                         :class="
-                            path === item.href
+                            path === item.url
                                 ? 'font-medium text-primary'
                                 : 'text-foreground/85'
                         "
-                        :aria-current="path === item.href ? 'page' : undefined"
-                        >{{ item.label }}</Link
+                        :aria-current="path === item.url ? 'page' : undefined"
+                        >{{ item.label }}</SmartLink
                     >
                 </nav>
                 <div class="ml-auto hidden items-center gap-2 lg:flex">
@@ -105,9 +81,9 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
                             ><Link href="/login">Log in</Link></Button
                         >
                         <Button variant="outline" as-child
-                            ><Link href="/join"
-                                >Join as a therapist</Link
-                            ></Button
+                            ><Link href="/join">{{
+                                menus.text('header.join')
+                            }}</Link></Button
                         >
                     </template>
                 </div>
@@ -129,12 +105,12 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
                 class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t px-4 py-4 lg:hidden"
                 aria-label="Main"
             >
-                <Link
-                    v-for="item in menu"
-                    :key="item.href"
-                    :href="item.href"
+                <SmartLink
+                    v-for="(item, index) in menu"
+                    :key="index"
+                    :href="item.url"
                     class="block rounded-lg px-3 py-3 hover:bg-accent"
-                    >{{ item.label }}</Link
+                    >{{ item.label }}</SmartLink
                 >
                 <div class="mt-3 grid gap-2 border-t pt-4">
                     <Button v-if="auth.user" size="lg" as-child
@@ -142,9 +118,9 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
                     >
                     <template v-else>
                         <Button size="lg" as-child
-                            ><Link href="/join"
-                                >Join as a therapist</Link
-                            ></Button
+                            ><Link href="/join">{{
+                                menus.text('header.join')
+                            }}</Link></Button
                         >
                         <Button size="lg" variant="outline" as-child
                             ><Link href="/login">Log in</Link></Button
@@ -162,17 +138,13 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
             <div class="shell py-14">
                 <AppLogo variant="full" on-dark class="mb-8 h-20" />
                 <p class="max-w-3xl text-sm leading-relaxed">
-                    <strong>Need help now?</strong> Therapista is not an
-                    emergency service. Call
-                    <a href="tel:112" class="underline underline-offset-4"
-                        >112</a
-                    >
-                    in an emergency, or the Suicide Crisis Helpline on
-                    <a
-                        :href="dial(site.suicide_line)"
-                        class="whitespace-nowrap underline underline-offset-4"
-                        >{{ site.suicide_line }}</a
-                    >.
+                    <strong>Need help now?</strong>
+                    {{ ' '
+                    }}<NoticeText
+                        :text="notices.text('emergency.footer')"
+                        link-class="underline underline-offset-4"
+                    />
+                    {{ ' ' }}
                     <Link
                         href="/emergency-help"
                         class="underline underline-offset-4"
@@ -180,29 +152,41 @@ const dial = (number: string) => `tel:${number.replace(/\s/g, '')}`;
                     >
                 </p>
                 <div
-                    class="mt-10 grid grid-cols-2 gap-8 border-t border-deep-foreground/20 pt-10 md:grid-cols-4"
+                    class="mt-10 grid grid-cols-2 gap-8 border-t border-deep-foreground/20 pt-10 md:auto-cols-fr md:grid-flow-col md:grid-cols-none"
                 >
-                    <div v-for="group in footer" :key="group.title">
+                    <div v-for="group in footer" :key="group.key">
                         <h2 class="text-sm font-semibold">{{ group.title }}</h2>
                         <ul class="mt-3 space-y-1">
-                            <li v-for="link in group.links" :key="link.href">
-                                <Link
-                                    :href="link.href"
+                            <li
+                                v-for="(link, index) in group.links"
+                                :key="index"
+                            >
+                                <SmartLink
+                                    :href="link.url"
                                     class="inline-block py-1 text-sm text-deep-foreground/80 hover:text-deep-foreground hover:underline"
-                                    >{{ link.label }}</Link
+                                    >{{ link.label }}</SmartLink
                                 >
                             </li>
                         </ul>
                     </div>
                 </div>
+                <ul
+                    v-if="social.length"
+                    class="mt-10 flex flex-wrap gap-x-6 gap-y-2"
+                >
+                    <li v-for="(link, index) in social" :key="index">
+                        <SmartLink
+                            :href="link.url"
+                            class="py-1 text-sm underline underline-offset-4"
+                            >{{ link.label }}</SmartLink
+                        >
+                    </li>
+                </ul>
                 <div
                     class="mt-10 space-y-2 text-xs leading-relaxed text-deep-foreground/75"
                 >
                     <p class="max-w-3xl">
-                        Therapista is a discovery and booking marketplace. It
-                        does not provide therapy, collect consultation fees or
-                        process medical aid claims. Practitioners are
-                        independent and responsible for their own services.
+                        {{ notices.text('footer.text') }}
                     </p>
                     <p>
                         © {{ new Date().getFullYear() }} Therapista.

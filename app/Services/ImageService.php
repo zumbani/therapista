@@ -12,6 +12,19 @@ use Intervention\Image\ImageManager;
 class ImageService
 {
     /**
+     * Shrink to fit and re-encode, without cropping.
+     *
+     * @return array{width: int, height: int}
+     */
+    public function fit(UploadedFile $file, string $path, int $width, int $height): array
+    {
+        $image = ImageManager::usingDriver(Driver::class)->decodePath($file->getRealPath())->scaleDown($width, $height);
+        Storage::disk('public')->put($path, (string) $image->encode(new WebpEncoder(quality: 84)));
+
+        return ['width' => $image->width(), 'height' => $image->height()];
+    }
+
+    /**
      * Crop, shrink and re-encode an upload as WebP. Re-encoding also strips
      * EXIF data, which can hold the place a photo was taken.
      */

@@ -9,7 +9,8 @@ import MedicalAidNotice from '@/components/marketplace/MedicalAidNotice.vue';
 import Crumbs from '@/components/site/Crumbs.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
 import { Button } from '@/components/ui/button';
-import type { Option, Seo } from '@/types';
+import { useContent } from '@/composables/useContent';
+import type { Option, Seo, SiteContent } from '@/types';
 
 type SchemeRow = {
     name: string;
@@ -20,7 +21,12 @@ type SchemeRow = {
     popular: boolean;
     plans: Option[];
 };
-const props = defineProps<{ schemes: SchemeRow[]; seo: Seo }>();
+const props = defineProps<{
+    content: SiteContent;
+    schemes: SchemeRow[];
+    seo: Seo;
+}>();
+const { text } = useContent(() => props.content);
 
 const scheme = ref<string | null>(null);
 const plan = ref<string | number | null>(null);
@@ -44,13 +50,13 @@ const plans = computed(
 );
 const groups = computed(() => [
     {
-        title: 'Open schemes',
-        note: 'Anyone may join these.',
+        title: text('open.heading'),
+        note: text('open.text'),
         rows: props.schemes.filter((row) => row.membership === 'open'),
     },
     {
-        title: 'Restricted schemes',
-        note: 'For members of a particular employer, profession or union.',
+        title: text('restricted.heading'),
+        note: text('restricted.text'),
         rows: props.schemes.filter((row) => row.membership !== 'open'),
     },
 ]);
@@ -78,12 +84,10 @@ function search() {
     <div class="shell pt-8">
         <Crumbs :items="seo.breadcrumbs" />
         <h1 class="display mt-3 max-w-3xl text-4xl">
-            Find a therapist who accepts your medical aid plan
+            {{ text('intro.heading') }}
         </h1>
         <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-            Accepting a scheme does not always mean accepting every plan or
-            network. Add your plan and we separate practitioners who confirmed
-            it from those who only named the scheme.
+            {{ text('intro.text') }}
         </p>
 
         <form

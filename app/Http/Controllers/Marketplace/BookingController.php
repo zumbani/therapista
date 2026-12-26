@@ -16,9 +16,9 @@ use App\Services\Booking\AvailabilityService;
 use App\Services\Booking\BookingService;
 use App\Services\BotCheck;
 use App\Services\ConsentService;
-use App\Services\NotificationCentre;
 use App\Services\ReviewService;
 use App\Services\SeoService;
+use App\Services\SiteContent;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -38,6 +38,7 @@ class BookingController extends Controller
         private readonly BookingService $bookings,
         private readonly AvailabilityService $availability,
         private readonly BookingPresenter $presenter,
+        private readonly SiteContent $content,
     ) {}
 
     public function create(Request $request, Therapist $therapist, TherapistPresenter $therapists, SeoService $seo, BotCheck $botCheck): Response|RedirectResponse
@@ -52,7 +53,7 @@ class BookingController extends Controller
             'therapist' => $therapists->profile($therapist),
             'preselect' => ['service' => $request->integer('service') ?: null, 'mode' => $request->string('mode')->toString() ?: null, 'location' => $request->integer('location') ?: null, 'starts_at' => $request->string('starts_at')->toString() ?: null],
             'client' => $request->user()?->only(['first_name', 'last_name', 'email', 'phone']),
-            'paymentNotice' => NotificationCentre::PAYMENT_NOTICE,
+            'paymentNotice' => $this->content->text('notices', 'payment', 'booking'),
             'challenge' => $botCheck->challenge(),
             'seo' => $seo->page("Book with {$therapist->display_name} | Therapista", "Book an appointment with {$therapist->display_name}.", index: false),
         ]);
@@ -102,7 +103,7 @@ class BookingController extends Controller
         return Inertia::render('marketplace/ManageBooking', [
             'booking' => $this->presenter->forClient($booking),
             'justBooked' => (bool) $request->session()->get('booked'),
-            'paymentNotice' => NotificationCentre::PAYMENT_NOTICE,
+            'paymentNotice' => $this->content->text('notices', 'payment', 'booking'),
             // Signature travels with each action, so a guest needs no account.
             'signature' => $request->only(['signature', 'expires']),
             'review' => $booking->review === null ? null : ['rating' => $booking->review->rating, 'status' => $booking->review->status->label()],

@@ -8,14 +8,17 @@ import TextField from '@/components/form/TextField.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
 import { Button } from '@/components/ui/button';
 import { useHumanForm } from '@/composables/useHumanForm';
-import type { Challenge, Seo } from '@/types';
+import { useContent } from '@/composables/useContent';
+import type { Challenge, Seo, SiteContent } from '@/types';
 
 const props = defineProps<{
+    content: SiteContent;
     officer: { name: string; email: string };
     client: { name: string; email: string } | null;
     challenge: Challenge;
     seo: Seo;
 }>();
+const { text } = useContent(() => props.content);
 const form = useHumanForm(props.challenge, {
     name: props.client?.name ?? '',
     email: props.client?.email ?? '',
@@ -32,12 +35,10 @@ const send = () =>
 <template>
     <SeoHead :seo="seo" />
     <div class="shell max-w-3xl pt-12">
-        <h1 class="display text-4xl">Your personal information</h1>
+        <h1 class="display text-4xl">{{ text('intro.heading') }}</h1>
         <p class="mt-3 leading-relaxed text-muted-foreground">
-            Under the Protection of Personal Information Act you may ask what we
-            hold about you, and have it corrected or deleted. We answer within
-            30 days and may first ask you to confirm who you are. Read more in
-            our <Link href="/privacy" class="link">privacy policy</Link>.
+            {{ text('intro.text') }} Read more in our
+            <Link href="/privacy" class="link">privacy policy</Link>.
         </p>
         <form class="panel relative mt-8 grid gap-6" @submit.prevent="send">
             <FormErrors />

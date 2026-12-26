@@ -1,4 +1,5 @@
 import type { Directive } from 'vue';
+import type { SiteContent } from '@/types';
 import type { Auth } from '@/types/auth';
 
 // Extend ImportMeta interface for Vite...
@@ -23,8 +24,14 @@ declare module '@inertiajs/core' {
             site: {
                 email: string;
                 phone: string;
+                emergency: string;
                 suicide_line: string;
                 mental_health_line: string;
+            };
+            layout: {
+                menus: SiteContent;
+                notices: SiteContent;
+                preview: boolean;
             };
             sidebarOpen: boolean;
             [key: string]: unknown;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\SiteContent;
 use App\Services\SubscriptionEntitlementService;
 use App\Support\Settings;
 use Illuminate\Http\Request;
@@ -44,9 +45,11 @@ class HandleInertiaRequests extends Middleware
             'site' => [
                 'email' => $settings('contact.email'),
                 'phone' => $settings('contact.phone'),
+                'emergency' => $settings('crisis.emergency'),
                 'suicide_line' => $settings('crisis.suicide_line'),
                 'mental_health_line' => $settings('crisis.mental_health_line'),
             ],
+            'layout' => ['menus' => SiteContent::defaults('menus'), 'notices' => SiteContent::defaults('notices'), 'preview' => false],
             'sidebarOpen' => true,
         ];
     }
@@ -82,9 +85,12 @@ class HandleInertiaRequests extends Middleware
             'site' => [
                 'email' => $settings->string('contact.email'),
                 'phone' => $settings->string('contact.phone'),
+                'emergency' => $settings->string('crisis.emergency'),
                 'suicide_line' => $settings->string('crisis.suicide_line'),
                 'mental_health_line' => $settings->string('crisis.mental_health_line'),
             ],
+            // Menus, footer and notices, which every public page shows.
+            'layout' => fn () => ['menus' => app(SiteContent::class)->for('menus'), 'notices' => app(SiteContent::class)->for('notices'), 'preview' => app(SiteContent::class)->isPreview()],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

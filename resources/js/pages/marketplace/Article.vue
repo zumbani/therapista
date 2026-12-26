@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import DraftNotice from '@/components/content/DraftNotice.vue';
 import ArticleTile from '@/components/marketplace/ArticleTile.vue';
 import Crumbs from '@/components/site/Crumbs.vue';
 import EmergencyNotice from '@/components/site/EmergencyNotice.vue';
@@ -11,6 +12,8 @@ defineProps<{
         body: string;
         reviewed_by: string | null;
         author_slug: string | null;
+        image_alt: string;
+        is_draft: boolean;
     };
     more: ArticleCard[];
     seo: Seo;
@@ -21,6 +24,7 @@ defineProps<{
     <SeoHead :seo="seo" />
     <div class="shell pt-8">
         <article class="mx-auto max-w-2xl">
+            <DraftNotice v-if="post.is_draft" />
             <Crumbs :items="seo.breadcrumbs" />
             <h1 class="display mt-4 text-4xl leading-tight sm:text-5xl">
                 {{ post.title }}
@@ -40,7 +44,7 @@ defineProps<{
             <img
                 v-if="post.image"
                 :src="post.image"
-                alt=""
+                :alt="post.image_alt"
                 class="mt-8 rounded-2xl"
             />
             <div class="prose mt-8 text-lg" v-html="post.body" />
