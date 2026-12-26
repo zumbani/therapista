@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers\Therapist;
 
+use App\Enums\BookingStatus;
 use App\Enums\ConsultationMode;
 use App\Enums\Feature;
 use App\Http\Controllers\Controller;
 use App\Jobs\ImportCalendarBusyPeriods;
+use App\Models\Booking;
 use App\Models\PublicHoliday;
+use App\Models\ServiceMode;
 use App\Models\Therapist;
+use App\Models\TherapistService;
+use App\Services\Booking\SlotCalendar;
 use App\Services\Calendar\CalendarSyncService;
 use App\Services\Calendar\GoogleCalendarClient;
 use App\Services\SubscriptionEntitlementService;
@@ -30,9 +35,10 @@ class CalendarController extends Controller
     public function __construct(
         private readonly SubscriptionEntitlementService $entitlements,
         private readonly TherapistListingService $listings,
+        private readonly SlotCalendar $slots,
     ) {}
 
-    public function show(Therapist $therapist): Response
+    public function show(Request $request, Therapist $therapist): Response
     {
         $integration = $therapist->calendarIntegration;
         $timezone = config('therapista.timezone');
@@ -41,8 +47,27 @@ class CalendarController extends Controller
             'cancel_notice_hours' => 24, 'reschedule_notice_hours' => 24, 'closed_on_public_holidays' => true, 'waiting_list_enabled' => false,
         ]);
 
+        $canUse = $this->entitlements->allows($therapist, Feature::Calendar);
+        $today = CarbonImmutable::now($timezone)->startOfDay();
+        $monday = (rescue(fn () => CarbonImmutable::createFromFormat('!Y-m-d', $request->string('week')->toString(), $timezone), null, false) ?: $today)->startOfWeek();
+        $sessions = $therapist->services()->with('modes')->where('is_active', true)->where('is_bookable', true)->get()
+            ->flatMap(fn (TherapistService $service) => $service->modes->map(fn (ServiceMode $mode) => ['name' => $service->name, 'mode' => $mode->mode->label(), 'minutes' => $mode->duration_minutes]));
+
+        if ($therapist->bookingSettings === null) {
+            // Until they choose, a slot is as long as the session they offer most.
+            $settings->slot_interval_minutes = max(5, (int) ($sessions->countBy('minutes')->sortDesc()->keys()->first() ?? 60));
+        }
+
         return Inertia::render('therapist/Calendar', [
-            'canUse' => $this->entitlements->allows($therapist, Feature::Calendar),
+            'canUse' => $canUse,
+            'week' => fn () => [
+                'start' => $monday->format('Y-m-d'), 'today' => $today->format('Y-m-d'),
+                'days' => $canUse ? $this->slots->week($therapist, $monday) : [],
+            ],
+            'sessions' => $sessions->values(),
+            // Appointments per date, so that a day is not blocked without noticing them.
+            'booked' => (object) $therapist->bookings()->whereIn('status', BookingStatus::occupying())->where('starts_at', '>=', $today->utc())->get(['id', 'starts_at', 'timezone'])
+                ->countBy(fn (Booking $booking) => $booking->localStart()->format('Y-m-d'))->all(),
             'canUseGoogle' => $this->entitlements->allows($therapist, Feature::GoogleCalendar),
             'canUseInstant' => $this->entitlements->allows($therapist, Feature::InstantBooking),
             'canUseWaitingList' => $this->entitlements->allows($therapist, Feature::WaitingList),
@@ -53,15 +78,11 @@ class CalendarController extends Controller
                 'mode' => $row->mode?->value, 'practice_location_id' => $row->practice_location_id,
             ]),
             'exceptions' => $therapist->availabilityExceptions()->where('date', '>=', now($timezone)->format('Y-m-d'))->orderBy('date')->get()->map(fn ($row) => [
-                'id' => $row->id, 'date' => $row->date->format('Y-m-d'), 'label' => $row->date->format('D, j M Y'), 'is_closed' => $row->is_closed,
+                'id' => $row->id, 'date' => $row->date->format('Y-m-d'), 'is_closed' => $row->is_closed,
                 'hours' => $row->is_closed ? null : substr((string) $row->start_time, 0, 5).' to '.substr((string) $row->end_time, 0, 5), 'reason' => $row->reason,
             ]),
-            'blocks' => $therapist->calendarBlocks()->where('source', 'manual')->where('ends_at', '>', now())->orderBy('starts_at')->get()->map(fn ($row) => [
-                'id' => $row->id, 'reason' => $row->reason,
-                'label' => $row->starts_at->setTimezone($timezone)->format('D j M Y, H:i').' to '.$row->ends_at->setTimezone($timezone)->format('D j M Y, H:i'),
-            ]),
             'locations' => $therapist->locations()->where('is_active', true)->get(['id', 'name']),
-            'holidays' => PublicHoliday::where('date', '>=', now()->format('Y-m-d'))->orderBy('date')->limit(14)->get()->map(fn (PublicHoliday $row) => ['name' => $row->name, 'date' => $row->date->format('D, j M Y')]),
+            'holidays' => PublicHoliday::where('date', '>=', now()->format('Y-m-d'))->orderBy('date')->limit(30)->get()->map(fn (PublicHoliday $row) => ['name' => $row->name, 'date' => $row->date->format('Y-m-d')]),
             'google' => [
                 'configured' => GoogleCalendarClient::isConfigured(),
                 'status' => $integration?->status, 'account' => $integration?->account_email, 'error' => $integration?->last_error,
@@ -75,8 +96,6 @@ class CalendarController extends Controller
         $this->entitlements->ensure($therapist, Feature::Calendar);
         $data = $request->validate([
             'confirmation_mode' => ['required', 'in:approval,instant'],
-            'slot_interval_minutes' => ['required', 'in:15,20,30,45,60'],
-            'buffer_minutes' => ['required', 'integer', 'between:0,240'],
             'min_notice_hours' => ['required', 'integer', 'between:0,720'],
             'max_window_days' => ['required', 'integer', 'between:1,365'],
             'cancel_notice_hours' => ['required', 'integer', 'between:0,336'],
@@ -99,13 +118,18 @@ class CalendarController extends Controller
     {
         $this->entitlements->ensure($therapist, Feature::Calendar);
         $data = $request->validate([
+            'slot_interval_minutes' => ['required', 'integer', 'between:5,480'],
+            'buffer_minutes' => ['required', 'integer', 'between:0,240'],
             'hours' => ['present', 'array', 'max:60'],
             'hours.*.weekday' => ['required', 'integer', 'between:1,7'],
             'hours.*.start_time' => ['required', 'date_format:H:i'],
             'hours.*.end_time' => ['required', 'date_format:H:i', 'after:hours.*.start_time'],
             'hours.*.mode' => ['nullable', Rule::enum(ConsultationMode::class)],
             'hours.*.practice_location_id' => ['nullable', 'integer', Rule::exists('practice_locations', 'id')->where('therapist_id', $therapist->id)->whereNull('deleted_at')],
-        ], ['hours.*.end_time.after' => 'The end time must be after the start time.']);
+        ], [
+            'slot_interval_minutes.between' => 'A slot can be from 5 minutes to 8 hours long.',
+            'hours.*.end_time.after' => 'The end time must be after the start time.',
+        ]);
 
         foreach (collect((array) $data['hours'])->groupBy('weekday') as $periods) {
             $sorted = $periods->sortBy('start_time')->values();
@@ -120,66 +144,81 @@ class CalendarController extends Controller
         DB::transaction(function () use ($therapist, $data) {
             $therapist->workingHours()->delete();
             $therapist->workingHours()->createMany($data['hours']);
-            $therapist->bookingSettings()->firstOrCreate(['therapist_id' => $therapist->id]);
+            $therapist->bookingSettings()->updateOrCreate(['therapist_id' => $therapist->id], ['slot_interval_minutes' => $data['slot_interval_minutes'], 'buffer_minutes' => $data['buffer_minutes']]);
         });
 
         return $this->saved($therapist);
     }
 
+    /** Special hours for one date, in place of the weekly pattern. */
     public function addException(Request $request, Therapist $therapist): RedirectResponse
     {
         $this->entitlements->ensure($therapist, Feature::Calendar);
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
-            'until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date'],
-            'is_closed' => ['required', 'boolean'],
-            'start_time' => ['nullable', 'required_if:is_closed,false', 'date_format:H:i'],
-            'end_time' => ['nullable', 'required_if:is_closed,false', 'date_format:H:i', 'after:start_time'],
-            'reason' => ['nullable', 'string', 'max:150'],
-        ]);
-        $day = CarbonImmutable::parse($data['date']);
-        $last = CarbonImmutable::parse($data['until'] ?? $data['date'])->min($day->addDays(92));
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+        ], ['end_time.after' => 'The end time must be after the start time.']);
 
-        for (; $day->lessThanOrEqualTo($last); $day = $day->addDay()) {
-            $therapist->availabilityExceptions()->where('date', $day->format('Y-m-d'))->delete();
-            $therapist->availabilityExceptions()->create([
-                'date' => $day->format('Y-m-d'), 'is_closed' => $data['is_closed'], 'reason' => $data['reason'] ?? null,
-                'start_time' => $data['is_closed'] ? null : $data['start_time'], 'end_time' => $data['is_closed'] ? null : $data['end_time'],
-            ]);
-        }
+        DB::transaction(function () use ($therapist, $data) {
+            $therapist->availabilityExceptions()->where('date', $data['date'])->delete();
+            $therapist->availabilityExceptions()->create([...$data, 'is_closed' => false]);
+        });
 
         return $this->saved($therapist);
     }
 
-    public function deleteException(Therapist $therapist, int $id): RedirectResponse
-    {
-        $therapist->availabilityExceptions()->findOrFail($id)->delete();
-
-        return $this->saved($therapist);
-    }
-
-    public function addBlock(Request $request, Therapist $therapist): RedirectResponse
+    /** Blocks whole days, or puts them back to the weekly pattern. */
+    public function saveDays(Request $request, Therapist $therapist): RedirectResponse
     {
         $this->entitlements->ensure($therapist, Feature::Calendar);
         $data = $request->validate([
-            'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
-            'ends_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
-            'reason' => ['nullable', 'string', 'max:150'],
-        ]);
-        $therapist->calendarBlocks()->create([
-            'starts_at' => CarbonImmutable::parse($data['starts_at'], config('therapista.timezone'))->utc(),
-            'ends_at' => CarbonImmutable::parse($data['ends_at'], config('therapista.timezone'))->utc(),
-            'reason' => $data['reason'] ?? null, 'source' => 'manual',
-        ]);
+            'dates' => ['required', 'array', 'max:366'],
+            'dates.*' => ['required', 'date_format:Y-m-d', 'after_or_equal:today', 'distinct'],
+            'is_closed' => ['required', 'boolean'],
+            'reason' => ['nullable', 'string', 'max:100'],
+        ], ['dates.max' => 'You can block up to a year at a time.']);
 
-        return $this->saved($therapist);
+        DB::transaction(function () use ($therapist, $data) {
+            $therapist->availabilityExceptions()->whereIn('date', $data['dates'])->delete();
+
+            if ($data['is_closed']) {
+                $therapist->availabilityExceptions()->createMany(array_map(fn (string $date) => ['date' => $date, 'is_closed' => true, 'reason' => $data['reason'] ?? null], $data['dates']));
+            }
+        });
+
+        $days = count($data['dates']) === 1 ? 'The day is' : count($data['dates']).' days are';
+        $appointments = $data['is_closed'] ? $this->appointmentsOn($therapist, $data['dates']) : 0;
+
+        return $this->saved($therapist, match (true) {
+            ! $data['is_closed'] => "{$days} back to your weekly hours.",
+            $appointments > 0 => "{$days} blocked. You still have ".$appointments.' '.Str::plural('appointment', $appointments).' then, so move or cancel '.($appointments === 1 ? 'it' : 'them').' under Appointments.',
+            default => "{$days} blocked.",
+        });
     }
 
-    public function deleteBlock(Therapist $therapist, int $id): RedirectResponse
+    /** Marks slots as booked elsewhere or not available, or opens them again. */
+    public function saveSlots(Request $request, Therapist $therapist): RedirectResponse
     {
-        $therapist->calendarBlocks()->where('source', 'manual')->findOrFail($id)->delete();
+        $this->entitlements->ensure($therapist, Feature::Calendar);
+        $data = $request->validate([
+            'as' => ['required', Rule::in([SlotCalendar::BOOKED, SlotCalendar::UNAVAILABLE, SlotCalendar::OPEN])],
+            'slots' => ['required', 'array', 'max:400'],
+            'slots.*.starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
+            'slots.*.ends_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:slots.*.starts_at'],
+            'reason' => ['nullable', 'string', 'max:100'],
+        ]);
+        $timezone = config('therapista.timezone');
+        $this->slots->mark($therapist, array_values(array_map(
+            fn (array $slot) => [CarbonImmutable::parse($slot['starts_at'], $timezone), CarbonImmutable::parse($slot['ends_at'], $timezone)],
+            $data['slots'],
+        )), $data['as'], $data['reason'] ?? null);
 
-        return $this->saved($therapist);
+        $count = count($data['slots']);
+
+        return $this->saved($therapist, ($count === 1 ? 'The slot is ' : "{$count} slots are ").match ($data['as']) {
+            SlotCalendar::BOOKED => 'marked as booked.', SlotCalendar::UNAVAILABLE => 'blocked.', default => 'open again.',
+        });
     }
 
     public function connectGoogle(Request $request, Therapist $therapist, GoogleCalendarClient $google): HttpResponse
@@ -226,10 +265,17 @@ class CalendarController extends Controller
         return back();
     }
 
-    private function saved(Therapist $therapist): RedirectResponse
+    /** @param list<string> $dates */
+    private function appointmentsOn(Therapist $therapist, array $dates): int
+    {
+        return $therapist->bookings()->whereIn('status', BookingStatus::occupying())->where('ends_at', '>', now())->get(['id', 'starts_at', 'timezone'])
+            ->filter(fn (Booking $booking) => in_array($booking->localStart()->format('Y-m-d'), $dates, true))->count();
+    }
+
+    private function saved(Therapist $therapist, string $message = 'Calendar saved.'): RedirectResponse
     {
         $this->listings->refresh($therapist->refresh());
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Calendar saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return back();
     }

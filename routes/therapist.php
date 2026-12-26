@@ -77,9 +77,8 @@ Route::middleware(['auth', 'verified', EnsureTherapist::class])->prefix('practic
         Route::put('settings', 'saveSettings')->name('calendar.settings');
         Route::put('hours', 'saveHours')->name('calendar.hours');
         Route::post('exceptions', 'addException')->name('calendar.exceptions');
-        Route::delete('exceptions/{id}', 'deleteException')->whereNumber('id');
-        Route::post('blocks', 'addBlock')->name('calendar.blocks');
-        Route::delete('blocks/{id}', 'deleteBlock')->whereNumber('id');
+        Route::put('days', 'saveDays')->name('calendar.days');
+        Route::put('slots', 'saveSlots')->name('calendar.slots');
         Route::post('google', 'connectGoogle')->name('google.connect');
         Route::get('google/callback', 'googleCallback')->name('google.callback');
         Route::delete('google', 'disconnectGoogle')->name('google.disconnect');

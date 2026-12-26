@@ -24,6 +24,7 @@ const props = defineProps<{
     blocks: {
         id: number;
         source: string;
+        kind: string;
         reason: string | null;
         date: string;
         label: string;
@@ -46,9 +47,7 @@ const showHistory = () =>
     <PageShell title="Appointments">
         <template v-if="canBook" #actions>
             <Button variant="outline" as-child
-                ><Link href="/practice/calendar"
-                    >Edit availability</Link
-                ></Button
+                ><Link href="/practice/calendar">Edit calendar</Link></Button
             >
         </template>
         <UpgradeNotice
@@ -184,7 +183,9 @@ const showHistory = () =>
                                     item.reason ??
                                     (item.source === 'google'
                                         ? 'Busy in Google Calendar'
-                                        : 'Blocked')
+                                        : item.kind === 'booked'
+                                          ? 'Booked'
+                                          : 'Not available')
                                 }}, {{ item.label }}
                             </li>
                             <li

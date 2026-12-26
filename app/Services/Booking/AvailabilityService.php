@@ -51,7 +51,9 @@ class AvailabilityService
         $buffer = $service->buffer_minutes ?? $settings->buffer_minutes;
 
         $busy = $this->busy($therapist, $from->utc(), $to->endOfDay()->utc(), $ignoreBookingId);
-        $hours = $therapist->workingHours()->get();
+        $step = $settings->slotStepMinutes();
+        $hours = $therapist->workingHours()->get()->filter(fn (TherapistWorkingHour $row) => ($row->mode === null || $row->mode === $mode->mode)
+            && ($row->practice_location_id === null || $row->practice_location_id === $locationId));
         $exceptions = $therapist->availabilityExceptions()
             ->whereBetween('date', [$from->format('Y-m-d'), $to->format('Y-m-d')])->get()
             ->groupBy(fn (TherapistAvailabilityException $row) => $row->date->format('Y-m-d'));
@@ -65,7 +67,7 @@ class AvailabilityService
 
         for ($date = $from; $date->lessThanOrEqualTo($to) && $date->lessThanOrEqualTo($latest); $date = $date->addDay()) {
             $key = $date->format('Y-m-d');
-            $windows = $this->windows($date, $hours, $exceptions->get($key, collect()), in_array($key, $holidays, true), $mode->mode, $locationId);
+            $windows = $this->windows($date, $hours, $exceptions->get($key, collect()), in_array($key, $holidays, true));
 
             if ($rules->isNotEmpty()) {
                 $allowed = $rules->where('weekday', $date->dayOfWeekIso)
@@ -77,7 +79,7 @@ class AvailabilityService
             $day = [];
 
             foreach ($windows as [$open, $close]) {
-                for ($start = $open; $start->addMinutes($mode->duration_minutes)->lessThanOrEqualTo($close); $start = $start->addMinutes($settings->slot_interval_minutes)) {
+                for ($start = $open; $start->addMinutes($mode->duration_minutes)->lessThanOrEqualTo($close); $start = $start->addMinutes($step)) {
                     if ($start->lessThan($earliest) || $start->greaterThan($latest)) {
                         continue;
                     }
@@ -191,11 +193,13 @@ class AvailabilityService
     }
 
     /**
+     * When one date is open, before appointments and blocks are taken out.
+     *
      * @param  Collection<int, TherapistWorkingHour>  $hours
      * @param  Collection<int, TherapistAvailabilityException>  $exceptions
      * @return list<Span>
      */
-    private function windows(CarbonImmutable $date, Collection $hours, Collection $exceptions, bool $isHoliday, ConsultationMode $mode, ?int $locationId): array
+    public function windows(CarbonImmutable $date, Collection $hours, Collection $exceptions, bool $isHoliday): array
     {
         $special = $exceptions->where('is_closed', false)->filter(fn ($row) => $row->start_time !== null && $row->end_time !== null);
 
@@ -203,8 +207,6 @@ class AvailabilityService
         $windows = $special->isNotEmpty()
             ? $special->map(fn ($row) => [$this->at($date, $row->start_time), $this->at($date, $row->end_time)])->values()->all()
             : ($isHoliday ? [] : $hours->where('weekday', $date->dayOfWeekIso)
-                ->filter(fn (TherapistWorkingHour $row) => ($row->mode === null || $row->mode === $mode)
-                    && ($row->practice_location_id === null || $row->practice_location_id === $locationId))
                 ->map(fn (TherapistWorkingHour $row) => [$this->at($date, $row->start_time), $this->at($date, $row->end_time)])
                 ->values()->all());
         $windows = array_values($windows);

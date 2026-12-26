@@ -24,4 +24,10 @@ class TherapistBookingSetting extends Model
     {
         return $this->confirmation_mode === 'instant';
     }
+
+    /** From the start of one slot to the start of the next. */
+    public function slotStepMinutes(): int
+    {
+        return max(5, $this->slot_interval_minutes + $this->buffer_minutes);
+    }
 }
