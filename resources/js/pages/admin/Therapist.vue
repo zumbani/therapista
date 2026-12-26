@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plainText } from '@/lib/richText';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AreaField from '@/components/form/AreaField.vue';
@@ -264,7 +265,7 @@ const keep = { preserveScroll: true };
                                     >, up to {{ row.limit }}</template
                                 ><template v-if="row.expires"
                                     >, until {{ row.expires }}</template
-                                >. {{ row.reason }}
+                                >. {{ plainText(row.reason) }}
                             </span>
                             <Button
                                 size="sm"
@@ -380,7 +381,7 @@ const keep = { preserveScroll: true };
                             }}</span>
                             Subscription {{ row.event
                             }}<template v-if="row.note"
-                                >: {{ row.note }}</template
+                                >: {{ plainText(row.note) }}</template
                             >
                         </li>
                         <li v-for="(row, index) in audit" :key="`a${index}`">
@@ -389,7 +390,7 @@ const keep = { preserveScroll: true };
                             }}</span>
                             {{ row.action
                             }}<template v-if="row.summary"
-                                >: {{ row.summary }}</template
+                                >: {{ plainText(row.summary) }}</template
                             >
                         </li>
                     </ul>

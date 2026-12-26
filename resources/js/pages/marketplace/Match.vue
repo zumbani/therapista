@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 import ChoiceCards from '@/components/form/ChoiceCards.vue';
@@ -105,9 +106,10 @@ const searchUrl = computed(
             <h1 class="display text-4xl">
                 {{ matches.total ? text('results.heading') : 'No matches yet' }}
             </h1>
-            <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-                {{ text('results.text') }}
-            </p>
+            <RichText
+                class="mt-3 max-w-2xl leading-relaxed text-muted-foreground"
+                :text="text('results.text')"
+            />
             <p
                 v-if="relaxed.length && matches.total"
                 class="mt-4 max-w-2xl rounded-lg bg-warn-soft p-3 text-sm"
@@ -142,9 +144,10 @@ const searchUrl = computed(
 
         <template v-else>
             <h1 class="display text-4xl">{{ text('intro.heading') }}</h1>
-            <p class="mt-3 leading-relaxed text-muted-foreground">
-                {{ text('intro.text') }}
-            </p>
+            <RichText
+                class="mt-3 leading-relaxed text-muted-foreground"
+                :text="text('intro.text')"
+            />
             <form class="panel mt-8" @submit.prevent="next">
                 <p class="text-sm text-muted-foreground" aria-live="polite">
                     Step {{ step + 1 }} of {{ steps.length }}

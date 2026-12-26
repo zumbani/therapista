@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Combobox from '@/components/form/Combobox.vue';
@@ -86,9 +87,10 @@ function search() {
         <h1 class="display mt-3 max-w-3xl text-4xl">
             {{ text('intro.heading') }}
         </h1>
-        <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-            {{ text('intro.text') }}
-        </p>
+        <RichText
+            class="mt-3 max-w-2xl leading-relaxed text-muted-foreground"
+            :text="text('intro.text')"
+        />
 
         <form
             class="mt-8 grid gap-4 rounded-2xl bg-mist p-5 sm:p-6 md:grid-cols-2 lg:grid-cols-4"
@@ -136,7 +138,10 @@ function search() {
 
         <section v-for="group in groups" :key="group.title" class="mt-12">
             <h2 class="display text-2xl">{{ group.title }}</h2>
-            <p class="mt-1 text-sm text-muted-foreground">{{ group.note }}</p>
+            <RichText
+                class="mt-1 text-sm text-muted-foreground"
+                :text="group.note"
+            />
             <ul class="mt-4 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
                 <li
                     v-for="row in group.rows"

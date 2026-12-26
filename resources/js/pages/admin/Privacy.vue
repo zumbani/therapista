@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AreaField from '@/components/form/AreaField.vue';
@@ -83,12 +84,13 @@ function open(row: PrivacyRequest) {
                     {{ row.name }}, {{ row.email
                     }}{{ row.has_account ? '' : ' (no account)' }}
                 </p>
-                <p class="mt-2 max-w-3xl whitespace-pre-line">
-                    {{ row.details }}
-                </p>
-                <p v-if="row.outcome" class="mt-2 text-sm">
-                    <strong>Outcome:</strong> {{ row.outcome }}
-                </p>
+                <RichText class="mt-2 max-w-3xl" :text="row.details" no-links />
+                <RichText
+                    v-if="row.outcome"
+                    class="mt-2 text-sm"
+                    lead="Outcome:"
+                    :text="row.outcome"
+                />
                 <div v-if="!row.completed" class="mt-3 flex flex-wrap gap-2">
                     <Button size="sm" @click="open(row)">Record outcome</Button>
                     <Button

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { plainText } from '@/lib/richText';
+import RichText from '@/components/site/RichText.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import TextField from '@/components/form/TextField.vue';
@@ -45,9 +47,10 @@ const shown = computed(() =>
     <div class="shell pt-8">
         <Crumbs :items="seo.breadcrumbs" />
         <h1 class="display mt-3 text-4xl">{{ text('intro.heading') }}</h1>
-        <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-            {{ text('intro.text') }}
-        </p>
+        <RichText
+            class="mt-3 max-w-2xl leading-relaxed text-muted-foreground"
+            :text="text('intro.text')"
+        />
         <TextField
             v-model="term"
             type="search"
@@ -58,12 +61,11 @@ const shown = computed(() =>
 
         <section v-for="group in shown" :key="group.name" class="mt-12">
             <h2 class="display text-2xl">{{ group.name }}</h2>
-            <p
+            <RichText
                 v-if="group.description"
                 class="mt-1 text-sm text-muted-foreground"
-            >
-                {{ group.description }}
-            </p>
+                :text="group.description"
+            />
             <ul class="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
                 <li
                     v-for="item in group.items"
@@ -84,7 +86,7 @@ const shown = computed(() =>
                             v-if="item.description"
                             class="mt-0.5 line-clamp-2 text-sm text-muted-foreground"
                         >
-                            {{ item.description }}
+                            {{ plainText(item.description) }}
                         </p>
                     </div>
                 </li>

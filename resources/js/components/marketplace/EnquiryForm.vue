@@ -120,6 +120,7 @@ const send = () =>
             />
         </div>
         <AreaField
+            no-links
             v-model="form.message"
             label="Your message"
             hint="A short reason and good times to reach you are enough. Please leave out detailed medical history."

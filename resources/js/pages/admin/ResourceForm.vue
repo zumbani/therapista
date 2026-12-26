@@ -3,7 +3,6 @@ import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import type { Component } from 'vue';
 import ImageField from '@/components/content/ImageField.vue';
-import MarkdownField from '@/components/content/MarkdownField.vue';
 import VersionList from '@/components/content/VersionList.vue';
 import AreaField from '@/components/form/AreaField.vue';
 import CheckField from '@/components/form/CheckField.vue';
@@ -20,6 +19,7 @@ type Value = string | number | boolean | number[] | null;
 type FieldType =
     | 'text'
     | 'textarea'
+    | 'plain'
     | 'markdown'
     | 'image'
     | 'number'
@@ -72,17 +72,13 @@ function control(field: FormField): Component {
         return (field.options?.length ?? 0) > 20 ? Combobox : SelectField;
     }
 
-    if (field.type === 'markdown') {
-        return MarkdownField;
-    }
-
     if (field.type === 'image') {
         return ImageField;
     }
 
     return field.type === 'toggle'
         ? CheckField
-        : field.type === 'textarea'
+        : ['textarea', 'plain', 'markdown'].includes(field.type)
           ? AreaField
           : TextField;
 }
@@ -95,6 +91,10 @@ function extras(field: FormField): Record<string, unknown> {
             return { options: field.options ?? [], placeholder: 'Choose one' };
         case 'textarea':
             return { rows: 4 };
+        case 'plain':
+            return { rows: 3, plain: true };
+        case 'markdown':
+            return { rows: 18, tools: 'page' };
         case 'number':
             return { type: 'number', step: 'any' };
         case 'money':

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plainText } from '@/lib/richText';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import ChoiceCards from '@/components/form/ChoiceCards.vue';
@@ -100,7 +101,7 @@ function open(row: Payment) {
                         /><span
                             v-if="row.reason"
                             class="block text-muted-foreground"
-                            >{{ row.reason }}</span
+                            >{{ plainText(row.reason) }}</span
                         >
                     </td>
                     <td class="text-xs break-all">

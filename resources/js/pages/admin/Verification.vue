@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { ExternalLink } from '@lucide/vue';
 import AreaField from '@/components/form/AreaField.vue';
@@ -304,12 +305,16 @@ const scans: Record<string, string> = {
                     >
                 </template>
                 <template v-else>
-                    <p v-if="verification.message_to_therapist">
-                        Message: {{ verification.message_to_therapist }}
-                    </p>
-                    <p v-if="verification.internal_notes">
-                        Notes: {{ verification.internal_notes }}
-                    </p>
+                    <RichText
+                        v-if="verification.message_to_therapist"
+                        lead="Message:"
+                        :text="verification.message_to_therapist"
+                    />
+                    <RichText
+                        v-if="verification.internal_notes"
+                        lead="Notes:"
+                        :text="verification.internal_notes"
+                    />
                 </template>
             </form>
         </div>

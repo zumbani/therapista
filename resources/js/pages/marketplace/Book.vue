@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import AreaField from '@/components/form/AreaField.vue';
@@ -169,6 +170,7 @@ const submit = () =>
                             :error="form.errors.phone"
                         />
                         <AreaField
+                            no-links
                             v-model="form.message"
                             class="sm:col-span-2"
                             label="Message"
@@ -218,9 +220,10 @@ const submit = () =>
                             </dd>
                         </div>
                     </dl>
-                    <p class="mt-4 text-sm leading-relaxed">
-                        {{ paymentNotice }}
-                    </p>
+                    <RichText
+                        class="mt-4 text-sm leading-relaxed"
+                        :text="paymentNotice"
+                    />
                     <p
                         v-if="therapist.policies"
                         class="mt-2 text-sm leading-relaxed text-muted-foreground"
@@ -228,8 +231,12 @@ const submit = () =>
                         Free to cancel up to
                         {{ therapist.policies.cancel_notice_hours }} hours
                         before.
-                        {{ therapist.policies.text }}
                     </p>
+                    <RichText
+                        v-if="therapist.policies?.text"
+                        class="mt-2 text-sm leading-relaxed text-muted-foreground"
+                        :text="therapist.policies.text"
+                    />
                     <template v-if="isComplete">
                         <CheckField
                             v-model="form.terms"

@@ -33,6 +33,10 @@ For staff. Everything here is in the admin area under **Website**. You need the 
 - Changes to a page that is already published are visible as soon as you save.
 - A new page is not in a menu until you add it under Page wording, Menus.
 
+## Formatting text
+
+The buttons above a text box make words bold or italic, start a list or add a link. Pages and articles also have headings, highlighted notes, pictures, video and documents. What you see in the box is what visitors see. Emails show the words without the formatting. Descriptions for search engines have no buttons, because search engines show plain words only.
+
 ## Media library
 
 | Type                                    | Largest size |

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { CalendarPlus, CircleCheck, Clock } from '@lucide/vue';
 import { computed, ref } from 'vue';
@@ -84,6 +85,7 @@ const details = computed(() =>
         ['Reference', props.booking.reference],
     ].filter((row) => row[1]),
 );
+const formatted = new Set(['Directions', 'Joining online', 'Payment']);
 </script>
 
 <template>
@@ -163,10 +165,15 @@ const details = computed(() =>
                 class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]"
             >
                 <dt class="text-muted-foreground">{{ row[0] }}</dt>
-                <dd class="font-medium whitespace-pre-line">{{ row[1] }}</dd>
+                <dd class="font-medium">
+                    <RichText
+                        v-if="formatted.has(row[0] ?? '')"
+                        :text="row[1] ?? ''"
+                    /><template v-else>{{ row[1] }}</template>
+                </dd>
             </div>
         </dl>
-        <p class="mt-4 text-sm leading-relaxed">{{ paymentNotice }}</p>
+        <RichText class="mt-4 text-sm leading-relaxed" :text="paymentNotice" />
 
         <div
             v-if="booking.is_upcoming"
@@ -219,6 +226,7 @@ const details = computed(() =>
                     :error="reviewForm.errors.rating"
                 />
                 <AreaField
+                    no-links
                     v-model="reviewForm.body"
                     label="Your review"
                     :maxlength="1500"
@@ -254,6 +262,7 @@ const details = computed(() =>
         <div class="grid gap-5">
             <SlotPicker v-model="newStart" :source="action('availability')" />
             <AreaField
+                no-links
                 v-model="reason"
                 label="Reason"
                 optional

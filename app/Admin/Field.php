@@ -37,6 +37,12 @@ final class Field
         return (new self($name, $label, 'textarea'))->rules('nullable', 'string', "max:{$max}");
     }
 
+    /** Where formatting cannot be shown, such as search results. */
+    public static function plain(string $name, string $label, int $max = 320): self
+    {
+        return (new self($name, $label, 'plain'))->rules('nullable', 'string', "max:{$max}");
+    }
+
     public static function markdown(string $name, string $label): self
     {
         return (new self($name, $label, 'markdown'))->rules('nullable', 'string', 'max:100000');

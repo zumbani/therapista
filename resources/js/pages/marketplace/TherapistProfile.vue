@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     Accessibility,
@@ -207,12 +208,11 @@ const save = () =>
                         >and {{ therapist.other_locations }} more</template
                     >
                 </p>
-                <p
+                <RichText
                     v-if="therapist.intro"
                     class="mt-4 max-w-2xl leading-relaxed"
-                >
-                    {{ therapist.intro }}
-                </p>
+                    :text="therapist.intro"
+                />
                 <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <ModeTags
                         :online="therapist.online"
@@ -268,12 +268,11 @@ const save = () =>
             <div class="grid min-w-0 gap-14 *:scroll-mt-32">
                 <section id="about">
                     <h2 class="display text-2xl">About</h2>
-                    <div
+                    <RichText
                         v-if="therapist.biography"
-                        class="mt-4 leading-relaxed whitespace-pre-line"
-                    >
-                        {{ therapist.biography }}
-                    </div>
+                        class="mt-4 leading-relaxed"
+                        :text="therapist.biography"
+                    />
                     <template
                         v-for="part in [
                             ['How I see therapy', therapist.philosophy],
@@ -283,9 +282,10 @@ const save = () =>
                     >
                         <template v-if="part[1]">
                             <h3 class="mt-6 font-semibold">{{ part[0] }}</h3>
-                            <p class="mt-1 leading-relaxed whitespace-pre-line">
-                                {{ part[1] }}
-                            </p>
+                            <RichText
+                                class="mt-1 leading-relaxed"
+                                :text="part[1]"
+                            />
                         </template>
                     </template>
 
@@ -349,12 +349,11 @@ const save = () =>
                                 <h3 class="text-lg font-semibold">
                                     {{ service.name }}
                                 </h3>
-                                <p
+                                <RichText
                                     v-if="service.description"
                                     class="mt-1 leading-relaxed text-muted-foreground"
-                                >
-                                    {{ service.description }}
-                                </p>
+                                    :text="service.description"
+                                />
                                 <p
                                     v-if="service.populations.length"
                                     class="mt-2 text-sm text-muted-foreground"
@@ -411,23 +410,22 @@ const save = () =>
                             </ul>
                         </li>
                     </ul>
-                    <p
+                    <RichText
                         v-if="therapist.online_details"
                         class="mt-4 leading-relaxed"
-                    >
-                        <strong>Online sessions:</strong>
-                        {{ therapist.online_details }}
-                    </p>
-                    <p
+                        lead="Online sessions:"
+                        :text="therapist.online_details"
+                    />
+                    <RichText
                         v-if="therapist.payment_arrangements"
                         class="mt-3 leading-relaxed"
-                    >
-                        <strong>Payment:</strong>
-                        {{ therapist.payment_arrangements }}
-                    </p>
-                    <p class="mt-3 text-sm text-muted-foreground">
-                        {{ notices.text('payment.profile') }}
-                    </p>
+                        lead="Payment:"
+                        :text="therapist.payment_arrangements"
+                    />
+                    <RichText
+                        class="mt-3 text-sm text-muted-foreground"
+                        :text="notices.text('payment.profile')"
+                    />
                 </section>
 
                 <section id="medical-aid">
@@ -488,16 +486,15 @@ const save = () =>
                                             .join('. ')
                                     }}
                                 </p>
-                                <p
+                                <RichText
                                     v-for="note in [
                                         scheme.restrictions,
                                         scheme.conditions,
                                     ].filter(Boolean)"
                                     :key="note ?? ''"
                                     class="mt-1 text-sm text-muted-foreground"
-                                >
-                                    {{ note }}
-                                </p>
+                                    :text="note ?? ''"
+                                />
                             </li>
                         </ul>
                         <p
@@ -648,18 +645,16 @@ const save = () =>
                                     />Close to public transport
                                 </li>
                             </ul>
-                            <p
+                            <RichText
                                 v-if="place.accessibility_notes"
                                 class="mt-2 text-sm text-muted-foreground"
-                            >
-                                {{ place.accessibility_notes }}
-                            </p>
-                            <p
+                                :text="place.accessibility_notes"
+                            />
+                            <RichText
                                 v-if="place.directions"
                                 class="mt-2 text-sm text-muted-foreground"
-                            >
-                                {{ place.directions }}
-                            </p>
+                                :text="place.directions"
+                            />
                             <a
                                 :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.map_query)}`"
                                 target="_blank"
@@ -706,8 +701,13 @@ const save = () =>
                         {{ therapist.policies.cancel_notice_hours }} hours, and
                         move your appointment up to
                         {{ therapist.policies.reschedule_notice_hours }} hours,
-                        before it starts. {{ therapist.policies.text }}
+                        before it starts.
                     </p>
+                    <RichText
+                        v-if="therapist.policies?.text"
+                        class="mt-2 text-sm leading-relaxed text-muted-foreground"
+                        :text="therapist.policies.text"
+                    />
                 </section>
 
                 <section v-if="reviews.count" id="reviews">
@@ -744,19 +744,19 @@ const save = () =>
                                     review.date
                                 }}</span>
                             </p>
-                            <p class="mt-2 leading-relaxed whitespace-pre-line">
-                                {{ review.body }}
-                            </p>
-                            <p
+                            <RichText
+                                class="mt-2 leading-relaxed"
+                                :text="review.body"
+                                no-links
+                            />
+                            <RichText
                                 v-if="review.response"
                                 class="mt-3 rounded-lg bg-mist p-3 text-sm leading-relaxed"
-                            >
-                                <strong
-                                    >Reply from {{ therapist.name }}:</strong
-                                >
-                                {{ review.response }}
-                            </p>
+                                :lead="`Reply from ${therapist.name}:`"
+                                :text="review.response"
+                            />
                             <ConfirmButton
+                                no-links
                                 variant="link"
                                 size="sm"
                                 class="mt-1 px-0 text-muted-foreground"

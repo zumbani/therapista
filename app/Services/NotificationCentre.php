@@ -19,6 +19,7 @@ use App\Models\TherapistReview;
 use App\Models\WaitingListEntry;
 use App\Notifications\PlatformNotification;
 use App\Support\Money;
+use App\Support\RichText;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
@@ -93,7 +94,7 @@ class NotificationCentre
                 $confirmed ? "Your appointment with {$booking->therapist->display_name} is confirmed."
                     : "{$booking->therapist->display_name} will approve or decline your request. The time is held for you until then.",
                 ...$this->details($booking, forClient: true),
-                $this->content->text('notices', 'payment', 'booking'),
+                RichText::plain($this->content->text('notices', 'payment', 'booking')),
             ],
             $confirmed ? "Therapista: your appointment is confirmed for {$when}." : null,
         );
@@ -104,7 +105,7 @@ class NotificationCentre
         $this->toClient($booking, "Appointment confirmed: {$this->when($booking)}", [
             "{$booking->therapist->display_name} has confirmed your appointment.",
             ...$this->details($booking, forClient: true),
-            $this->content->text('notices', 'payment', 'booking'),
+            RichText::plain($this->content->text('notices', 'payment', 'booking')),
         ], "Therapista: your appointment is confirmed for {$this->when($booking)}.");
     }
 
@@ -112,7 +113,7 @@ class NotificationCentre
     {
         $this->toClient($booking, 'Your booking request was not accepted', $this->lines([
             "{$booking->therapist->display_name} could not accept your request for {$this->when($booking)}.",
-            $reason ? "Message from the practitioner: {$reason}" : null,
+            $reason ? 'Message from the practitioner: '.RichText::plain($reason) : null,
             'You can choose another time on their profile, or look for another practitioner.',
         ]));
     }
@@ -120,7 +121,7 @@ class NotificationCentre
     public function bookingCancelled(Booking $booking, bool $byClient): void
     {
         $when = $this->when($booking);
-        $reason = $booking->cancellation_reason ? "Reason given: {$booking->cancellation_reason}" : null;
+        $reason = $booking->cancellation_reason ? 'Reason given: '.RichText::plain($booking->cancellation_reason) : null;
 
         if ($byClient) {
             $this->toTherapist($booking, "Appointment cancelled: {$when}", $this->lines([
@@ -144,7 +145,7 @@ class NotificationCentre
 
         $this->toTherapist($booking, "Reschedule request from {$booking->clientName()}", $this->lines([
             "{$booking->clientName()} would like to move the appointment on {$this->when($booking)} to {$proposed}.",
-            $request->reason ? "Reason given: {$request->reason}" : null,
+            $request->reason ? 'Reason given: '.RichText::plain($request->reason) : null,
             'The original time stays reserved until you decide.',
         ]), "{$booking->clientName()} asked to move to {$proposed}");
     }
@@ -248,7 +249,7 @@ class NotificationCentre
         };
 
         $therapist->user->notify(new PlatformNotification('verification', $subject,
-            $this->lines([$line, $message ? "Note from the team: {$message}" : null]),
+            $this->lines([$line, $message ? 'Note from the team: '.RichText::plain($message) : null]),
             'View verification', route('therapist.verification'), $subject, essential: true));
     }
 
@@ -274,7 +275,7 @@ class NotificationCentre
     {
         $post->therapist?->user->notify(new PlatformNotification('articles',
             $published ? 'Your article is published' : 'Your article needs changes',
-            $this->lines(["\"{$post->title}\"", $post->editor_note]),
+            $this->lines(["\"{$post->title}\"", RichText::plain($post->editor_note)]),
             'View articles', route('therapist.articles'), $published ? "Published: {$post->title}" : "Changes requested: {$post->title}"));
     }
 
@@ -386,7 +387,7 @@ class NotificationCentre
         $instructions = $booking->therapist->bookingSettings?->online_instructions;
 
         if ($forClient && $booking->mode === ConsultationMode::Online && $booking->status->isAgreed() && $instructions) {
-            $lines[] = 'How to join: '.Str::squish($instructions);
+            $lines[] = 'How to join: '.Str::squish(RichText::plain($instructions));
         }
 
         $lines[] = "Reference: {$booking->reference}";

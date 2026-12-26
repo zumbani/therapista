@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plainText } from '@/lib/richText';
 import EmptyState from '@/components/site/EmptyState.vue';
 import Pager from '@/components/site/Pager.vue';
 import PageShell from '@/components/site/PageShell.vue';
@@ -53,7 +54,7 @@ defineProps<{
                         }}<span
                             v-if="row.summary"
                             class="block text-muted-foreground"
-                            >{{ row.summary }}</span
+                            >{{ plainText(row.summary) }}</span
                         >
                     </td>
                     <td class="whitespace-nowrap">{{ row.subject }}</td>

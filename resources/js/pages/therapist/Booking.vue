@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { plainText } from '@/lib/richText';
+import RichText from '@/components/site/RichText.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import FormErrors from '@/components/form/FormErrors.vue';
@@ -30,6 +32,7 @@ const rows = computed(() =>
         ['Reference', props.booking.reference],
     ].filter((row) => row[1]),
 );
+const formatted = new Set(['Message', 'Reason for cancelling']);
 </script>
 
 <template>
@@ -52,7 +55,7 @@ const rows = computed(() =>
         >
             <strong>The client asks for {{ booking.proposed.label }}.</strong>
             <template v-if="booking.proposed.reason">
-                “{{ booking.proposed.reason }}”</template
+                “{{ plainText(booking.proposed.reason) }}”</template
             >
         </p>
         <BookingActions :booking="booking" />
@@ -63,7 +66,13 @@ const rows = computed(() =>
                 class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr]"
             >
                 <dt class="text-muted-foreground">{{ row[0] }}</dt>
-                <dd class="whitespace-pre-line">{{ row[1] }}</dd>
+                <dd>
+                    <RichText
+                        v-if="formatted.has(row[0] ?? '')"
+                        :text="row[1] ?? ''"
+                        no-links
+                    /><template v-else>{{ row[1] }}</template>
+                </dd>
             </div>
         </dl>
         <section v-if="booking.history?.length" class="mt-8">
@@ -72,7 +81,9 @@ const rows = computed(() =>
                 <li>Requested {{ booking.created }}</li>
                 <li v-for="(row, index) in booking.history" :key="index">
                     {{ row.label }} by {{ row.actor }}, {{ row.at
-                    }}<template v-if="row.note">: {{ row.note }}</template>
+                    }}<template v-if="row.note"
+                        >: {{ plainText(row.note) }}</template
+                    >
                 </li>
             </ul>
         </section>

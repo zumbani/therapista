@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link } from '@inertiajs/vue3';
 import AreaField from '@/components/form/AreaField.vue';
 import ChoiceCards from '@/components/form/ChoiceCards.vue';
@@ -36,10 +37,12 @@ const send = () =>
     <SeoHead :seo="seo" />
     <div class="shell max-w-3xl pt-12">
         <h1 class="display text-4xl">{{ text('intro.heading') }}</h1>
-        <p class="mt-3 leading-relaxed text-muted-foreground">
-            {{ text('intro.text') }} Read more in our
-            <Link href="/privacy" class="link">privacy policy</Link>.
-        </p>
+        <RichText
+            class="mt-3 leading-relaxed text-muted-foreground"
+            :text="text('intro.text')"
+            >Read more in our
+            <Link href="/privacy" class="link">privacy policy</Link>.</RichText
+        >
         <form class="panel relative mt-8 grid gap-6" @submit.prevent="send">
             <FormErrors />
             <ChoiceCards
@@ -74,6 +77,7 @@ const send = () =>
                 />
             </div>
             <AreaField
+                no-links
                 v-model="form.details"
                 label="Details"
                 optional

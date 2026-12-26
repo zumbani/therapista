@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AreaField from '@/components/form/AreaField.vue';
 import FormErrors from '@/components/form/FormErrors.vue';
@@ -38,9 +39,10 @@ const send = () =>
     <div class="shell grid gap-12 pt-12 lg:grid-cols-[1.3fr_1fr]">
         <div>
             <h1 class="display text-4xl">{{ text('intro.heading') }}</h1>
-            <p class="mt-3 max-w-xl leading-relaxed text-muted-foreground">
-                {{ text('intro.text') }}
-            </p>
+            <RichText
+                class="mt-3 max-w-xl leading-relaxed text-muted-foreground"
+                :text="text('intro.text')"
+            />
             <form class="relative mt-8 grid gap-5" @submit.prevent="send">
                 <FormErrors />
                 <div class="grid gap-5 sm:grid-cols-2">
@@ -67,6 +69,7 @@ const send = () =>
                     :error="form.errors.subject"
                 />
                 <AreaField
+                    no-links
                     v-model="form.message"
                     label="Message"
                     :rows="6"
@@ -91,12 +94,11 @@ const send = () =>
             <EmergencyNotice />
             <div class="panel">
                 <h2 class="font-semibold">{{ text('other.heading') }}</h2>
-                <p
+                <RichText
                     v-if="text('other.text')"
-                    class="mt-3 text-sm leading-relaxed whitespace-pre-line"
-                >
-                    {{ text('other.text') }}
-                </p>
+                    class="mt-3 text-sm leading-relaxed"
+                    :text="text('other.text')"
+                />
                 <p v-if="email" class="mt-3">
                     <a :href="`mailto:${email}`" class="link">{{ email }}</a>
                 </p>
