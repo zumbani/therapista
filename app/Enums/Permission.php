@@ -7,6 +7,7 @@ enum Permission: string
     case AccessAdmin = 'access admin';
     case ViewTherapists = 'view therapists';
     case ManageTherapists = 'manage therapists';
+    case ImpersonateTherapists = 'impersonate therapists';
     case ManageAccounts = 'manage accounts';
     case ReviewVerifications = 'review verifications';
     case ViewSubscriptions = 'view subscriptions';

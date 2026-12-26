@@ -24,6 +24,15 @@ Create the first administrator with `php artisan therapista:admin`. No default a
 
 Permissions are checked on the server for each request. Policies stop one practitioner from opening another's records, and tests cover this.
 
+### Signing in as a therapist
+
+Administrators can work in a therapist's own area from **Admin, Therapists**, for example to correct a profile. Only the Administrator role has the `impersonate therapists` permission. `App\Services\Impersonation` and two middleware classes do the work.
+
+- A reason is required, and it ends by itself after an hour. The administrator's rights are checked again on every request. No password or login of the therapist is used.
+- Client messages, reasons that clients give and the therapist's private notes are not sent to the page. Opening an enquiry does not mark it as read. Names and contact details of clients are visible, as they are in the booking screens. A new page that shows client messages must check `hidesClientMessages()`.
+- Refused: answering or changing enquiries, answering reviews, paying for or changing the package, connecting a Google Calendar, and everything under Settings (password, two-factor, email address, data export, deleting the account). A new page behind a login outside the practice area starts out refused. See `LimitImpersonation`.
+- The audit log records the start with its reason, every change, every client page opened and the end. Entries name the administrator and the therapist.
+
 ## Personal information
 
 | Information                                                                                                                           | Protection                                                                                                                           |

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Client\AccountController;
 use App\Http\Controllers\Marketplace\BookingController;
 use App\Http\Controllers\Marketplace\ContentController;
@@ -104,6 +105,8 @@ Route::middleware(['auth', 'verified'])->controller(AccountController::class)->g
     Route::post('therapists/{therapist}/favourite', 'toggleFavourite')->name('therapists.favourite');
     Route::get('documents/{document:uuid}', [VerificationController::class, 'download'])->name('documents.show');
 });
+
+Route::post('impersonation/stop', [ImpersonationController::class, 'stop'])->middleware('auth')->name('impersonation.stop');
 
 require __DIR__.'/therapist.php';
 require __DIR__.'/admin.php';

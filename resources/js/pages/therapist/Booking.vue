@@ -58,6 +58,10 @@ const formatted = new Set(['Message', 'Reason for cancelling']);
                 “{{ plainText(booking.proposed.reason) }}”</template
             >
         </p>
+        <p v-if="booking.hidden" class="mb-5 rounded-xl bg-mist p-4 text-sm">
+            What the client wrote is hidden while you are signed in as the
+            therapist.
+        </p>
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <section class="panel">
                 <BookingActions :booking="booking" />

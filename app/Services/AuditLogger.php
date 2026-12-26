@@ -17,6 +17,8 @@ class AuditLogger
     {
         return AuditLog::create([
             'user_id' => Auth::id(),
+            // Resolved here because Impersonation itself writes to the log.
+            'impersonator_id' => app(Impersonation::class)->admin()?->id,
             'action' => $action,
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->getKey(),

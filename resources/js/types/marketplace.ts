@@ -264,6 +264,8 @@ export type TherapistBooking = BookingSummary & {
     email?: string;
     phone?: string;
     message?: string | null;
+    /** The client's words are left out for an administrator. */
+    hidden?: boolean;
     slug?: string;
     service_id?: number | null;
     location_id?: number | null;

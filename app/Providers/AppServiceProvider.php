@@ -6,6 +6,7 @@ use App\Admin\ResourceRegistry;
 use App\Models\User;
 use App\Services\Billing\PayFastGateway;
 use App\Services\Billing\PaymentGateway;
+use App\Services\Impersonation;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -33,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PaymentGateway::class, PayFastGateway::class);
         $this->app->singleton(Settings::class);
         $this->app->singleton(ResourceRegistry::class);
+        $this->app->scoped(Impersonation::class);
     }
 
     /**

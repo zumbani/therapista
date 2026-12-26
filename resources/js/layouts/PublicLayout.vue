@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Menu, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
+import ImpersonationBanner from '@/components/ImpersonationBanner.vue';
 import SmartLink from '@/components/content/SmartLink.vue';
 import CompareBar from '@/components/marketplace/CompareBar.vue';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ watch(path, () => (isOpen.value = false));
             class="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
             >Skip to content</a
         >
+        <ImpersonationBanner />
         <p
             v-if="page.props.layout.preview"
             class="bg-warn-soft px-4 py-2.5 text-center text-sm"
@@ -48,7 +50,8 @@ watch(path, () => (isOpen.value = false));
             <Link :href="path" class="link">Show the published page</Link>
         </p>
         <header
-            class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur"
+            class="top-0 z-40 border-b bg-background/95 backdrop-blur"
+            :class="{ sticky: !auth.impersonating }"
         >
             <div class="shell flex h-16 items-center gap-6">
                 <Link href="/" aria-label="Therapista home" class="shrink-0"

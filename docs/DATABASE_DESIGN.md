@@ -262,7 +262,7 @@ A review needs a completed booking (`booking_id` is unique).
 | Table                   | Columns                                                                                           | Points to                              | Unique                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------ |
 | `system_settings`       | key, value                                                                                        | none                                   | key                      |
-| `audit_logs`            | user_id, action, subject_type, subject_id, summary, changes, ip_address                           | `users` (set null)                     | none                     |
+| `audit_logs`            | user_id, impersonator_id, action, subject_type, subject_id, summary, changes, ip_address          | `users` (set null)                     | none                     |
 | `data_subject_requests` | reference, user_id, name, email, type, details, status, due_on, outcome, handled_by, completed_at | `users` (set null), `users` (set null) | reference                |
 | `therapist_daily_stats` | therapist_id, date, profile_views, contact_clicks, enquiries, bookings                            | `therapists` (cascade)                 | therapist_id + date      |
 | `search_daily_stats`    | date, dimension, value, searches                                                                  | none                                   | date + dimension + value |
