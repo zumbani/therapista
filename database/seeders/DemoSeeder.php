@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\BookingStatus;
 use App\Enums\ClientStatus;
 use App\Enums\ConsultationMode;
+use App\Enums\EnquiryStatus;
 use App\Enums\MedicalAidAcceptance;
 use App\Enums\OnlineChannel;
 use App\Enums\PlanScope;
@@ -206,5 +207,10 @@ class DemoSeeder extends Seeder
             $enquiry = Enquiry::create(['uuid' => (string) Str::uuid(), 'therapist_id' => $therapist->id, 'name' => $name, 'email' => Str::slug($name).'@example.com', 'contact_method' => 'email', 'preferred_mode' => ConsultationMode::Online, 'message' => $message, 'fingerprint' => Str::random(64), 'consented_at' => now()]);
             $enquiry->history()->create(['to_status' => 'new']);
         }
+
+        // One conversation with a reply that the client has not read yet.
+        $client = User::where('email', 'client@example.com')->first();
+        $answered = Enquiry::create(['uuid' => (string) Str::uuid(), 'therapist_id' => $therapist->id, 'user_id' => $client?->id, 'name' => $client->name ?? 'Client', 'email' => 'client@example.com', 'contact_method' => 'email', 'message' => 'Hello, is parking available at your practice?', 'status' => EnquiryStatus::Contacted, 'therapist_unread' => false, 'client_unread' => true, 'read_at' => now(), 'fingerprint' => Str::random(64), 'consented_at' => now()]);
+        $answered->messages()->create(['user_id' => $therapist->user_id, 'is_from_client' => false, 'body' => 'Good day. Yes, there is free parking behind the building. Please use the second gate.', 'emailed_at' => now()]);
     }
 }

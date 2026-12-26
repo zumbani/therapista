@@ -4,13 +4,13 @@ namespace App\Services;
 
 use App\Enums\ArticleStatus;
 use App\Enums\BookingStatus;
-use App\Enums\EnquiryStatus;
 use App\Enums\Permission;
 use App\Enums\VerificationStatus;
 use App\Models\Article;
 use App\Models\ArticleReport;
 use App\Models\ContactMessage;
 use App\Models\DataSubjectRequest;
+use App\Models\Enquiry;
 use App\Models\SubscriptionPayment;
 use App\Models\Therapist;
 use App\Models\TherapistReview;
@@ -27,7 +27,7 @@ class WorkQueue
             $user === null => null,
             $user->isStaff() => $this->staff($user),
             $user->therapist !== null => $this->therapist($user->therapist),
-            default => null,
+            default => [['label' => 'Unread replies', 'count' => Enquiry::forClient($user)->where('client_unread', true)->count(), 'href' => '/account/enquiries?show=unread']],
         };
     }
 
@@ -35,7 +35,7 @@ class WorkQueue
     private function therapist(Therapist $therapist): array
     {
         return [
-            ['label' => 'New enquiries', 'count' => $therapist->enquiries()->where('status', EnquiryStatus::New)->where('is_spam', false)->count(), 'href' => '/practice/enquiries?status=new'],
+            ['label' => 'Unread enquiries', 'count' => $therapist->enquiries()->where('therapist_unread', true)->where('is_spam', false)->count(), 'href' => '/practice/enquiries?status=unread'],
             ['label' => 'Appointments to answer', 'count' => $therapist->bookings()->whereIn('status', [BookingStatus::Pending, BookingStatus::RescheduleRequested])->count(), 'href' => '/practice/bookings'],
             ['label' => 'Articles to change', 'count' => $therapist->articles()->where(fn ($q) => $q->where('status', ArticleStatus::ChangesRequested)->orWhere('pending_status', ArticleStatus::ChangesRequested))->count(), 'href' => '/practice/articles?show=changes_requested'],
         ];

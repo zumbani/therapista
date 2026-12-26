@@ -62,6 +62,7 @@ Route::middleware(['auth', 'verified', EnsureTherapist::class])->prefix('practic
         Route::get('/', 'index')->name('index');
         Route::get('{enquiry}', 'show')->name('show');
         Route::patch('{enquiry}', 'update')->name('update');
+        Route::post('{enquiry}/replies', 'reply')->middleware('throttle:30,1')->name('reply');
         Route::post('{enquiry}/not-spam', 'notSpam')->name('not-spam');
         Route::post('{enquiry}/notes', 'addNote')->name('notes.store');
         Route::delete('{enquiry}/notes/{note}', 'deleteNote')->whereNumber('note')->name('notes.destroy');

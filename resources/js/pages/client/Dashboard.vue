@@ -1,23 +1,19 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import InboxList from '@/components/enquiries/InboxList.vue';
 import ClientBookingRow from '@/components/marketplace/ClientBookingRow.vue';
 import TherapistCard from '@/components/marketplace/TherapistCard.vue';
 import EmergencyNotice from '@/components/site/EmergencyNotice.vue';
 import EmptyState from '@/components/site/EmptyState.vue';
 import PageShell from '@/components/site/PageShell.vue';
 import { Button } from '@/components/ui/button';
-import type { ClientBooking, TherapistCard as Card } from '@/types';
+import type { ClientBooking, EnquiryRow, TherapistCard as Card } from '@/types';
 
 defineProps<{
     firstName: string;
     upcoming: ClientBooking[];
     favouriteCount: number;
-    enquiries: {
-        uuid: string;
-        therapist: string;
-        slug: string | null;
-        date: string;
-    }[];
+    enquiries: EnquiryRow[];
     recent: Card[];
 }>();
 </script>
@@ -52,28 +48,23 @@ defineProps<{
                 />
             </section>
             <div class="grid gap-6 lg:grid-cols-2">
-                <section class="panel">
-                    <h2 class="display text-2xl">Your enquiries</h2>
-                    <ul v-if="enquiries.length" class="mt-3 divide-y">
-                        <li
-                            v-for="item in enquiries"
-                            :key="item.uuid"
-                            class="flex justify-between gap-3 py-3"
+                <section class="panel overflow-hidden p-0!">
+                    <div
+                        class="flex items-baseline justify-between px-5 pt-5 pb-3 sm:px-6 sm:pt-6"
+                    >
+                        <h2 class="display text-2xl">Your enquiries</h2>
+                        <Link href="/account/enquiries" class="link text-sm"
+                            >All enquiries</Link
                         >
-                            <Link
-                                v-if="item.slug"
-                                :href="`/therapists/${item.slug}`"
-                                class="link"
-                                >{{ item.therapist }}</Link
-                            ><span v-else>{{ item.therapist }}</span>
-                            <span class="text-sm text-muted-foreground">{{
-                                item.date
-                            }}</span>
-                        </li>
-                    </ul>
-                    <p v-else class="mt-3 text-muted-foreground">
-                        Enquiries you send are listed here. Practitioners reply
-                        to you directly.
+                    </div>
+                    <InboxList
+                        v-if="enquiries.length"
+                        class="border-t"
+                        :rows="enquiries"
+                        base="/account/enquiries"
+                    />
+                    <p v-else class="px-5 pb-6 text-muted-foreground sm:px-6">
+                        Enquiries you send are listed here, with the replies.
                     </p>
                 </section>
                 <section class="panel">

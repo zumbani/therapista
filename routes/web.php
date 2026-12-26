@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Client\AccountController;
+use App\Http\Controllers\Client\EnquiryController;
 use App\Http\Controllers\Marketplace\BookingController;
 use App\Http\Controllers\Marketplace\ContentController;
 use App\Http\Controllers\Marketplace\DirectoryController;
@@ -94,6 +95,10 @@ Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::post('webhooks/payfast', PayFastWebhookController::class)->name('webhooks.payfast');
 
+// The link in an email to a client without an account.
+Route::get('enquiries/{enquiry}', [EnquiryController::class, 'guest'])->name('enquiries.guest');
+Route::post('enquiries/{enquiry}/replies', [EnquiryController::class, 'guestReply'])->middleware('throttle:10,1')->name('enquiries.guest.reply');
+
 // Clients -----------------------------------------------------------------------
 Route::middleware(['auth', 'verified'])->controller(AccountController::class)->group(function () {
     Route::get('dashboard', 'redirect')->name('dashboard');
@@ -103,6 +108,13 @@ Route::middleware(['auth', 'verified'])->controller(AccountController::class)->g
     Route::get('account/favourites', 'favourites')->name('client.favourites');
     Route::post('therapists/{therapist}/favourite', 'toggleFavourite')->name('therapists.favourite');
     Route::get('documents/{document:uuid}', [VerificationController::class, 'download'])->name('documents.show');
+});
+
+Route::middleware(['auth', 'verified'])->prefix('account/enquiries')->controller(EnquiryController::class)->group(function () {
+    Route::get('/', 'index')->name('client.enquiries');
+    Route::get('{enquiry}', 'show')->name('client.enquiries.show');
+    Route::patch('{enquiry}', 'update')->name('client.enquiries.update');
+    Route::post('{enquiry}/replies', 'reply')->middleware('throttle:10,1')->name('client.enquiries.reply');
 });
 
 require __DIR__.'/therapist.php';

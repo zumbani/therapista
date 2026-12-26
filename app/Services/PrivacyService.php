@@ -62,8 +62,11 @@ class PrivacyService
                 ...$booking->only(['reference', 'service_name', 'mode', 'starts_at', 'status', 'fee_cents', 'message', 'created_at']),
                 'therapist' => $booking->therapist->display_name,
             ]),
-            'enquiries' => Enquiry::where('user_id', $user->id)->orWhere('email', $user->email)->get()
-                ->map(fn (Enquiry $enquiry) => $enquiry->only(['name', 'email', 'phone', 'message', 'status', 'created_at'])),
+            'enquiries' => Enquiry::where('user_id', $user->id)->orWhere('email', $user->email)->with('messages')->get()
+                ->map(fn (Enquiry $enquiry) => [
+                    ...$enquiry->only(['name', 'email', 'phone', 'message', 'status', 'created_at']),
+                    'replies' => $enquiry->messages->map->only(['is_from_client', 'body', 'created_at']),
+                ]),
             'favourites' => $user->favourites()->pluck('display_name'),
             'saved_articles' => $user->savedArticles()->pluck('title'),
             'articles' => $user->therapist?->articles()->get(['title', 'subtitle', 'excerpt', 'content', 'status', 'created_at', 'published_at']) ?? [],

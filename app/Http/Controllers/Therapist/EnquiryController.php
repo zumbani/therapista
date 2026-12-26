@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Therapist;
 
 use App\Enums\EnquiryStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\EnquiryPresenter;
 use App\Models\Enquiry;
 use App\Models\Therapist;
 use App\Services\EnquiryService;
@@ -16,60 +17,79 @@ use Inertia\Response;
 
 class EnquiryController extends Controller
 {
-    public function __construct(private readonly EnquiryService $enquiries) {}
+    public function __construct(private readonly EnquiryService $enquiries, private readonly EnquiryPresenter $presenter) {}
 
     public function index(Request $request, Therapist $therapist): Response
     {
+        $folders = [
+            'open' => ['Inbox', fn ($query) => $query->where('is_spam', false)->where('status', '!=', EnquiryStatus::Archived)],
+            'unread' => ['Unread', fn ($query) => $query->where('is_spam', false)->where('therapist_unread', true)],
+            ...array_map(
+                fn (EnquiryStatus $status) => [$status->label(), fn ($query) => $query->where('is_spam', false)->where('status', $status)],
+                ['contacted' => EnquiryStatus::Contacted, 'resolved' => EnquiryStatus::Resolved, 'archived' => EnquiryStatus::Archived],
+            ),
+            'spam' => ['Suspected spam', fn ($query) => $query->where('is_spam', true)],
+        ];
         $tab = $request->string('status')->toString();
-        $counts = $therapist->enquiries()->where('is_spam', false)->selectRaw('status, COUNT(*) total')->groupBy('status')->toBase()->pluck('total', 'status');
-
-        $query = $therapist->enquiries()->latest();
-        match (true) {
-            $tab === 'spam' => $query->where('is_spam', true),
-            in_array($tab, EnquiryStatus::values(), true) => $query->where('is_spam', false)->where('status', $tab),
-            default => $query->where('is_spam', false)->where('status', '!=', EnquiryStatus::Archived),
-        };
+        $tab = isset($folders[$tab]) ? $tab : 'open';
 
         return Inertia::render('therapist/Enquiries', [
-            'tab' => $tab ?: 'open',
-            'tabs' => [
-                ['value' => 'open', 'label' => 'All open', 'count' => (int) $counts->except('archived')->sum()],
-                ...array_map(fn (array $option) => [...$option, 'count' => (int) ($counts[$option['value']] ?? 0)], EnquiryStatus::options()),
-                ['value' => 'spam', 'label' => 'Suspected spam', 'count' => $therapist->enquiries()->where('is_spam', true)->count()],
-            ],
-            'enquiries' => $query->paginate(20)->withQueryString()->through($this->row(...)),
+            'tab' => $tab,
+            'tabs' => array_map(
+                fn (string $value, array $folder) => ['value' => $value, 'label' => $folder[0], 'count' => $folder[1]($therapist->enquiries())->count()],
+                array_keys($folders), $folders,
+            ),
+            'enquiries' => $folders[$tab][1]($therapist->enquiries())->forInbox()->paginate(20)->withQueryString()->through($this->presenter->forTherapist(...)),
         ]);
     }
 
     public function show(Request $request, Enquiry $enquiry): Response
     {
         Gate::authorize('manage', $enquiry);
-
-        if ($enquiry->status === EnquiryStatus::New && ! $enquiry->is_spam) {
-            $this->enquiries->changeStatus($enquiry, EnquiryStatus::Read, $request->user());
-        }
-
-        $enquiry->load(['notes.user', 'location.city', 'location.suburb', 'history']);
+        $this->enquiries->markRead($enquiry, $request->user());
+        $enquiry->load(['notes', 'messages', 'location', 'history']);
 
         return Inertia::render('therapist/Enquiry', [
             'enquiry' => [
-                ...$this->row($enquiry),
-                'email' => $enquiry->email, 'phone' => $enquiry->phone, 'message' => $enquiry->message,
-                'contact_method' => ucfirst($enquiry->contact_method), 'location' => $enquiry->location?->name,
-                'received' => $enquiry->created_at?->setTimezone(config('therapista.timezone'))->format('l, j F Y, H:i'),
-                'is_spam' => $enquiry->is_spam,
-                'notes' => $enquiry->notes->sortByDesc('id')->values()->map(fn ($note) => ['id' => $note->id, 'body' => $note->body, 'at' => $note->created_at?->setTimezone(config('therapista.timezone'))->format('j M Y, H:i')]),
-                'history' => $enquiry->history->map(fn ($row) => ['label' => $row->to_status->label(), 'at' => $row->created_at?->setTimezone(config('therapista.timezone'))->format('j M Y, H:i')]),
+                'uuid' => $enquiry->uuid, 'name' => $enquiry->name, 'email' => $enquiry->email, 'phone' => $enquiry->phone,
+                'therapist' => $enquiry->therapist->display_name,
+                'status' => $enquiry->status->value, 'is_spam' => $enquiry->is_spam,
+                'mode' => $enquiry->preferred_mode?->label(), 'contact_method' => ucfirst($enquiry->contact_method), 'location' => $enquiry->location?->name,
+                'messages' => $this->presenter->messages($enquiry),
+                'notes' => $enquiry->notes->sortByDesc('id')->values()->map(fn ($note) => ['id' => $note->id, 'body' => $note->body, 'at' => $this->presenter->at($note->created_at)]),
+                'history' => $enquiry->history->map(fn ($row) => ['label' => $row->to_status->label(), 'at' => $this->presenter->at($row->created_at)]),
             ],
-            'statuses' => EnquiryStatus::options(),
+            // Every enquiry on this page has been opened, so it can no longer be new.
+            'statuses' => array_values(array_filter(EnquiryStatus::options(), fn (array $option) => $option['value'] !== EnquiryStatus::New->value)),
         ]);
     }
 
     public function update(Request $request, Enquiry $enquiry): RedirectResponse
     {
         Gate::authorize('manage', $enquiry);
-        $data = $request->validate(['status' => ['required', Rule::enum(EnquiryStatus::class)]]);
-        $this->enquiries->changeStatus($enquiry, EnquiryStatus::from($data['status']), $request->user());
+        $data = $request->validate([
+            'status' => ['required_without:unread', Rule::enum(EnquiryStatus::class)],
+            'unread' => ['required_without:status', 'boolean'],
+        ]);
+
+        if (isset($data['status'])) {
+            $this->enquiries->changeStatus($enquiry, EnquiryStatus::from($data['status']), $request->user());
+
+            return back();
+        }
+
+        $data['unread'] ? $enquiry->update(['therapist_unread' => true]) : $this->enquiries->markRead($enquiry, $request->user());
+
+        return $this->awayFrom(route('therapist.enquiries.show', $enquiry), route('therapist.enquiries.index'));
+    }
+
+    public function reply(Request $request, Enquiry $enquiry): RedirectResponse
+    {
+        Gate::authorize('manage', $enquiry);
+        abort_if($enquiry->is_spam, 422, 'Mark this enquiry as not spam before you reply.');
+        $data = $request->validate(['body' => ['required', 'string', 'max:5000']]);
+        $this->enquiries->replyAsTherapist($enquiry, $data['body'], $request->user());
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Your reply is on its way by email.']);
 
         return back();
     }
@@ -97,14 +117,5 @@ class EnquiryController extends Controller
         $enquiry->notes()->findOrFail($note)->delete();
 
         return back();
-    }
-
-    /** @return array<string, mixed> */
-    private function row(Enquiry $enquiry): array
-    {
-        return [
-            'uuid' => $enquiry->uuid, 'name' => $enquiry->name, 'status' => $enquiry->status->value, 'status_label' => $enquiry->status->label(),
-            'mode' => $enquiry->preferred_mode?->label(), 'ago' => $enquiry->created_at?->diffForHumans(),
-        ];
     }
 }

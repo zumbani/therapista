@@ -15,11 +15,12 @@ import {
     UserPen,
     Users,
     Heart,
+    Inbox,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import type { NavGroup, NavItem } from '@/types';
 
-const client: NavGroup[] = [
+const client = (enquiries: string | undefined): NavGroup[] => [
     {
         title: 'Navigation',
         items: [
@@ -28,6 +29,12 @@ const client: NavGroup[] = [
                 title: 'Appointments',
                 href: '/account/appointments',
                 icon: CalendarDays,
+            },
+            {
+                title: 'Enquiries',
+                href: '/account/enquiries',
+                icon: Inbox,
+                note: enquiries,
             },
             {
                 title: 'Saved therapists',
@@ -248,6 +255,15 @@ export function useNavigation() {
     const premium = (item: NavItem, feature: string): NavItem =>
         features.value[feature] ? item : { ...item, note: 'Premium' };
 
+    /** How many messages wait to be read, from the same count as the list at the top. */
+    const unread = (href: string) => {
+        const count = page.props.waiting?.find((item) =>
+            item.href.startsWith(href),
+        )?.count;
+
+        return count ? String(count) : undefined;
+    };
+
     const therapist = computed<NavGroup[]>(() => [
         {
             title: 'Navigation',
@@ -277,7 +293,11 @@ export function useNavigation() {
                             },
                             'online_booking',
                         ),
-                        { title: 'Enquiries', href: '/practice/enquiries' },
+                        {
+                            title: 'Enquiries',
+                            href: '/practice/enquiries',
+                            note: unread('/practice/enquiries'),
+                        },
                         premium(
                             {
                                 title: 'Waiting list',
@@ -331,7 +351,7 @@ export function useNavigation() {
         }
 
         if (auth.value.area !== 'admin') {
-            return client;
+            return client(unread('/account/enquiries'));
         }
 
         const items = staff

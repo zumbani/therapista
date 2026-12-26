@@ -61,6 +61,7 @@ const props = defineProps<{
           }[]
         | null;
     enquiries: {
+        is_unread: boolean;
         uuid: string;
         name: string;
         status: string;
@@ -95,7 +96,7 @@ const tiles = computed(() => {
             icon: Inbox,
             value: `${answered}/${counts.enquiries}`,
             label: 'Enquiries opened',
-            detail: `${counts.unread} new in 30 days`,
+            detail: `${counts.unread} unread in 30 days`,
             percent: share(answered, counts.enquiries),
             color: 'var(--chart-5)',
             href: '/practice/enquiries',
@@ -424,17 +425,31 @@ const change = (key: keyof Totals) => {
                                         class="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-accent sm:px-6"
                                     >
                                         <span>
-                                            <span class="block font-medium">{{
-                                                item.name
-                                            }}</span>
+                                            <span
+                                                class="block"
+                                                :class="
+                                                    item.is_unread
+                                                        ? 'font-bold'
+                                                        : 'font-medium'
+                                                "
+                                                >{{ item.name }}</span
+                                            >
                                             <span
                                                 class="text-muted-foreground"
                                                 >{{ item.ago }}</span
                                             >
                                         </span>
                                         <StatusBadge
-                                            :status="item.status"
-                                            :label="item.status_label"
+                                            :status="
+                                                item.is_unread
+                                                    ? 'new'
+                                                    : item.status
+                                            "
+                                            :label="
+                                                item.is_unread
+                                                    ? 'Unread'
+                                                    : item.status_label
+                                            "
                                         />
                                     </Link>
                                 </li>

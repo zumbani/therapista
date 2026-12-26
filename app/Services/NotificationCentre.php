@@ -12,6 +12,7 @@ use App\Models\Booking;
 use App\Models\BookingRescheduleRequest;
 use App\Models\DataSubjectRequest;
 use App\Models\Enquiry;
+use App\Models\EnquiryMessage;
 use App\Models\NewsletterSubscriber;
 use App\Models\ProfessionalRegistration;
 use App\Models\Subscription;
@@ -20,6 +21,7 @@ use App\Models\Therapist;
 use App\Models\TherapistReview;
 use App\Models\User;
 use App\Models\WaitingListEntry;
+use App\Notifications\EnquiryReply;
 use App\Notifications\PlatformNotification;
 use App\Support\Money;
 use App\Support\RichText;
@@ -62,20 +64,47 @@ class NotificationCentre
                 $enquiry->preferred_mode ? "Preferred consultation: {$enquiry->preferred_mode->label()}." : null,
                 "Email: {$enquiry->email}",
                 $enquiry->phone ? "Telephone: {$enquiry->phone}" : null,
-                'For privacy, the message itself is in your dashboard. You can also reply to this email to write to the client.',
+                'For privacy, the message itself is in your dashboard. Reply there and we email your answer to the client.',
             ]),
-            actionText: 'Read the message',
+            actionText: 'Read and reply',
             actionUrl: route('therapist.enquiries.show', $enquiry),
             dashboardText: "New enquiry from {$enquiry->name}",
             essential: true,
             replyTo: $enquiry->email,
         ));
 
-        $this->guest($enquiry->email, 'enquiries', "Your enquiry to {$therapist->display_name}", [
+        $this->guest($enquiry->email, 'enquiries', "Your enquiry to {$therapist->display_name}", $this->lines([
             "We have passed your enquiry to {$therapist->display_name}, who will contact you directly.",
+            $enquiry->user_id !== null ? 'Replies sent through Therapista also appear under Enquiries in your account.' : null,
             'If you do not hear back within a few working days, you are welcome to contact another practitioner.',
             $this->crisisLine(),
-        ], 'View the profile', (string) $therapist->profileUrl());
+        ]), 'View the profile', (string) $therapist->profileUrl());
+    }
+
+    /** The therapist's reply, to the address on the enquiry and to the client's account. */
+    public function enquiryAnswered(EnquiryMessage $message): void
+    {
+        $reply = new EnquiryReply($message);
+        Notification::route('mail', $message->enquiry->email)->notify($reply);
+        $message->enquiry->user?->notify($reply);
+    }
+
+    /** The client wrote again. */
+    public function enquiryContinued(Enquiry $enquiry): void
+    {
+        $enquiry->therapist->user->notify(new PlatformNotification(
+            topic: 'enquiries',
+            subject: "New reply from {$enquiry->name}",
+            lines: [
+                "{$enquiry->name} replied to you through Therapista.",
+                'For privacy, the message itself is in your dashboard. Reply there and we email your answer to the client.',
+            ],
+            actionText: 'Read and reply',
+            actionUrl: route('therapist.enquiries.show', $enquiry),
+            dashboardText: "New reply from {$enquiry->name}",
+            essential: true,
+            replyTo: $enquiry->email,
+        ));
     }
 
     // Bookings ------------------------------------------------------------------
