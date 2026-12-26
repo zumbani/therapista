@@ -12,6 +12,7 @@ use App\Services\Search\SearchFilters;
 use App\Services\Search\SearchOptions;
 use App\Services\Search\TherapistSearchService;
 use App\Services\SeoService;
+use App\Services\SiteContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -23,7 +24,7 @@ class DiscoveryController extends Controller
 {
     public function __construct(
         private readonly TherapistPresenter $presenter,
-        private readonly SeoService $seo,
+        private readonly SeoService $seo, private readonly SiteContent $content,
     ) {}
 
     public function compare(Request $request): Response
@@ -63,11 +64,12 @@ class DiscoveryController extends Controller
         }
 
         return Inertia::render('marketplace/Match', [
+            'content' => $content = $this->content->for('match'),
             'options' => $options->all(),
             'answers' => (object) $request->query(),
             'matches' => $matches,
             'relaxed' => $relaxed,
-            'seo' => $this->seo->page('Help Me Find a Therapist | Therapista', 'Answer a few practical questions and see practitioners who suit your needs, budget and medical aid.', route('match'), index: $request->query() === []),
+            'seo' => $this->seo->edited($content, route('match'), index: $request->query() === []),
         ]);
     }
 

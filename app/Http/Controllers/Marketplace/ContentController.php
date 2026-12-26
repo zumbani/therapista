@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Marketplace;
 
+use App\Enums\Permission;
+use App\Enums\PostStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\ArticlePresenter;
 use App\Models\BlogCategory;
@@ -9,6 +11,7 @@ use App\Models\BlogPost;
 use App\Models\CmsPage;
 use App\Models\ContactMessage;
 use App\Models\Faq;
+use App\Models\MediaFile;
 use App\Models\NewsletterSubscriber;
 use App\Models\Redirect;
 use App\Services\BotCheck;
@@ -16,41 +19,45 @@ use App\Services\ConsentService;
 use App\Services\NotificationCentre;
 use App\Services\PrivacyService;
 use App\Services\SeoService;
+use App\Services\SiteContent;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ContentController extends Controller
 {
-    public function __construct(private readonly SeoService $seo, private readonly ArticlePresenter $articles) {}
+    public function __construct(private readonly SeoService $seo, private readonly ArticlePresenter $articles, private readonly SiteContent $content) {}
 
     public function resources(Request $request): Response
     {
         $category = $request->filled('category') ? BlogCategory::where('slug', $request->string('category'))->firstOrFail() : null;
 
         return Inertia::render('marketplace/Resources', [
+            'content' => $content = $this->content->for('resources'),
             'categories' => BlogCategory::whereHas('posts', fn ($query) => $query->published())->orderBy('name')->get(['name', 'slug']),
             'category' => $category?->slug,
             'posts' => BlogPost::published()->with(['category', 'therapist'])->when($category, fn ($query) => $query->where('blog_category_id', $category?->id))
                 ->latest('published_at')->paginate(9)->withQueryString()->through($this->articles->card(...)),
-            'seo' => $this->seo->page('Mental Health and Therapy Resources | Therapista', 'Plain guides to choosing a therapist, online and face-to-face therapy, medical aid and your first session.', route('resources.index'), index: $category === null),
+            'seo' => $this->seo->edited($content, route('resources.index'), index: $category === null),
         ]);
     }
 
     public function article(BlogPost $post): Response
     {
-        abort_unless($post->status->value === 'published' && $post->published_at?->isPast(), 404);
+        $isLive = $post->status === PostStatus::Published && $post->published_at?->isPast() === true;
+        abort_unless($isLive || $this->isEditor(), 404);
         $card = $this->articles->card($post->load(['category', 'therapist']));
 
         return Inertia::render('marketplace/Article', [
-            'post' => [...$card, 'body' => ArticlePresenter::html($post->body), 'reviewed_by' => $post->reviewed_by, 'author_slug' => $post->therapist?->is_listed ? $post->therapist->slug : null],
+            'post' => [...$card, 'body' => ArticlePresenter::html($post->body), 'reviewed_by' => $post->reviewed_by, 'image_alt' => MediaFile::altFor($post->image_path), 'is_draft' => ! $isLive, 'author_slug' => $post->therapist?->is_listed ? $post->therapist->slug : null],
             'more' => BlogPost::published()->whereKeyNot($post->id)->with(['category', 'therapist'])->latest('published_at')->limit(3)->get()->map($this->articles->card(...)),
-            'seo' => $this->seo->page($post->seo_title ?: "{$post->title} | Therapista", $post->seo_description ?: $card['excerpt'], route('resources.show', $post),
+            'seo' => $this->seo->page($post->seo_title ?: "{$post->title} | Therapista", $post->seo_description ?: $card['excerpt'], route('resources.show', $post), index: $isLive,
                 breadcrumbs: [['name' => 'Home', 'url' => route('home')], ['name' => 'Resources', 'url' => route('resources.index')], ['name' => $post->title, 'url' => route('resources.show', $post)]],
                 schema: [array_filter([
-                    '@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $post->title, 'datePublished' => $post->published_at->toIso8601String(),
+                    '@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $post->title, 'datePublished' => $post->published_at?->toIso8601String(),
                     'dateModified' => $post->updated_at?->toIso8601String(), 'author' => ['@type' => $post->therapist ? 'Person' : 'Organization', 'name' => $card['author']],
                     'image' => $card['image'] ? url($card['image']) : null,
                 ])], image: $card['image']),
@@ -60,31 +67,43 @@ class ContentController extends Controller
     /** Last route in the file: an editable page, then a saved redirect, then 404. */
     public function page(Request $request, string $slug): Response|RedirectResponse
     {
-        $page = CmsPage::where('slug', $slug)->where('is_published', true)->first();
+        $page = CmsPage::where('slug', $slug)->unless($this->isEditor(), fn ($query) => $query->published())->first();
 
         if ($page === null) {
-            $redirect = Redirect::where('from_path', '/'.$request->path())->first();
-            abort_if($redirect === null, 404);
-
-            return redirect($redirect->to_path, $redirect->status_code);
+            return self::redirectOr404($request);
         }
 
         $faqs = $slug === 'faq' ? Faq::where('is_active', true)->orderBy('audience')->orderBy('sort_order')->get(['question', 'answer', 'audience']) : collect();
 
         return Inertia::render('marketplace/Page', [
-            'page' => ['title' => $page->title, 'slug' => $page->slug, 'body' => ArticlePresenter::html($page->body), 'updated' => $page->updated_at?->format('j F Y')],
+            'page' => ['title' => $page->title, 'slug' => $page->slug, 'body' => ArticlePresenter::html($page->body), 'updated' => $page->updated_at?->format('j F Y'), 'image' => MediaFile::url($page->image_path), 'image_alt' => MediaFile::altFor($page->image_path), 'is_draft' => ! $page->isLive()],
             'faqs' => $faqs,
-            'seo' => $this->seo->page($page->seo_title ?: "{$page->title} | Therapista", $page->seo_description ?: strip_tags(ArticlePresenter::html($page->body)),
+            'seo' => $this->seo->page($page->seo_title ?: "{$page->title} | Therapista", $page->seo_description ?: strip_tags(ArticlePresenter::html($page->body)), index: $page->isLive(), image: MediaFile::url($page->image_path),
                 schema: $faqs->isEmpty() ? [] : [$this->seo->faqSchema($faqs->toArray())]),
         ]);
+    }
+
+    /** For an address that has moved. */
+    public static function redirectOr404(Request $request): RedirectResponse
+    {
+        $redirect = Redirect::where('from_path', '/'.$request->path())->firstOrFail();
+
+        return redirect($redirect->to_path, $redirect->status_code);
+    }
+
+    /** Editors can open a page before the public can. */
+    private function isEditor(): bool
+    {
+        return Auth::user()?->can(Permission::ManageContent->value) === true;
     }
 
     public function contact(Settings $settings, BotCheck $botCheck): Response
     {
         return Inertia::render('marketplace/Contact', [
+            'content' => $content = $this->content->for('contact'),
             'email' => $settings->string('contact.email'), 'phone' => $settings->string('contact.phone'),
             'challenge' => $botCheck->challenge(),
-            'seo' => $this->seo->page('Contact Therapista', 'Get help with your account, a listing or a booking.'),
+            'seo' => $this->seo->edited($content),
         ]);
     }
 
@@ -105,10 +124,11 @@ class ContentController extends Controller
     public function privacyRequest(Request $request, Settings $settings, BotCheck $botCheck): Response
     {
         return Inertia::render('marketplace/PrivacyRequest', [
+            'content' => $content = $this->content->for('privacy_requests'),
             'officer' => ['name' => $settings->string('privacy.officer_name'), 'email' => $settings->string('privacy.officer_email')],
             'client' => $request->user()?->only(['name', 'email']),
             'challenge' => $botCheck->challenge(),
-            'seo' => $this->seo->page('Your Personal Information | Therapista', 'Ask for a copy of your information, or have it corrected or deleted.'),
+            'seo' => $this->seo->edited($content),
         ]);
     }
 

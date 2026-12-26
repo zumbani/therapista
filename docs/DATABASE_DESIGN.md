@@ -1,6 +1,6 @@
 # Database design
 
-MySQL 8, InnoDB, `utf8mb4`. 102 tables, built only through the migrations in `database/migrations`.
+MySQL 8, InnoDB, `utf8mb4`. 105 tables, built only through the migrations in `database/migrations`.
 The lists below were read from the migrated database on 25 December 2026.
 
 ## Rules that hold everywhere
@@ -218,11 +218,16 @@ A review needs a completed booking (`booking_id` is unique).
 
 ### Content and SEO
 
+`site_contents` holds the wording of the built-in pages, published and draft. `config/content.php` says which fields exist and what they say until someone changes them. `content_revisions` keeps the last 50 versions of any page, article or landing text. `media_files` lists the public media library.
+
 | Table                    | Columns                                                                                                                                                                                | Points to                                                                 | Unique     |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------- |
+| `site_contents`          | page, published, draft, updated_by                                                                                                                                                     | `users` (set null)                                                        | page       |
+| `content_revisions`      | subject_type, subject_id, data, user_id                                                                                                                                                | `users` (set null)                                                        | none       |
+| `media_files`            | kind, path, name, alt, width, height, size_bytes, uploaded_by                                                                                                                          | `users` (set null)                                                        | path       |
 | `blog_categories`        | name, slug, description                                                                                                                                                                | none                                                                      | name, slug |
 | `blog_posts`             | blog_category_id, author_id, therapist_id, title, slug, excerpt, body, image_path, author_name, reviewed_by, status, editor_note, seo_title, seo_description, published_at, deleted_at | `users` (set null), `blog_categories` (set null), `therapists` (set null) | slug       |
-| `cms_pages`              | slug, title, body, seo_title, seo_description, is_published, is_system                                                                                                                 | none                                                                      | slug       |
+| `cms_pages`              | slug, title, body, image_path, seo_title, seo_description, is_published, published_at, is_system                                                                                       | none                                                                      | slug       |
 | `faqs`                   | audience, question, answer, sort_order, is_active                                                                                                                                      | none                                                                      | none       |
 | `seo_landing_pages`      | path, heading, seo_title, seo_description, intro, force_noindex                                                                                                                        | none                                                                      | path       |
 | `redirects`              | from_path, to_path, status_code                                                                                                                                                        | none                                                                      | from_path  |

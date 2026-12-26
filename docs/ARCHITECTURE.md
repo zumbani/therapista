@@ -79,6 +79,16 @@ Guests can book. Their confirmation email holds a signed link for changing or ca
 
 Simple lists (specialisations, languages, places, schemes, articles, pages) share one engine. Each is described once in `App\Admin\ResourceRegistry`, which gives it a table, a form, validation, permissions and audit entries. Anything with consequences, such as verification, billing and privacy, has its own screen.
 
+### Website content
+
+Staff with the "manage content" permission change the public site without a developer. How to do it is in [WEBSITE_EDITING.md](WEBSITE_EDITING.md).
+
+- `config/content.php` lists every section and field of the built-in pages with its original wording. The same list draws the editor, checks what is saved and is the fallback. To make another text editable, add it there and read it in the page with `useContent`.
+- `SiteContent` serves the published wording from the cache. A draft appears only at `?preview=1`, and only to staff who manage content.
+- Pages, articles, questions and landing text are ordinary lists in `ResourceRegistry`. Changing an address leaves a redirect behind.
+- `MediaLibrary` holds public pictures, video and documents. It is separate from `DocumentVault`, which holds practitioners' private documents.
+- Text is Markdown, and raw HTML is removed. The media library's videos are the one thing turned into a player.
+
 ### Time and money
 
 Times are stored in UTC and formatted on the server for `Africa/Johannesburg`. Money is stored in cents.

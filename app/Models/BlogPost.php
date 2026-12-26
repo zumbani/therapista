@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PostStatus;
+use App\Models\Concerns\HasRevisions;
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BlogPost extends Model
 {
-    use HasSlug, SoftDeletes;
+    use HasRevisions, HasSlug, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -19,6 +20,12 @@ class BlogPost extends Model
         'status' => PostStatus::class,
         'published_at' => 'datetime',
     ];
+
+    /** @return list<string> */
+    public function revisioned(): array
+    {
+        return ['title', 'excerpt', 'body', 'image_path', 'author_name', 'reviewed_by', 'seo_title', 'seo_description'];
+    }
 
     /** @return BelongsTo<BlogCategory, $this> */
     public function category(): BelongsTo

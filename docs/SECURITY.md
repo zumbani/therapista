@@ -76,6 +76,8 @@ Everyone is signed out and links in emails that were already sent stop working w
 
 - A content security policy allows scripts only from the site itself and Turnstile.
 - Forms have CSRF protection. The PayFast address is the one exception, with its own checks.
+- The media library is public and takes only JPG, PNG, WebP, MP4, WebM, PDF, Word, Excel and PowerPoint files. The content must match the name. It never holds verification documents.
+- Links in menus and buttons must lead to a page on the site, a library file or a full web address. Script addresses are refused.
 - Uploads are checked by content, limited in size, renamed and optionally scanned. Photos are re-encoded, which removes hidden location data.
 - Public forms have rate limits, a hidden field and a timing check. Turnstile is optional.
 - Exported spreadsheets neutralise cells that would run as formulas.

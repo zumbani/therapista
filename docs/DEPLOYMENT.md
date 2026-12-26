@@ -128,6 +128,8 @@ To go back: `ln -sfn /var/www/therapista/releases/<previous> /var/www/therapista
 
 ## Backups
 
+The backup includes the media library, so many large videos make it larger and slower. Keep long videos few.
+
 Every night the database and uploads are packed, encrypted and sent to `BACKUP_DISK`. All are kept for 7 days, then daily, weekly, monthly and yearly copies thin out over two years. A failed or old backup sends an email.
 
 Test a restore every month, and before launch:

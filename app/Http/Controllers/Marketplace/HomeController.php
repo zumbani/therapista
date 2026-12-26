@@ -16,7 +16,7 @@ use App\Services\BotCheck;
 use App\Services\Search\SearchOptions;
 use App\Services\Search\TherapistSearchService;
 use App\Services\SeoService;
-use App\Support\Settings;
+use App\Services\SiteContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -24,7 +24,7 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function __invoke(TherapistSearchService $search, TherapistPresenter $presenter, ArticlePresenter $articles, SearchOptions $options, SeoService $seo, Settings $settings, BotCheck $botCheck): Response
+    public function __invoke(TherapistSearchService $search, TherapistPresenter $presenter, ArticlePresenter $articles, SearchOptions $options, SeoService $seo, SiteContent $siteContent, BotCheck $botCheck): Response
     {
         // Shared by every visitor and cheap to be five minutes behind.
         $content = Cache::remember('homepage', now()->addMinutes(5), fn () => [
@@ -44,16 +44,16 @@ class HomeController extends Controller
             'articles' => BlogPost::published()->with(['category', 'therapist'])->latest('published_at')->limit(3)->get()->map($articles->card(...))->all(),
         ]);
 
+        $wording = $siteContent->for('home');
+
         return Inertia::render('marketplace/Home', [
             ...$content,
             'categories' => $options->all()['categories'],
-            'headline' => $settings->string('home.headline'),
-            'subheading' => $settings->string('home.subheading'),
+            'content' => $wording,
             'challenge' => $botCheck->challenge(),
             'featured' => $search->featured('homepage', limit: 4)->map(fn (Therapist $therapist) => $presenter->card($therapist)),
-            'seo' => $seo->page(
-                'Find a Therapist in South Africa | Therapista',
-                'Find psychologists, counsellors, social workers and other therapists across South Africa. Search by location, specialisation, fee and medical aid plan, online or face-to-face.',
+            'seo' => $seo->edited(
+                $wording,
                 route('home'),
                 schema: [
                     ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'Therapista', 'url' => route('home')],

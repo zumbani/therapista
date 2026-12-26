@@ -34,6 +34,7 @@ use App\Models\SubscriptionPlan;
 use App\Models\Suburb;
 use App\Models\Therapist;
 use App\Services\NotificationCentre;
+use App\Support\SiteLinks;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -69,7 +70,7 @@ class ResourceRegistry
                     Field::text('name', 'Name', 120)->required(), Field::text('slug', 'Web address', 140)->also('alpha_dash')->help('Leave empty to make one from the name.'),
                     Field::relation('types', 'Groups', $this->options(CategoryType::class))->required(),
                     Field::select('parent_id', 'Parent', $this->options(Category::class)),
-                    Field::area('description', 'Description'), Field::text('icon', 'Icon', 50)->help('A Lucide icon name, for example cloud-rain.'),
+                    Field::area('description', 'Description'), Field::image('image_path', 'Picture on the landing page'), Field::text('icon', 'Icon', 50)->help('A Lucide icon name, for example cloud-rain.'),
                     Field::number('sort_order', 'Order')->default(0),
                     Field::toggle('is_active', 'Active'), Field::toggle('is_searchable', 'Shown in search'), Field::toggle('is_popular', 'Shown on the homepage', false),
                     Field::text('seo_title', 'Page title for search engines'), Field::area('seo_description', 'Description for search engines', 320), Field::markdown('landing_content', 'Landing page introduction'),
@@ -173,23 +174,24 @@ class ResourceRegistry
 
         return [
             new AdminResource('pages', 'Pages', 'page', 'Content', $content, CmsPage::class, ['title' => 'Title', 'slug' => 'Address', 'is_published' => 'Published', 'updated_at' => 'Updated'],
-                fn () => [Field::text('title', 'Title', 200)->required(), Field::text('slug', 'Web address', 120)->also('alpha_dash'), Field::markdown('body', 'Text')->required(), ...$seo(), Field::toggle('is_published', 'Published')],
-                ['title', 'body'], 'title', deleteBlocker: fn (Model $page) => $page->getAttribute('is_system') ? 'The site links to this page. Edit it instead.' : ''),
+                fn () => [Field::text('title', 'Title', 200)->required(), Field::text('slug', 'Web address', 120)->also('alpha_dash'), Field::markdown('body', 'Text')->required(), Field::image('image_path', 'Picture at the top'), ...$seo(), Field::toggle('is_published', 'Published'), Field::dateTime('published_at', 'Publish at')->help('Leave empty to publish straight away.')],
+                ['title', 'body'], 'title', deleteBlocker: fn (Model $page) => $page->getAttribute('is_system') ? 'The site links to this page. Edit it instead.' : '',
+                saved: fn (Model $page) => $this->moved($page, '/'), check: $this->checkPage(...), address: fn (Model $page) => '/'.$page->getAttribute('slug')),
             new AdminResource('faqs', 'Frequently asked questions', 'question', 'Content', $content, Faq::class, ['question' => 'Question', 'audience' => 'For', 'is_active' => 'Active'],
                 fn () => [Field::select('audience', 'For', $this->values(['clients' => 'Clients', 'therapists' => 'Therapists']))->required(), Field::text('question', 'Question')->required(), Field::area('answer', 'Answer', 3000)->required(), Field::number('sort_order', 'Order')->default(0), Field::toggle('is_active', 'Active')],
                 ['question', 'answer'], 'sort_order'),
             new AdminResource('articles', 'Articles', 'article', 'Content', $content, BlogPost::class, ['title' => 'Title', 'status' => 'Status', 'therapist.display_name' => 'Submitted by', 'category.name' => 'Category', 'published_at' => 'Published'],
                 fn () => [
                     Field::text('title', 'Title', 200)->required(), Field::text('slug', 'Web address', 220)->also('alpha_dash'), Field::select('blog_category_id', 'Category', $this->options(BlogCategory::class)),
-                    Field::area('excerpt', 'Summary', 400), Field::markdown('body', 'Text')->required(), Field::text('author_name', 'Author shown', 150), Field::text('reviewed_by', 'Clinically reviewed by', 150),
+                    Field::area('excerpt', 'Summary', 400), Field::image('image_path', 'Picture'), Field::markdown('body', 'Text')->required(), Field::text('author_name', 'Author shown', 150), Field::text('reviewed_by', 'Clinically reviewed by', 150),
                     Field::select('status', 'Status', fn () => PostStatus::options())->required(), Field::dateTime('published_at', 'Publish at')->help('Leave empty to publish as soon as the status is Published.'),
                     Field::area('editor_note', 'Note to the practitioner', 1000), ...$seo(),
-                ], ['title', 'body'], 'created_at', 'desc', ['therapist', 'category'], saved: $this->articleSaved(...)),
+                ], ['title', 'body'], 'created_at', 'desc', ['therapist', 'category'], saved: $this->articleSaved(...), address: fn (Model $post) => '/resources/'.$post->getAttribute('slug')),
             new AdminResource('article-categories', 'Article categories', 'category', 'Content', $content, BlogCategory::class, ['name' => 'Name'],
                 fn () => [Field::text('name', 'Name', 100)->required(), Field::text('slug', 'Web address', 120)->also('alpha_dash'), Field::text('description', 'Description')], ['name'], 'name'),
             new AdminResource('landing-pages', 'Landing page text', 'landing page', 'Content', $content, SeoLandingPage::class, ['path' => 'Address', 'heading' => 'Heading', 'force_noindex' => 'Hidden from search engines'],
                 fn () => [Field::text('path', 'Address', 190)->required()->also('starts_with:/')->help('For example /specialisations/anxiety/johannesburg.'), Field::text('heading', 'Heading')->required(), ...$seo(), Field::markdown('intro', 'Introduction'), Field::toggle('force_noindex', 'Hide from search engines', false)],
-                ['path', 'heading'], 'path', help: 'Your own text for a specialisation, city, profession or medical aid page.'),
+                ['path', 'heading'], 'path', address: fn (Model $page) => (string) $page->getAttribute('path'), help: 'Your own text for a specialisation, city, profession or medical aid page.'),
             new AdminResource('redirects', 'Redirects', 'redirect', 'Content', $content, Redirect::class, ['from_path' => 'From', 'to_path' => 'To', 'status_code' => 'Code'],
                 fn () => [Field::text('from_path', 'From', 190)->required()->also('starts_with:/', 'different:to_path'), Field::text('to_path', 'To')->required()->also('starts_with:/'), Field::select('status_code', 'Kind', fn () => [['value' => 301, 'label' => 'Permanent (301)'], ['value' => 302, 'label' => 'Temporary (302)']])->required()],
                 ['from_path', 'to_path'], 'from_path'),
@@ -225,9 +227,36 @@ class ResourceRegistry
         ];
     }
 
+    /** Keeps old links and search results working when an address changes. */
+    private function moved(Model $row, string $prefix): void
+    {
+        $address = $prefix.$row->getAttribute('slug');
+        Redirect::where('from_path', $address)->delete();
+
+        if (! $row->wasRecentlyCreated && $row->wasChanged('slug')) {
+            $old = $prefix.$row->getPrevious()['slug'];
+            Redirect::where('to_path', $old)->update(['to_path' => $address]);
+            Redirect::updateOrCreate(['from_path' => $old], ['to_path' => $address, 'status_code' => 301]);
+        }
+    }
+
+    /** @return array<string, string> */
+    private function checkPage(Model $page): array
+    {
+        $slug = (string) $page->getAttribute('slug');
+
+        return match (true) {
+            $page->getAttribute('is_system') && $page->isDirty('slug') => ['slug' => 'The site links to this page, so its address stays as it is.'],
+            $slug !== '' && app(SiteLinks::class)->isBuiltIn("/{$slug}") => ['slug' => 'The site already uses this address. Choose another.'],
+            default => [],
+        };
+    }
+
     private function articleSaved(Model $post): void
     {
         /** @var BlogPost $post */
+        $this->moved($post, '/resources/');
+
         if ($post->status === PostStatus::Published && $post->published_at === null) {
             $post->updateQuietly(['published_at' => now()]);
         }

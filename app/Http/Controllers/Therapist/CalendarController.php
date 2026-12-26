@@ -200,7 +200,11 @@ class CalendarController extends Controller
 
         if ($request->filled('code')) {
             try {
-                $integration = $therapist->calendarIntegration()->updateOrCreate(['provider' => 'google'], [...$google->exchangeCode($request->string('code')->toString()), 'status' => 'connected', 'last_error' => null]);
+                $account = $google->exchangeCode($request->string('code')->toString());
+                $integration = $therapist->calendarIntegration()->updateOrCreate(['provider' => 'google'], [
+                    'account_email' => $account['email'], 'access_token' => $account['access_token'], 'refresh_token' => $account['refresh_token'],
+                    'token_expires_at' => now()->addSeconds($account['expires_in']), 'status' => 'connected', 'last_error' => null,
+                ]);
                 ImportCalendarBusyPeriods::dispatch($integration->id);
                 $toast = ['type' => 'success', 'message' => 'Google Calendar is connected. Busy times are being imported.'];
             } catch (Throwable $exception) {

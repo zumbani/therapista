@@ -64,7 +64,7 @@ Route::controller(DiscoveryController::class)->group(function () {
 // Content -----------------------------------------------------------------------
 Route::controller(ContentController::class)->group(function () {
     Route::get('resources', 'resources')->name('resources.index');
-    Route::get('resources/{post:slug}', 'article')->name('resources.show');
+    Route::get('resources/{post:slug}', 'article')->missing(ContentController::redirectOr404(...))->name('resources.show');
     Route::get('contact', 'contact')->name('contact');
     Route::post('contact', 'sendContact')->middleware('throttle:enquiries')->name('contact.send');
     Route::get('privacy-requests', 'privacyRequest')->name('privacy-requests');

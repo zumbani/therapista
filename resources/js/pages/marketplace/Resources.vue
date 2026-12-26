@@ -4,24 +4,25 @@ import ArticleTile from '@/components/marketplace/ArticleTile.vue';
 import EmptyState from '@/components/site/EmptyState.vue';
 import Pager from '@/components/site/Pager.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
-import type { ArticleCard, Paginated, Seo } from '@/types';
+import { useContent } from '@/composables/useContent';
+import type { ArticleCard, Paginated, Seo, SiteContent } from '@/types';
 
-defineProps<{
+const props = defineProps<{
+    content: SiteContent;
     categories: { name: string; slug: string }[];
     category: string | null;
     posts: Paginated<ArticleCard>;
     seo: Seo;
 }>();
+const { text } = useContent(() => props.content);
 </script>
 
 <template>
     <SeoHead :seo="seo" />
     <div class="shell pt-10">
-        <h1 class="display text-4xl">Resources</h1>
+        <h1 class="display text-4xl">{{ text('intro.heading') }}</h1>
         <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-            Plain guides to finding and starting therapy in South Africa. They
-            are general information and do not replace advice from a
-            practitioner.
+            {{ text('intro.text') }}
         </p>
         <nav class="mt-6 flex flex-wrap gap-2" aria-label="Article topics">
             <Link

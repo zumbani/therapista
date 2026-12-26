@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\CategoryFaq;
 use App\Models\City;
 use App\Models\Discipline;
+use App\Models\MediaFile;
 use App\Models\MedicalScheme;
 use App\Models\Province;
 use App\Models\Suburb;
@@ -19,6 +20,7 @@ use App\Services\Search\SearchFilters;
 use App\Services\Search\SearchOptions;
 use App\Services\Search\TherapistSearchService;
 use App\Services\SeoService;
+use App\Services\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,21 +33,21 @@ class SearchController extends Controller
         private readonly TherapistSearchService $search,
         private readonly TherapistPresenter $presenter,
         private readonly SearchOptions $options,
-        private readonly SeoService $seo,
+        private readonly SeoService $seo, private readonly SiteContent $content,
         private readonly AnalyticsService $analytics,
     ) {}
 
     public function index(Request $request): Response
     {
         $filters = SearchFilters::from($request->query());
+        $content = $this->content->for('search');
 
-        return $this->page($request, $filters, $this->seo->page(
-            'Find a Therapist in South Africa | Therapista',
-            'Compare psychologists, counsellors, social workers and other therapists by location, fee, consultation mode and medical aid plan.',
+        return $this->page($request, $filters, $this->seo->edited(
+            $content,
             route('therapists.index'),
             // Filter combinations are endless, so only the bare page is indexed.
             index: $filters->toQuery() === [] && $request->integer('page', 1) === 1,
-        ));
+        ), ['heading' => $content['text']['intro']['heading'], 'intro' => ArticlePresenter::html($content['text']['intro']['text']), 'faqs' => []]);
     }
 
     public function specialisation(Request $request, Category $category, ?City $city = null): Response
@@ -62,7 +64,7 @@ class SearchController extends Controller
             title: $category->seo_title, description: $category->seo_description ?: $category->description,
             crumbs: [['Specialisations', route('specialisations.index')], [$category->name, route('specialisations.show', $category)], ...($city ? [[$city->name, url()->current()]] : [])],
             faqs: array_values($category->faqs()->get()->map(fn (CategoryFaq $faq) => ['question' => $faq->question, 'answer' => $faq->answer])->all()),
-            featured: ['category', $category->id],
+            featured: ['category', $category->id], image: $category->image_path,
         );
     }
 
@@ -118,18 +120,21 @@ class SearchController extends Controller
 
     public function online(Request $request): Response
     {
+        $content = $this->content->for('online')['text'];
+
         return $this->landing($request, ['mode' => 'online'],
-            heading: 'Online therapists in South Africa',
-            intro: 'Meet by video or telephone from wherever you are. Each practitioner shows which services they offer online, what they cost and how the session works.',
+            heading: $content['intro']['heading'], intro: $content['intro']['text'], title: $content['seo']['title'], description: $content['seo']['description'],
             crumbs: [['Online therapy', url()->current()]],
         );
     }
 
     public function inPerson(Request $request, ?City $city = null): Response
     {
+        $content = $this->content->for('in_person')['text'];
+
         return $this->landing($request, ['mode' => 'in_person', 'city' => $city?->slug],
-            heading: 'Face-to-face therapists'.($city ? $this->in($city) : ' in South Africa'),
-            intro: 'Practitioners who see clients at their rooms, a clinic or a hospital, with parking and accessibility details for each address.',
+            heading: $city ? 'Face-to-face therapists'.$this->in($city) : $content['intro']['heading'], intro: $content['intro']['text'],
+            title: $city ? null : $content['seo']['title'], description: $city ? null : $content['seo']['description'],
             crumbs: [['Face-to-face therapy', route('in-person')], ...($city ? [[$city->name, url()->current()]] : [])],
         );
     }
@@ -147,7 +152,7 @@ class SearchController extends Controller
      * @param  list<array{question: string, answer: string}>  $faqs
      * @param  array{0: string, 1: int|null}|null  $featured
      */
-    private function landing(Request $request, array $preset, string $heading, ?string $intro, array $crumbs, ?string $title = null, ?string $description = null, array $faqs = [], ?array $featured = null): Response
+    private function landing(Request $request, array $preset, string $heading, ?string $intro, array $crumbs, ?string $title = null, ?string $description = null, array $faqs = [], ?array $featured = null, ?string $image = null): Response
     {
         $filters = SearchFilters::from([...$request->query(), ...array_filter($preset)]);
         $copy = $this->seo->landingCopy($request->path());
@@ -161,12 +166,15 @@ class SearchController extends Controller
             index: $request->query() === [] && ! ($copy->force_noindex ?? false) && $this->seo->hasEnoughInventory($total),
             breadcrumbs: [['name' => 'Home', 'url' => route('home')], ...array_map(fn (array $crumb) => ['name' => $crumb[0], 'url' => $crumb[1]], $crumbs)],
             schema: $faqs === [] ? [] : [$this->seo->faqSchema($faqs)],
+            image: MediaFile::url($image),
         );
 
         return $this->page($request, $filters, $seo, [
             'heading' => $heading,
             'intro' => ArticlePresenter::html($copy->intro ?? $intro),
             'faqs' => $faqs,
+            'image' => MediaFile::url($image),
+            'image_alt' => MediaFile::altFor($image),
         ], $featured);
     }
 

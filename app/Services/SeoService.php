@@ -40,6 +40,19 @@ class SeoService
         ];
     }
 
+    /**
+     * For a page whose title and description are edited under Admin, Website.
+     *
+     * @param  array{order: list<string>, text: array<string, array<string, mixed>>}  $content
+     * @param  list<array{name: string, url: string}>  $breadcrumbs
+     * @param  list<array<string, mixed>>  $schema
+     * @return array<string, mixed>
+     */
+    public function edited(array $content, ?string $canonical = null, bool $index = true, array $breadcrumbs = [], array $schema = []): array
+    {
+        return $this->page($content['text']['seo']['title'], $content['text']['seo']['description'], $canonical, $index, $breadcrumbs, $schema);
+    }
+
     /** Thin pages stay reachable for people but out of search indexes. */
     public function hasEnoughInventory(int $count): bool
     {

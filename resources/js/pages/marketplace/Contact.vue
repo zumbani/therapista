@@ -8,14 +8,17 @@ import EmergencyNotice from '@/components/site/EmergencyNotice.vue';
 import SeoHead from '@/components/site/SeoHead.vue';
 import { Button } from '@/components/ui/button';
 import { useHumanForm } from '@/composables/useHumanForm';
-import type { Challenge, Seo } from '@/types';
+import { useContent } from '@/composables/useContent';
+import type { Challenge, Seo, SiteContent } from '@/types';
 
 const props = defineProps<{
+    content: SiteContent;
     email: string;
     phone: string;
     challenge: Challenge;
     seo: Seo;
 }>();
+const { text } = useContent(() => props.content);
 const user = usePage().props.auth.user;
 const form = useHumanForm(props.challenge, {
     name: user?.name ?? '',
@@ -34,10 +37,9 @@ const send = () =>
     <SeoHead :seo="seo" />
     <div class="shell grid gap-12 pt-12 lg:grid-cols-[1.3fr_1fr]">
         <div>
-            <h1 class="display text-4xl">Contact Therapista</h1>
+            <h1 class="display text-4xl">{{ text('intro.heading') }}</h1>
             <p class="mt-3 max-w-xl leading-relaxed text-muted-foreground">
-                For help with your account, a listing or a booking. To reach a
-                practitioner, please use the enquiry form on their profile.
+                {{ text('intro.text') }}
             </p>
             <form class="relative mt-8 grid gap-5" @submit.prevent="send">
                 <FormErrors />
@@ -88,7 +90,13 @@ const send = () =>
         <aside class="grid content-start gap-6">
             <EmergencyNotice />
             <div class="panel">
-                <h2 class="font-semibold">Other ways to reach us</h2>
+                <h2 class="font-semibold">{{ text('other.heading') }}</h2>
+                <p
+                    v-if="text('other.text')"
+                    class="mt-3 text-sm leading-relaxed whitespace-pre-line"
+                >
+                    {{ text('other.text') }}
+                </p>
                 <p v-if="email" class="mt-3">
                     <a :href="`mailto:${email}`" class="link">{{ email }}</a>
                 </p>

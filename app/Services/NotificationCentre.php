@@ -37,11 +37,10 @@ class NotificationCentre
         'waiting_list' => ['label' => 'Waiting list activity', 'audience' => 'therapist'],
     ];
 
-    public const PAYMENT_NOTICE = 'Payment for your consultation is arranged directly with the therapist. Therapista does not collect consultation fees.';
-
     public function __construct(
         private readonly Settings $settings,
         private readonly SubscriptionEntitlementService $entitlements,
+        private readonly SiteContent $content,
     ) {}
 
     // Enquiries -----------------------------------------------------------------
@@ -94,7 +93,7 @@ class NotificationCentre
                 $confirmed ? "Your appointment with {$booking->therapist->display_name} is confirmed."
                     : "{$booking->therapist->display_name} will approve or decline your request. The time is held for you until then.",
                 ...$this->details($booking, forClient: true),
-                self::PAYMENT_NOTICE,
+                $this->content->text('notices', 'payment', 'booking'),
             ],
             $confirmed ? "Therapista: your appointment is confirmed for {$when}." : null,
         );
@@ -105,7 +104,7 @@ class NotificationCentre
         $this->toClient($booking, "Appointment confirmed: {$this->when($booking)}", [
             "{$booking->therapist->display_name} has confirmed your appointment.",
             ...$this->details($booking, forClient: true),
-            self::PAYMENT_NOTICE,
+            $this->content->text('notices', 'payment', 'booking'),
         ], "Therapista: your appointment is confirmed for {$this->when($booking)}.");
     }
 
