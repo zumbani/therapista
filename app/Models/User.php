@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccountType;
 use App\Enums\Role;
+use App\Models\Concerns\HasPersonalData;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -26,7 +28,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
+    use HasFactory, HasPersonalData, HasRoles, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
 
     protected $attributes = ['status' => 'active', 'account_type' => 'client'];
 
@@ -45,6 +47,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'password' => 'hashed',
         'two_factor_confirmed_at' => 'datetime',
         'account_type' => AccountType::class,
+        'name' => 'encrypted',
+        'first_name' => 'encrypted',
+        'last_name' => 'encrypted',
+        'email' => 'encrypted',
+        'phone' => 'encrypted',
     ];
 
     /** @return HasOne<Therapist, $this> */
@@ -63,6 +70,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function favourites(): BelongsToMany
     {
         return $this->belongsToMany(Therapist::class, 'favourites')->withTimestamps();
+    }
+
+    /** @return MorphMany<UserNotification, $this> */
+    public function notifications(): MorphMany
+    {
+        return $this->morphMany(UserNotification::class, 'notifiable')->latest();
+    }
+
+    /** Reset tokens are stored under this value, so it is the fingerprint and not the address. */
+    public function getEmailForPasswordReset(): string
+    {
+        return (string) $this->getAttribute('email_hash');
     }
 
     /** @return HasMany<NotificationPreference, $this> */

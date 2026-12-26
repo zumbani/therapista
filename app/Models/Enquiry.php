@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ConsultationMode;
 use App\Enums\EnquiryStatus;
+use App\Models\Concerns\HasPersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Enquiry extends Model
 {
-    use SoftDeletes;
+    use HasPersonalData, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -22,6 +23,9 @@ class Enquiry extends Model
         'is_spam' => 'boolean',
         'consented_at' => 'datetime',
         'read_at' => 'datetime',
+        'name' => 'encrypted',
+        'email' => 'encrypted',
+        'phone' => 'encrypted',
     ];
 
     /** @return BelongsTo<Therapist, $this> */

@@ -124,7 +124,7 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertGuest();
         // Tax records must keep pointing at something, so the row stays without the person.
-        $this->assertDatabaseMissing('users', ['email' => 'leaving@example.com']);
+        $this->assertFalse(User::withTrashed()->where('email', 'leaving@example.com')->exists());
         $this->assertSame('Deleted user', $user->fresh()?->name);
     }
 

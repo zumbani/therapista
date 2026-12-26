@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\AccountType;
 use App\Enums\Role;
 use App\Models\User;
+use App\Rules\UnusedEmail;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -18,7 +19,7 @@ class CreateAdministrator extends Command
     public function handle(): int
     {
         $data = [...$this->arguments(), 'password' => $this->secret('Password')];
-        $validator = Validator::make($data, ['email' => ['required', 'email', 'unique:users'], 'password' => ['required', Password::min(12)->letters()->numbers()]]);
+        $validator = Validator::make($data, ['email' => ['required', 'email', new UnusedEmail], 'password' => ['required', Password::min(12)->letters()->numbers()]]);
 
         if ($validator->fails()) {
             array_map($this->error(...), $validator->errors()->all());

@@ -26,16 +26,51 @@ Permissions are checked on the server for each request. Policies stop one practi
 
 ## Personal information
 
-| Information                                            | Protection                                              |
-| ------------------------------------------------------ | ------------------------------------------------------- |
-| Messages in enquiries and bookings, practitioner notes | Encrypted in the database                               |
-| Calendar and payment tokens, payment notifications     | Encrypted in the database                               |
-| Verification documents                                 | Private disk with random names. Every view is recorded. |
-| Card details                                           | Never reach Therapista. PayFast holds them.             |
+| Information                                                                                                                           | Protection                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Names, email addresses and telephone numbers of clients, account holders and staff                                                    | Encrypted in the database                                                                                                            |
+| Enquiries, booking messages, practitioner notes, cancellation reasons, support and privacy requests, reviews, dashboard notifications | Encrypted in the database                                                                                                            |
+| Practitioners' telephone numbers, street addresses, membership numbers and verification notes                                         | Encrypted in the database, and shown on a profile only where the practitioner chose that                                             |
+| Invoice names and addresses, internet addresses, the audit log's details                                                              | Encrypted in the database                                                                                                            |
+| Calendar and payment tokens, payment notifications                                                                                    | Encrypted in the database                                                                                                            |
+| Verification documents                                                                                                                | Files are encrypted on a private disk with random names. Every view is recorded.                                                     |
+| Sessions, cookies and waiting emails                                                                                                  | Encrypted                                                                                                                            |
+| Pages kept in the browser's history                                                                                                   | Encrypted in the browser. Signing out throws the key away.                                                                           |
+| Backups                                                                                                                               | Encrypted archives, once `BACKUP_ARCHIVE_PASSWORD` is set                                                                            |
+| Log files                                                                                                                             | Email addresses and telephone numbers are replaced with `[email]` and `[phone]`. Web server logs leave out everything after the `?`. |
+| Passwords                                                                                                                             | Hashed. Nobody can read them.                                                                                                        |
+| Card details                                                                                                                          | Never reach Therapista. PayFast holds them.                                                                                          |
+
+Encryption is AES-256 with `APP_KEY`. Everything travels over HTTPS, and email is only handed to a mail server that accepts an encrypted connection. **Admin, Health** has an Encryption check that names any setting that would leave information readable.
+
+### What stays readable, and why
+
+- **Published profiles**: display name, title, biography, photo, qualifications, registration number, area, fees and medical aid. Visitors read and search them.
+- **What the system has to sort and count by**: appointment times, service, status, amounts and dates. They are linked to a numbered account, not to a name.
+- **An open page or a sent email**. The site has to decrypt information to show it to someone who is allowed to see it. Someone who controls the running server, and so has `APP_KEY`, can do the same. Email leaves our control once it is delivered, which is why client messages are never put in one.
+
+### How it works in the code
+
+Models with private columns use `HasPersonalData` and list those columns as `encrypted` in `$casts`. A database cannot search encrypted text, so:
+
+- `where('email', ...)` finds an exact address through `email_hash`, a keyed fingerprint. It cannot be reversed without the key.
+- Any other search or sort on an encrypted column throws an error instead of quietly finding nothing. Staff searches use `idsContaining()`, which decrypts the newest 10,000 rows.
+- `PersonalDataTest` fails when a new column looks personal and is not encrypted.
 
 A message to a therapist can reveal someone's health. For that reason messages are left out of emails, calendar entries, logs and exports, and administrators cannot read them in the booking screens. Forms ask clients not to include detailed medical information.
 
-**Losing `APP_KEY` makes the encrypted fields unreadable.** Keep a copy in a password manager, separate from the backups. To change it, put the old key in `APP_PREVIOUS_KEYS`.
+### The key
+
+**Losing `APP_KEY` loses this information for good**, including names, sign-in addresses and documents. Keep a copy in a password manager, separate from the backups. Anyone who has both a backup and the key can read everything.
+
+To change the key:
+
+1. Make a backup.
+2. Set the new `APP_KEY` and put the old one in `APP_PREVIOUS_KEYS`. The site keeps working.
+3. Run `php artisan optimize`, reload PHP and restart the workers.
+4. Run `php artisan privacy:encrypt`. When it succeeds, remove `APP_PREVIOUS_KEYS` and repeat step 3.
+
+Everyone is signed out and links in emails that were already sent stop working when the old key is removed.
 
 ## The web application
 

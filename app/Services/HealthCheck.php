@@ -47,6 +47,11 @@ class HealthCheck
 
                 return [$count === 0, "{$count} to check"];
             }),
+            $this->check('Encryption', function () {
+                $gaps = $this->encryptionGaps();
+
+                return [$gaps === [], $gaps === [] ? 'Site, connections, sessions and backups' : implode(' ', $gaps)];
+            }, critical: app()->isProduction()),
             $this->check('Backups', function () {
                 $files = Storage::disk('backups')->allFiles();
                 $latest = $files === [] ? null : max(array_map(fn (string $file) => Storage::disk('backups')->lastModified($file), $files));
@@ -57,6 +62,27 @@ class HealthCheck
             $this->check('Google Calendar', fn () => [GoogleCalendarClient::isConfigured(), GoogleCalendarClient::isConfigured() ? 'Keys present' : 'No keys: therapists cannot connect'], critical: false),
             $this->check('Virus scanner', fn () => [filled(config('therapista.clamav.host')), filled(config('therapista.clamav.host')) ? 'Configured' : 'Not configured: uploads are marked as not scanned'], critical: false),
         ];
+    }
+
+    /** @return list<string> Settings that would leave personal information readable, stored or on its way somewhere. */
+    private function encryptionGaps(): array
+    {
+        $isLocal = fn (string $host) => in_array($host, ['', '127.0.0.1', '::1', 'localhost'], true) || str_starts_with($host, '/');
+        $database = (array) config('database.connections.'.config('database.default'));
+        $redis = (array) config('database.redis.default');
+        $usesRedis = in_array('redis', [config('session.driver'), config('queue.default'), config('cache.default')], true);
+        $smtp = (array) config('mail.mailers.smtp');
+
+        return array_keys(array_filter([
+            'APP_URL does not start with https.' => ! str_starts_with((string) config('app.url'), 'https://'),
+            'APP_DEBUG is on, so error pages show stored information.' => (bool) config('app.debug'),
+            'SESSION_ENCRYPT is off.' => ! config('session.encrypt'),
+            'SESSION_SECURE_COOKIE is off.' => ! config('session.secure'),
+            'BACKUP_ARCHIVE_PASSWORD is empty, so backups are not encrypted.' => blank(config('backup.backup.password')),
+            'The database is on another server without MYSQL_ATTR_SSL_CA.' => ! $isLocal((string) ($database['host'] ?? '')) && blank($database['options'] ?? []),
+            'Redis is on another server without tls:// in REDIS_HOST.' => $usesRedis && ! $isLocal((string) ($redis['host'] ?? '')) && ! str_starts_with((string) $redis['host'], 'tls://'),
+            'MAIL_REQUIRE_TLS is off.' => config('mail.default') === 'smtp' && ! $isLocal((string) ($smtp['host'] ?? '')) && ! ($smtp['require_tls'] ?? false),
+        ]));
     }
 
     /** @return list<string> */

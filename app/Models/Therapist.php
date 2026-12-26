@@ -6,6 +6,7 @@ use App\Enums\ClientStatus;
 use App\Enums\MedicalAidAcceptance;
 use App\Enums\TherapistStatus;
 use App\Enums\VerificationStatus;
+use App\Models\Concerns\HasPersonalData;
 use Database\Factories\TherapistFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
 class Therapist extends Model
 {
     /** @use HasFactory<TherapistFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasPersonalData, SoftDeletes;
 
     protected $guarded = ['id'];
 
@@ -42,6 +43,8 @@ class Therapist extends Model
         'can_book' => 'boolean',
         'next_available_at' => 'datetime',
         'listing_refreshed_at' => 'datetime',
+        'telephone' => 'encrypted',
+        'whatsapp' => 'encrypted',
     ];
 
     /** @return BelongsTo<User, $this> */

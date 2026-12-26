@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\AccountType;
 use App\Enums\ClientStatus;
 use App\Enums\Permission;
 use App\Enums\TherapistStatus;
@@ -13,6 +14,7 @@ use App\Models\SubscriptionHistory;
 use App\Models\SubscriptionPayment;
 use App\Models\SubscriptionPlan;
 use App\Models\Therapist;
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Billing\SubscriptionService;
 use App\Services\TherapistListingService;
@@ -46,7 +48,7 @@ class TherapistController extends Controller
             'plans' => SubscriptionPlan::orderBy('rank')->get(['key', 'name'])->map(fn (SubscriptionPlan $plan) => ['value' => $plan->key, 'label' => $plan->name]),
             'therapists' => Therapist::with(['user', 'disciplines', 'subscription.plan'])
                 ->when($filters['q'] ?? null, fn (Builder $query, string $term) => $query->where(fn (Builder $q) => $q->whereLike('display_name', "%{$term}%")
-                    ->orWhereHas('user', fn (Builder $u) => $u->whereLike('email', "%{$term}%")->orWhereLike('name', "%{$term}%"))
+                    ->orWhereIn('user_id', User::where('account_type', AccountType::Therapist)->idsContaining(['email', 'name'], $term))
                     ->orWhereHas('registrations', fn (Builder $r) => $r->whereLike('registration_number', "%{$term}%"))))
                 ->when($filters['verification'] ?? null, fn (Builder $query, string $status) => $query->where('verification_status', $status))
                 ->when($filters['plan'] ?? null, fn (Builder $query, string $key) => $query->whereHas('subscription.plan', fn (Builder $q) => $q->where('key', $key)))

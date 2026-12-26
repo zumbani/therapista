@@ -8,7 +8,7 @@ The lists below were read from the migrated database on 25 December 2026.
 - Money is integer cents (`*_cents`). Rand amounts are never stored as decimals.
 - Times are UTC. Working hours are local times in `Africa/Johannesburg`, which has no daylight saving.
 - Records with legal or financial weight use `restrict`, so a practitioner with bookings or payments cannot be deleted by accident. Lists a practitioner owns use `cascade`.
-- Client messages, enquiry notes, calendar tokens, payment tokens and stored payment notifications are encrypted with the application key. They cannot be searched in SQL.
+- Personal information is encrypted with the application key: names, contact details, private addresses, messages, notes, tokens and stored payment notifications. It cannot be searched or sorted in SQL. Tables with an encrypted `email` also have `email_hash`, a keyed fingerprint for exact matches and unique checks. [SECURITY.md](SECURITY.md#personal-information) has the full list.
 - Reference data is retired with `is_active`, or merged with `merged_into_id`, rather than deleted.
 
 ## Main relationships

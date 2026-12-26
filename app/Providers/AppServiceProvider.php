@@ -9,6 +9,7 @@ use App\Services\Billing\PaymentGateway;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -44,6 +45,9 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDefaults();
         $this->configureRateLimiting();
+
+        // The default link would carry the stored fingerprint instead of the address.
+        ResetPassword::createUrlUsing(fn (User $user, string $token) => route('password.reset', ['token' => $token, 'email' => $user->email]));
 
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user instanceof User) {
