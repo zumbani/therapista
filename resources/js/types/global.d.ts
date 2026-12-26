@@ -34,7 +34,7 @@ declare module '@inertiajs/core' {
                 preview: boolean;
             };
             sidebarOpen: boolean;
-            /** What staff still have to deal with. Null for everyone else. */
+            /** What staff or a therapist still have to deal with. Null for clients. */
             waiting: { label: string; count: number; href: string }[] | null;
             [key: string]: unknown;
         };

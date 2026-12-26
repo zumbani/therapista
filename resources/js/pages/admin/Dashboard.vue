@@ -1,19 +1,14 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import {
-    BadgeCheck,
-    ChevronRight,
-    CreditCard,
-    MousePointerClick,
-    Users,
-} from '@lucide/vue';
+import { Link } from '@inertiajs/vue3';
+import { BadgeCheck, CreditCard, MousePointerClick, Users } from '@lucide/vue';
 import { computed } from 'vue';
-import ProgressTile from '@/components/admin/ProgressTile.vue';
-import RevenueCard from '@/components/admin/RevenueCard.vue';
 import BarChart from '@/components/charts/BarChart.vue';
 import LineChart from '@/components/charts/LineChart.vue';
+import TrendCard from '@/components/charts/TrendCard.vue';
 import PageShell from '@/components/site/PageShell.vue';
 import PersonAvatar from '@/components/site/PersonAvatar.vue';
+import ProgressTile from '@/components/site/ProgressTile.vue';
+import WaitingCard from '@/components/site/WaitingCard.vue';
 import { Button } from '@/components/ui/button';
 import { shortDate, todayInSouthAfrica, addDays } from '@/lib/dates';
 import { rand } from '@/lib/money';
@@ -41,7 +36,6 @@ const props = defineProps<{
         | null;
     trend: { rows: [string, number, number][] } | null;
 }>();
-const waiting = computed(() => usePage().props.waiting ?? []);
 const share = (part: number, whole: number) =>
     whole ? Math.round((part / whole) * 100) : 0;
 
@@ -171,11 +165,13 @@ const points = computed(() => {
                 </section>
                 <section class="panel overflow-hidden p-0!">
                     <h2 class="sr-only">Income</h2>
-                    <RevenueCard
+                    <TrendCard
+                        title="Package income, last 12 months"
+                        :format="rand"
                         :months="
                             activity.map((month) => ({
                                 label: month.label,
-                                cents: month.revenue_cents,
+                                value: month.revenue_cents,
                             }))
                         "
                     />
@@ -195,34 +191,7 @@ const points = computed(() => {
             </div>
 
             <div class="grid items-start gap-6 lg:grid-cols-2">
-                <section v-if="waiting.length" class="panel p-0!">
-                    <h2 class="border-b px-5 py-4 font-semibold sm:px-6">
-                        Waiting for you
-                    </h2>
-                    <ul class="divide-y">
-                        <li v-for="item in waiting" :key="item.label">
-                            <Link
-                                :href="item.href"
-                                class="flex items-center gap-3 px-5 py-3 text-sm hover:bg-accent sm:px-6"
-                            >
-                                {{ item.label }}
-                                <strong
-                                    class="ml-auto min-w-7 rounded-full px-2 py-0.5 text-center tabular-nums"
-                                    :class="
-                                        item.count
-                                            ? 'bg-primary text-primary-foreground'
-                                            : 'bg-muted text-muted-foreground'
-                                    "
-                                    >{{ item.count }}</strong
-                                >
-                                <ChevronRight
-                                    class="size-4 text-muted-foreground"
-                                    aria-hidden="true"
-                                />
-                            </Link>
-                        </li>
-                    </ul>
-                </section>
+                <WaitingCard />
                 <section v-if="featured" class="panel p-0!">
                     <div
                         class="flex items-center justify-between gap-3 border-b px-5 py-4 sm:px-6"

@@ -6,6 +6,7 @@ import BookingActions from '@/components/marketplace/BookingActions.vue';
 import EmptyState from '@/components/site/EmptyState.vue';
 import PageShell from '@/components/site/PageShell.vue';
 import StatusBadge from '@/components/site/StatusBadge.vue';
+import TableBox from '@/components/site/TableBox.vue';
 import UpgradeNotice from '@/components/site/UpgradeNotice.vue';
 import { Button } from '@/components/ui/button';
 import type { Paginated, TherapistBooking } from '@/types';
@@ -56,7 +57,7 @@ const showHistory = () =>
             title="Let clients book open times"
             text="Clients pick a service, choose online or face-to-face, and book a time you have opened. You approve each request or confirm at once."
         />
-        <div v-else class="grid gap-10">
+        <div v-else class="grid gap-6">
             <p v-if="!canBook" class="rounded-lg bg-warn-soft p-3 text-sm">
                 Your package no longer includes online booking. You can still
                 manage the appointments you have.
@@ -100,7 +101,7 @@ const showHistory = () =>
                 </ul>
             </section>
 
-            <section>
+            <section class="panel">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="display text-2xl">{{ week.label }}</h2>
                     <div class="flex items-center gap-1">
@@ -198,7 +199,7 @@ const showHistory = () =>
                 </ol>
             </section>
 
-            <section>
+            <section class="panel">
                 <h2 class="display text-2xl">All appointments</h2>
                 <Button
                     v-if="!history"
@@ -209,29 +210,38 @@ const showHistory = () =>
                     >Show the full list</Button
                 >
                 <template v-else>
-                    <ul
-                        v-if="history.data.length"
-                        class="mt-4 divide-y border-y"
-                    >
-                        <li v-for="item in history.data" :key="item.reference">
-                            <Link
-                                :href="`/practice/bookings/${item.reference}`"
-                                class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm hover:text-primary"
+                    <TableBox v-if="history.data.length" class="mt-4">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Service</th>
+                                <th>When</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                v-for="item in history.data"
+                                :key="item.reference"
                             >
-                                <span
-                                    ><span class="font-medium">{{
-                                        item.client
-                                    }}</span
-                                    >, {{ item.service }}, {{ item.date_label }}
-                                    {{ item.time }}</span
-                                >
-                                <StatusBadge
-                                    :status="item.status"
-                                    :label="item.status_label"
-                                />
-                            </Link>
-                        </li>
-                    </ul>
+                                <td>
+                                    <Link
+                                        :href="`/practice/bookings/${item.reference}`"
+                                        class="link"
+                                        >{{ item.client }}</Link
+                                    >
+                                </td>
+                                <td>{{ item.service }}</td>
+                                <td>{{ item.date_label }}, {{ item.time }}</td>
+                                <td>
+                                    <StatusBadge
+                                        :status="item.status"
+                                        :label="item.status_label"
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </TableBox>
                     <EmptyState
                         v-else
                         class="mt-4"

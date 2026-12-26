@@ -9,6 +9,8 @@ export type NavItem = {
     note?: string;
     /** Current only at this address, not at the addresses below it. */
     exact?: boolean;
+    /** Also current at the addresses below this one. */
+    within?: string;
     items?: NavItem[];
 };
 

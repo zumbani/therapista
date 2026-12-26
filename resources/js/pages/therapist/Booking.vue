@@ -36,7 +36,7 @@ const formatted = new Set(['Message', 'Reason for cancelling']);
 </script>
 
 <template>
-    <PageShell :title="booking.client" narrow>
+    <PageShell :title="booking.client">
         <template #above>
             <Link href="/practice/bookings" class="link text-sm"
                 >All appointments</Link
@@ -58,34 +58,38 @@ const formatted = new Set(['Message', 'Reason for cancelling']);
                 “{{ plainText(booking.proposed.reason) }}”</template
             >
         </p>
-        <BookingActions :booking="booking" />
-        <dl class="mt-6 divide-y border-y">
-            <div
-                v-for="row in rows"
-                :key="row[0] ?? ''"
-                class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr]"
-            >
-                <dt class="text-muted-foreground">{{ row[0] }}</dt>
-                <dd>
-                    <RichText
-                        v-if="formatted.has(row[0] ?? '')"
-                        :text="row[1] ?? ''"
-                        no-links
-                    /><template v-else>{{ row[1] }}</template>
-                </dd>
-            </div>
-        </dl>
-        <section v-if="booking.history?.length" class="mt-8">
-            <h2 class="font-semibold">History</h2>
-            <ul class="mt-2 space-y-1 text-sm text-muted-foreground">
-                <li>Requested {{ booking.created }}</li>
-                <li v-for="(row, index) in booking.history" :key="index">
-                    {{ row.label }} by {{ row.actor }}, {{ row.at
-                    }}<template v-if="row.note"
-                        >: {{ plainText(row.note) }}</template
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <section class="panel">
+                <BookingActions :booking="booking" />
+                <dl class="mt-6 divide-y border-t">
+                    <div
+                        v-for="row in rows"
+                        :key="row[0] ?? ''"
+                        class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr]"
                     >
-                </li>
-            </ul>
-        </section>
+                        <dt class="text-muted-foreground">{{ row[0] }}</dt>
+                        <dd>
+                            <RichText
+                                v-if="formatted.has(row[0] ?? '')"
+                                :text="row[1] ?? ''"
+                                no-links
+                            /><template v-else>{{ row[1] }}</template>
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+            <section v-if="booking.history?.length" class="panel">
+                <h2 class="font-semibold">History</h2>
+                <ul class="mt-2 space-y-1 text-sm text-muted-foreground">
+                    <li>Requested {{ booking.created }}</li>
+                    <li v-for="(row, index) in booking.history" :key="index">
+                        {{ row.label }} by {{ row.actor }}, {{ row.at
+                        }}<template v-if="row.note"
+                            >: {{ plainText(row.note) }}</template
+                        >
+                    </li>
+                </ul>
+            </section>
+        </div>
     </PageShell>
 </template>

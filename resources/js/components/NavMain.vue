@@ -27,7 +27,8 @@ const { state, isMobile, setOpen } = useSidebar();
 const isCurrent = (item: NavItem): boolean =>
     item.href
         ? isCurrentUrl(item.href) ||
-          (!item.exact && isCurrentOrParentUrl(`${toUrl(item.href)}/`))
+          (!item.exact &&
+              isCurrentOrParentUrl(`${item.within ?? toUrl(item.href)}/`))
         : (item.items ?? []).some(isCurrent);
 
 /** One list is open at a time. The one with the current page opens by itself. */
@@ -101,7 +102,12 @@ function toggle(item: NavItem) {
                                             ? 'page'
                                             : undefined
                                     "
-                                    ><span>{{ child.title }}</span></Link
+                                    ><span>{{ child.title }}</span
+                                    ><span
+                                        v-if="child.note"
+                                        class="ml-auto text-xs font-medium text-muted-foreground"
+                                        >{{ child.note }}</span
+                                    ></Link
                                 >
                             </SidebarMenuSubButton>
                         </SidebarMenuSubItem>

@@ -1,6 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
 import {
-    BadgeCheck,
     CalendarCog,
     CalendarDays,
     ChartLine,
@@ -9,15 +8,12 @@ import {
     FileText,
     Gauge,
     House,
-    Inbox,
     LifeBuoy,
     PanelsTopLeft,
     Settings,
-    Star,
     UserPen,
     Users,
     Heart,
-    Hourglass,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import type { NavGroup, NavItem } from '@/types';
@@ -216,22 +212,9 @@ export function useNavigation() {
                 {
                     title: 'Overview',
                     href: '/practice',
-                    icon: House,
+                    icon: Gauge,
                     exact: true,
                 },
-                {
-                    title: 'Enquiries',
-                    href: '/practice/enquiries',
-                    icon: Inbox,
-                },
-                premium(
-                    {
-                        title: 'Appointments',
-                        href: '/practice/bookings',
-                        icon: CalendarDays,
-                    },
-                    'online_booking',
-                ),
                 premium(
                     {
                         title: 'Calendar',
@@ -240,30 +223,43 @@ export function useNavigation() {
                     },
                     'calendar',
                 ),
-                premium(
-                    {
-                        title: 'Waiting list',
-                        href: '/practice/waiting-list',
-                        icon: Hourglass,
-                    },
-                    'waiting_list',
-                ),
-            ],
-        },
-        {
-            title: 'Your listing',
-            items: [
                 {
-                    title: 'Edit profile',
-                    href: '/practice/setup/profile',
+                    title: 'Clients',
+                    icon: Users,
+                    items: [
+                        premium(
+                            {
+                                title: 'Appointments',
+                                href: '/practice/bookings',
+                            },
+                            'online_booking',
+                        ),
+                        { title: 'Enquiries', href: '/practice/enquiries' },
+                        premium(
+                            {
+                                title: 'Waiting list',
+                                href: '/practice/waiting-list',
+                            },
+                            'waiting_list',
+                        ),
+                        { title: 'Reviews', href: '/practice/reviews' },
+                    ],
+                },
+                {
+                    title: 'My listing',
                     icon: UserPen,
+                    items: [
+                        {
+                            title: 'Edit profile',
+                            href: '/practice/setup/profile',
+                            within: '/practice/setup',
+                        },
+                        {
+                            title: 'Verification',
+                            href: '/practice/verification',
+                        },
+                    ],
                 },
-                {
-                    title: 'Verification',
-                    href: '/practice/verification',
-                    icon: BadgeCheck,
-                },
-                { title: 'Reviews', href: '/practice/reviews', icon: Star },
                 premium(
                     {
                         title: 'Articles',
@@ -277,11 +273,6 @@ export function useNavigation() {
                     href: '/practice/analytics',
                     icon: ChartLine,
                 },
-            ],
-        },
-        {
-            title: 'Account',
-            items: [
                 {
                     title: 'Package and billing',
                     href: '/practice/subscription',

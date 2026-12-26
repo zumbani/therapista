@@ -54,30 +54,43 @@ const switchTheme = () =>
         document.documentElement.classList.contains('dark') ? 'light' : 'dark',
     );
 
+const forTherapists = [
+    { title: 'Open or blocked time', href: '/practice/calendar' },
+    { title: 'Service and fee', href: '/practice/setup/services' },
+    { title: 'Practice location', href: '/practice/setup/locations' },
+    { title: 'Medical aid', href: '/practice/setup/medical-aid' },
+    { title: 'Article', href: '/practice/articles' },
+];
 const additions = computed(() =>
-    [
-        {
-            title: 'Featured therapist',
-            href: '/admin/featured',
-            needs: 'manage subscriptions',
-        },
-        {
-            title: 'Article',
-            href: '/admin/data/articles/create',
-            needs: 'manage content',
-        },
-        {
-            title: 'Page',
-            href: '/admin/data/pages/create',
-            needs: 'manage content',
-        },
-        {
-            title: 'Promotion',
-            href: '/admin/data/coupons/create',
-            needs: 'manage subscriptions',
-        },
-        { title: 'Staff member', href: '/admin/staff', needs: 'manage staff' },
-    ].filter((item) => auth.value.permissions.includes(item.needs)),
+    auth.value.area === 'therapist'
+        ? forTherapists
+        : [
+              {
+                  title: 'Featured therapist',
+                  href: '/admin/featured',
+                  needs: 'manage subscriptions',
+              },
+              {
+                  title: 'Article',
+                  href: '/admin/data/articles/create',
+                  needs: 'manage content',
+              },
+              {
+                  title: 'Page',
+                  href: '/admin/data/pages/create',
+                  needs: 'manage content',
+              },
+              {
+                  title: 'Promotion',
+                  href: '/admin/data/coupons/create',
+                  needs: 'manage subscriptions',
+              },
+              {
+                  title: 'Staff member',
+                  href: '/admin/staff',
+                  needs: 'manage staff',
+              },
+          ].filter((item) => auth.value.permissions.includes(item.needs)),
 );
 const badge = (count: number) => (count > 99 ? '99+' : count);
 const tool =
