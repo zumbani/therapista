@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { CalendarCheck, Heart, Scale, ShieldPlus } from '@lucide/vue';
+import { CalendarCheck, Heart, Scale, ShieldPlus, Star } from '@lucide/vue';
 import { computed } from 'vue';
 import ModeTags from '@/components/site/ModeTags.vue';
 import PersonAvatar from '@/components/site/PersonAvatar.vue';
@@ -42,7 +42,7 @@ function save() {
 <template>
     <article
         class="relative flex h-full flex-col rounded-xl border bg-card transition-shadow hover:shadow-md"
-        :class="{ 'border-clay/50': featured }"
+        :class="{ 'border-t-4 border-t-primary shadow-sm': featured }"
     >
         <div class="flex flex-1 gap-4 p-5" :class="{ 'flex-col': compact }">
             <PersonAvatar
@@ -52,7 +52,11 @@ function save() {
                 :class="compact ? 'w-20' : 'w-20 self-start sm:w-28'"
             />
             <div class="min-w-0 flex-1">
-                <p v-if="featured" class="mb-1 text-xs font-semibold text-clay">
+                <p
+                    v-if="featured"
+                    class="mb-2 flex w-fit items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground"
+                >
+                    <Star class="size-3 fill-current" aria-hidden="true" />
                     Featured
                 </p>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">

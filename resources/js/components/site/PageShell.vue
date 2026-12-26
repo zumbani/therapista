@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import PageHeader from '@/components/site/PageHeader.vue';
 
 /** Heading and margins for every signed-in page. */
 defineProps<{ title: string; description?: string; narrow?: boolean }>();
@@ -7,27 +8,22 @@ defineProps<{ title: string; description?: string; narrow?: boolean }>();
 
 <template>
     <Head :title="title" />
+    <PageHeader :title="title">
+        <template v-if="$slots.above" #above><slot name="above" /></template>
+        <template v-if="$slots.actions" #actions
+            ><slot name="actions"
+        /></template>
+    </PageHeader>
     <div
-        class="mx-auto w-full px-4 py-8 sm:px-8"
-        :class="narrow ? 'max-w-4xl' : 'max-w-7xl'"
+        class="w-full px-4 py-6 sm:px-8 sm:py-8"
+        :class="narrow ? 'max-w-4xl' : 'max-w-[100rem]'"
     >
-        <header class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-                <div v-if="$slots.above" class="mb-2">
-                    <slot name="above" />
-                </div>
-                <h1 class="display text-3xl">{{ title }}</h1>
-                <p
-                    v-if="description"
-                    class="mt-1.5 max-w-2xl leading-relaxed text-muted-foreground"
-                >
-                    {{ description }}
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <slot name="actions" />
-            </div>
-        </header>
-        <div class="mt-8"><slot /></div>
+        <p
+            v-if="description"
+            class="mb-6 max-w-3xl leading-relaxed text-muted-foreground"
+        >
+            {{ description }}
+        </p>
+        <slot />
     </div>
 </template>

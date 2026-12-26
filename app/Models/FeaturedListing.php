@@ -8,6 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FeaturedListing extends Model
 {
+    /** Where a therapist can be featured. */
+    public const PLACEMENTS = ['homepage' => 'Homepage', 'search' => 'Search results', 'category' => 'A specialisation page', 'location' => 'A city page', 'medical_aid' => 'A medical aid page'];
+
+    /** Placements that belong to one page, and what that page is about. */
+    public const TARGETS = ['category' => Category::class, 'location' => City::class, 'medical_aid' => MedicalScheme::class];
+
     protected $guarded = ['id'];
 
     protected $casts = [

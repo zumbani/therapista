@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\SiteContent;
+use App\Services\StaffQueue;
 use App\Services\SubscriptionEntitlementService;
 use App\Support\Settings;
 use Illuminate\Http\Request;
@@ -51,6 +52,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'layout' => ['menus' => SiteContent::defaults('menus'), 'notices' => SiteContent::defaults('notices'), 'preview' => false],
             'sidebarOpen' => true,
+            'waiting' => null,
         ];
     }
 
@@ -91,6 +93,7 @@ class HandleInertiaRequests extends Middleware
             ],
             // Menus, footer and notices, which every public page shows.
             'layout' => fn () => ['menus' => app(SiteContent::class)->for('menus'), 'notices' => app(SiteContent::class)->for('notices'), 'preview' => app(SiteContent::class)->isPreview()],
+            'waiting' => fn () => $user?->isStaff() ? app(StaffQueue::class)->for($user) : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

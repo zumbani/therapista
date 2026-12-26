@@ -54,3 +54,16 @@ The buttons above a text box make words bold or italic, start a list or add a li
 ## What still needs a developer
 
 The wording of emails, the labels on forms, colours and the layout of pages.
+
+## Featured therapists
+
+Open **Therapists, Featured therapists**, or press **Feature** on a therapist's own admin page. Choose the therapist, where they should appear and for how long. The strip on the homepage sits directly under the search box and is hidden while nobody is featured.
+
+- **Where** can be the homepage, the search results, or the page of one specialisation, city or medical aid.
+- **Add time** makes a position last longer. **Stop** ends it at once. Both keep the record for the Featured listing revenue report.
+- Up to four show on the homepage and three elsewhere. With more than that, each visit shows a different selection.
+- Featured therapists are always labelled, and the order of ordinary results does not change.
+
+## Colours
+
+All colours are at the top of `resources/css/app.css`, once for light and once for dark. They follow the FunQuest palette: orange `#c94d0a` for buttons, a darker orange `#a83f0b` for links, and slate `#222a31` for the footer.

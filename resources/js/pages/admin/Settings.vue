@@ -53,13 +53,16 @@ const components: Record<string, Component> = {
 
 <template>
     <PageShell title="Settings" narrow>
-        <form class="grid gap-10" @submit.prevent="save">
+        <form class="grid gap-6" @submit.prevent="save">
             <fieldset
                 v-for="(items, group) in groups"
                 :key="group"
-                class="grid gap-5"
+                class="panel grid gap-5"
+                :aria-labelledby="`group-${group}`"
             >
-                <legend class="display mb-4 text-2xl">{{ group }}</legend>
+                <h2 :id="`group-${group}`" class="display text-2xl">
+                    {{ group }}
+                </h2>
                 <component
                     :is="components[item.type]"
                     v-for="item in items"

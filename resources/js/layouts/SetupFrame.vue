@@ -88,11 +88,8 @@ const previous = computed(() => props.setup.steps[index.value - 1]);
                     />{{ current.missing }}
                 </p>
                 <FormErrors :keys="errorKeys" class="mb-6" />
-                <slot />
-                <div
-                    v-if="!noNext"
-                    class="mt-10 flex justify-between gap-3 border-t pt-6"
-                >
+                <div class="panel"><slot /></div>
+                <div v-if="!noNext" class="mt-6 flex justify-between gap-3">
                     <Button v-if="previous" variant="ghost" as-child
                         ><Link :href="previous.href"
                             >Back to {{ previous.label.toLowerCase() }}</Link

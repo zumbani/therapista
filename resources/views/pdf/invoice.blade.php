@@ -5,15 +5,15 @@
     <meta charset="utf-8">
     <title>Invoice {{ $invoice->number }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1f2f33; margin: 24px; }
-        h1 { font-size: 24px; margin: 0 0 4px; color: #1d5560; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #121617; margin: 24px; }
+        h1 { font-size: 24px; margin: 0 0 4px; color: #c94d0a; }
         table { width: 100%; border-collapse: collapse; }
         .meta td { vertical-align: top; padding: 0 0 24px; }
-        .items th { text-align: left; border-bottom: 1px solid #1d5560; padding: 8px 0; }
-        .items td { border-bottom: 1px solid #dfe6e7; padding: 10px 0; }
+        .items th { text-align: left; border-bottom: 1px solid #c94d0a; padding: 8px 0; }
+        .items td { border-bottom: 1px solid #e3e6e6; padding: 10px 0; }
         .right { text-align: right !important; }
         .total td { font-weight: bold; font-size: 14px; border-bottom: 0; }
-        .muted { color: #5c6d71; }
+        .muted { color: #5f6b6d; }
     </style>
 </head>
 <body>

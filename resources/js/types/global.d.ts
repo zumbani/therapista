@@ -34,6 +34,8 @@ declare module '@inertiajs/core' {
                 preview: boolean;
             };
             sidebarOpen: boolean;
+            /** What staff still have to deal with. Null for everyone else. */
+            waiting: { label: string; count: number; href: string }[] | null;
             [key: string]: unknown;
         };
     }

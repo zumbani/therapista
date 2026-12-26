@@ -15,7 +15,6 @@ use App\Models\CmsPage;
 use App\Models\Coupon;
 use App\Models\Discipline;
 use App\Models\Faq;
-use App\Models\FeaturedListing;
 use App\Models\Language;
 use App\Models\LocationAlias;
 use App\Models\MedicalScheme;
@@ -32,7 +31,6 @@ use App\Models\SeoLandingPage;
 use App\Models\SubscriptionFeature;
 use App\Models\SubscriptionPlan;
 use App\Models\Suburb;
-use App\Models\Therapist;
 use App\Services\NotificationCentre;
 use App\Support\SiteLinks;
 use Closure;
@@ -206,13 +204,6 @@ class ResourceRegistry
         $billing = Permission::ManageSubscriptions;
 
         return [
-            new AdminResource('featured', 'Featured listings', 'featured listing', 'Commercial', $billing, FeaturedListing::class, ['therapist.display_name' => 'Practitioner', 'placement' => 'Shown on', 'starts_at' => 'From', 'ends_at' => 'Until', 'is_active' => 'Active'],
-                fn () => [
-                    Field::select('therapist_id', 'Practitioner', fn () => Therapist::listed()->orderBy('display_name')->get(['id', 'display_name'])->map(fn (Therapist $row) => ['value' => $row->id, 'label' => $row->display_name])->all())->required(),
-                    Field::select('placement', 'Shown on', $this->values(['homepage' => 'Homepage', 'search' => 'Search results', 'category' => 'One specialisation', 'location' => 'One city', 'medical_aid' => 'One medical scheme']))->required(),
-                    Field::number('target_id', 'Specialisation, city or scheme number', 1)->also('required_unless:placement,homepage,search')->help('The number in the first column of that list. Not needed for the homepage or search results.'),
-                    Field::dateTime('starts_at', 'From')->required(), Field::dateTime('ends_at', 'Until')->required()->also('after:starts_at'), Field::money('price_cents', 'Price charged (R)'), Field::toggle('is_active', 'Active'),
-                ], ['therapist.display_name'], 'starts_at', 'desc', ['therapist'], help: 'Featured practitioners appear in a separate strip labelled Featured. They never change the order of search results.'),
             new AdminResource('coupons', 'Promotions', 'promotion', 'Commercial', $billing, Coupon::class, ['code' => 'Code', 'type' => 'Type', 'value' => 'Value', 'trial_days' => 'Trial days', 'ends_at' => 'Ends', 'is_active' => 'Active'],
                 fn () => [
                     Field::text('code', 'Code', 40)->required()->also('alpha_dash', 'uppercase'), Field::text('description', 'Description'),

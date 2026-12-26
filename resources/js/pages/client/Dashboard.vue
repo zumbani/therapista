@@ -29,15 +29,15 @@ defineProps<{
                 ><Link href="/therapists">Find a therapist</Link></Button
             >
         </template>
-        <div class="grid gap-10">
-            <section>
+        <div class="grid gap-6">
+            <section class="panel">
                 <div class="flex items-baseline justify-between">
                     <h2 class="display text-2xl">Next appointments</h2>
                     <Link href="/account/appointments" class="link text-sm"
                         >All appointments</Link
                     >
                 </div>
-                <ul v-if="upcoming.length" class="mt-3 divide-y border-y">
+                <ul v-if="upcoming.length" class="mt-3 divide-y">
                     <ClientBookingRow
                         v-for="item in upcoming"
                         :key="item.reference"
@@ -51,10 +51,10 @@ defineProps<{
                     text="Appointments you book while signed in appear here."
                 />
             </section>
-            <div class="grid gap-10 lg:grid-cols-2">
-                <section>
+            <div class="grid gap-6 lg:grid-cols-2">
+                <section class="panel">
                     <h2 class="display text-2xl">Your enquiries</h2>
-                    <ul v-if="enquiries.length" class="mt-3 divide-y border-y">
+                    <ul v-if="enquiries.length" class="mt-3 divide-y">
                         <li
                             v-for="item in enquiries"
                             :key="item.uuid"
@@ -76,7 +76,7 @@ defineProps<{
                         to you directly.
                     </p>
                 </section>
-                <section>
+                <section class="panel">
                     <h2 class="display text-2xl">Saved therapists</h2>
                     <p class="mt-3">
                         <Link

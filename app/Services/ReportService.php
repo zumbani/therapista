@@ -73,6 +73,26 @@ class ReportService
         ];
     }
 
+    /**
+     * The last twelve months, oldest first, including months without anything.
+     *
+     * @return list<array{month: string, label: string, bookings: int, enquiries: int, revenue_cents: int}>
+     */
+    public function months(): array
+    {
+        $first = CarbonImmutable::now(config('therapista.timezone'))->startOfMonth()->subMonths(11);
+        $bookings = Booking::where('created_at', '>=', $first->utc())->selectRaw($this->month('created_at').' m, COUNT(*) total')->groupBy('m')->pluck('total', 'm');
+        $enquiries = Enquiry::where('is_spam', false)->where('created_at', '>=', $first->utc())->selectRaw($this->month('created_at').' m, COUNT(*) total')->groupBy('m')->pluck('total', 'm');
+        $revenue = SubscriptionPayment::where('status', PaymentStatus::Paid)->where('paid_at', '>=', $first->utc())->selectRaw($this->month('paid_at').' m, SUM(amount_cents) total')->groupBy('m')->pluck('total', 'm');
+
+        return array_map(function (int $index) use ($first, $bookings, $enquiries, $revenue) {
+            $month = $first->addMonths($index);
+            $key = $month->format('Y-m');
+
+            return ['month' => $key, 'label' => $month->format('M Y'), 'bookings' => (int) ($bookings[$key] ?? 0), 'enquiries' => (int) ($enquiries[$key] ?? 0), 'revenue_cents' => (int) ($revenue[$key] ?? 0)];
+        }, range(0, 11));
+    }
+
     /** @return Report */
     public function run(string $key, CarbonImmutable $from, CarbonImmutable $to): array
     {
@@ -107,6 +127,15 @@ class ReportService
     private function day(string $column): string
     {
         return "DATE(CONVERT_TZ({$column}, '+00:00', '+02:00'))";
+    }
+
+    /**
+     * @param  literal-string  $column
+     * @return literal-string
+     */
+    private function month(string $column): string
+    {
+        return "DATE_FORMAT(CONVERT_TZ({$column}, '+00:00', '+02:00'), '%Y-%m')";
     }
 
     /**

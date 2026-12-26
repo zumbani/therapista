@@ -3,14 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\Permission;
-use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
-use App\Models\BlogPost;
-use App\Models\ContactMessage;
-use App\Models\DataSubjectRequest;
-use App\Models\SubscriptionPayment;
-use App\Models\TherapistReview;
-use App\Models\TherapistVerification;
+use App\Models\FeaturedListing;
 use App\Models\WebhookEvent;
 use App\Services\AuditLogger;
 use App\Services\HealthCheck;
@@ -34,18 +28,15 @@ class DashboardController extends Controller
     public function index(Request $request): Response
     {
         $can = fn (Permission $permission) => $request->user()->can($permission->value);
-        $queue = [
-            ['label' => 'Verifications to review', 'count' => $can(Permission::ReviewVerifications) ? TherapistVerification::whereIn('status', [VerificationStatus::Pending, VerificationStatus::UnderReview])->count() : null, 'href' => '/admin/verifications'],
-            ['label' => 'Reviews to moderate', 'count' => $can(Permission::ModerateReviews) ? TherapistReview::where(fn ($q) => $q->whereIn('status', ['pending', 'disputed'])->orWhere('response_status', 'pending'))->count() : null, 'href' => '/admin/reviews'],
-            ['label' => 'Articles to approve', 'count' => $can(Permission::ManageContent) ? BlogPost::where('status', 'submitted')->count() : null, 'href' => '/admin/data/articles'],
-            ['label' => 'Payments to check', 'count' => $can(Permission::ManageSubscriptions) ? SubscriptionPayment::where('status', 'processing')->where('last_attempt_at', '<', now()->subHour())->count() : null, 'href' => '/admin/payments?status=processing'],
-            ['label' => 'Contact messages', 'count' => $can(Permission::ManageSupport) ? ContactMessage::where('status', 'new')->count() : null, 'href' => '/admin/support'],
-            ['label' => 'Privacy requests', 'count' => $can(Permission::ManagePrivacy) ? DataSubjectRequest::whereNull('completed_at')->count() : null, 'href' => '/admin/privacy'],
-        ];
 
         return Inertia::render('admin/Dashboard', [
             'overview' => $can(Permission::ViewReports) ? $this->reports->overview() : null,
-            'queue' => array_values(array_filter($queue, fn (array $item) => $item['count'] !== null)),
+            'activity' => $can(Permission::ViewReports) ? $this->reports->months() : null,
+            'conversion' => $can(Permission::ViewReports) ? $this->reports->run('conversion', CarbonImmutable::now()->subDays(29), CarbonImmutable::now())['rows'] : null,
+            'featured' => $can(Permission::ManageSubscriptions) ? FeaturedListing::has('therapist')->with('therapist')->where('is_active', true)->where('starts_at', '<=', now())->where('ends_at', '>', now())->orderBy('ends_at')->limit(5)->get()->map(fn (FeaturedListing $row) => [
+                'id' => $row->id, 'name' => $row->therapist->display_name, 'photo' => $row->therapist->photoUrl(), 'place' => FeaturedListing::PLACEMENTS[$row->placement],
+                'until' => $row->ends_at->setTimezone(config('therapista.timezone'))->format('j M'),
+            ]) : null,
             'trend' => $can(Permission::ViewReports) ? $this->reports->run('registrations', CarbonImmutable::now()->subDays(29), CarbonImmutable::now()) : null,
         ]);
     }

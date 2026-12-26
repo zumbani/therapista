@@ -133,7 +133,7 @@ const save = () =>
             >
         </template>
         <FormErrors :keys="['delete']" class="mb-6" />
-        <form class="grid gap-5" @submit.prevent="save">
+        <form class="panel grid gap-5" @submit.prevent="save">
             <component
                 :is="control(field)"
                 v-for="field in fields"

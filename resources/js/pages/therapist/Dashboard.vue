@@ -170,8 +170,8 @@ const nextStep = computed(
                 </div>
             </section>
 
-            <div v-if="setup.submitted" class="grid gap-8 lg:grid-cols-2">
-                <section>
+            <div v-if="setup.submitted" class="grid gap-6 lg:grid-cols-2">
+                <section class="panel">
                     <div class="flex items-baseline justify-between">
                         <h2 class="font-semibold">
                             Enquiries<template v-if="counts.enquiries"
@@ -182,7 +182,7 @@ const nextStep = computed(
                             >All enquiries</Link
                         >
                     </div>
-                    <ul v-if="enquiries.length" class="mt-3 divide-y border-y">
+                    <ul v-if="enquiries.length" class="mt-3 divide-y">
                         <li v-for="item in enquiries" :key="item.uuid">
                             <Link
                                 :href="`/practice/enquiries/${item.uuid}`"
@@ -211,7 +211,7 @@ const nextStep = computed(
                         text="A photo, clear fees and your medical aid plans help clients choose you."
                     />
                 </section>
-                <section>
+                <section class="panel">
                     <div class="flex items-baseline justify-between">
                         <h2 class="font-semibold">
                             Next appointments<template v-if="counts.requests"
@@ -231,10 +231,7 @@ const nextStep = computed(
                         >
                     </div>
                     <template v-if="upcoming">
-                        <ul
-                            v-if="upcoming.length"
-                            class="mt-3 divide-y border-y"
-                        >
+                        <ul v-if="upcoming.length" class="mt-3 divide-y">
                             <li v-for="item in upcoming" :key="item.reference">
                                 <Link
                                     :href="`/practice/bookings/${item.reference}`"

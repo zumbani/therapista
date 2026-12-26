@@ -7,7 +7,7 @@ const tones: Record<string, string> = {
     good: 'bg-good-soft text-good',
     warn: 'bg-warn-soft text-warn',
     bad: 'bg-bad-soft text-destructive',
-    info: 'bg-secondary text-secondary-foreground',
+    info: 'bg-info-soft text-info',
     quiet: 'bg-muted text-muted-foreground',
 };
 const map: Record<string, string> = {
@@ -40,6 +40,7 @@ const map: Record<string, string> = {
     declined: 'bad',
     suspended: 'bad',
     expired: 'bad',
+
     cancelled_by_client: 'bad',
     cancelled_by_therapist: 'bad',
     no_show: 'bad',
