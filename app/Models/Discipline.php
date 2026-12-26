@@ -27,4 +27,10 @@ class Discipline extends Model
     {
         return $this->belongsToMany(ProfessionalAuthority::class, 'discipline_authority')->withPivot('is_required')->withTimestamps();
     }
+
+    /** @return BelongsToMany<Therapist, $this> */
+    public function therapists(): BelongsToMany
+    {
+        return $this->belongsToMany(Therapist::class, 'therapist_disciplines');
+    }
 }

@@ -221,6 +221,24 @@ class Therapist extends Model
         return $this->hasMany(BlogPost::class);
     }
 
+    /** @return HasMany<Article, $this> */
+    public function articles(): HasMany
+    {
+        return $this->hasMany(Article::class);
+    }
+
+    /** @return HasOne<ArticleContributor, $this> */
+    public function contributor(): HasOne
+    {
+        return $this->hasOne(ArticleContributor::class);
+    }
+
+    /** @return HasMany<ContributorRecognition, $this> */
+    public function recognitions(): HasMany
+    {
+        return $this->hasMany(ContributorRecognition::class)->orderBy('id');
+    }
+
     /** @return HasMany<TherapistDailyStat, $this> */
     public function dailyStats(): HasMany
     {

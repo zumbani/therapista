@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import KnowledgeGrid from '@/components/articles/KnowledgeGrid.vue';
+import type { KnowledgeCard } from '@/types';
 import RichText from '@/components/site/RichText.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
@@ -53,6 +55,7 @@ const props = defineProps<{
         }[];
     };
     related: Card[];
+    articles: KnowledgeCard[];
     challenge: Challenge;
     seo: Seo;
 }>();
@@ -871,6 +874,16 @@ const save = () =>
             </aside>
         </div>
 
+        <KnowledgeGrid
+            v-if="articles.length"
+            class="pt-20"
+            :title="`Articles by ${therapist.name}`"
+            :articles="articles"
+            :more="{
+                label: 'All articles',
+                href: `/articles/authors/${therapist.slug}`,
+            }"
+        />
         <section v-if="related.length" class="pt-20">
             <h2 class="display text-2xl">Others who may suit you</h2>
             <p class="mt-1 text-sm text-muted-foreground">

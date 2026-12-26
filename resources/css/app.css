@@ -301,6 +301,123 @@
             @apply rounded-lg bg-mist px-5 py-4 text-sm;
         }
     }
+
+    /* Articles by practitioners, both on the page and in their editor. */
+    .article-text {
+        & h2,
+        & h3,
+        & h4 {
+            @apply scroll-mt-28;
+        }
+
+        & h4 {
+            @apply mt-6 font-semibold;
+        }
+
+        & h3 {
+            @apply text-xl;
+        }
+
+        & blockquote {
+            @apply border-l-4 border-primary text-base;
+
+            & > * + * {
+                @apply mt-3;
+            }
+        }
+
+        & hr {
+            @apply my-10;
+        }
+
+        & figure {
+            @apply my-8;
+
+            & img {
+                @apply w-full;
+            }
+
+            & figcaption {
+                @apply mt-2 text-sm text-muted-foreground;
+            }
+
+            &[data-size='medium'] {
+                @apply sm:max-w-[60%];
+            }
+
+            &[data-size='small'] {
+                @apply sm:max-w-[38%];
+            }
+
+            &:not([data-size='full']) {
+                &[data-align='center'] {
+                    @apply mx-auto;
+                }
+
+                &[data-align='left'] {
+                    @apply sm:float-left sm:mt-2 sm:mr-8 sm:mb-4;
+                }
+
+                &[data-align='right'] {
+                    @apply sm:float-right sm:mt-2 sm:mb-4 sm:ml-8;
+                }
+            }
+        }
+
+        & > :is(h2, hr, [data-table], [data-video]) {
+            @apply clear-both;
+        }
+
+        & [data-video] {
+            @apply my-8 aspect-video overflow-hidden rounded-2xl bg-deep;
+
+            & iframe {
+                @apply size-full border-0;
+            }
+        }
+
+        & [data-table],
+        & .tableWrapper {
+            @apply my-8 overflow-x-auto;
+        }
+
+        & table {
+            @apply w-full border-collapse text-base;
+        }
+
+        & th,
+        & td {
+            @apply min-w-24 border px-3 py-2 text-left align-top;
+
+            & > * + * {
+                @apply mt-2;
+            }
+        }
+
+        & th {
+            @apply bg-muted/70 font-semibold;
+        }
+
+        & sup {
+            @apply px-0.5 text-xs leading-none;
+
+            & a {
+                @apply no-underline;
+            }
+        }
+
+        &.ProseMirror figure img {
+            @apply max-h-none w-full;
+        }
+
+        /* An empty caption still has to show where to type. */
+        &.ProseMirror figcaption:has(> br:only-child)::before {
+            content: 'Caption';
+            float: left;
+            height: 0;
+            @apply text-muted-foreground/70;
+        }
+    }
 }
 
 /* In the utilities layer, so that it wins over text-2xl and font-display. */

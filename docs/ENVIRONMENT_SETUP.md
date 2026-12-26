@@ -33,6 +33,7 @@ The grant covers `therapista_test` and the numbered copies that parallel tests c
 ```bash
 php artisan migrate --seed                       # tables, reference data, plans, pages
 php artisan db:seed --class=DemoSeeder           # optional: made-up practitioners, local only
+php artisan db:seed --class=ArticleDemoSeeder    # optional: example articles for them
 php artisan storage:link
 npm run build
 ```

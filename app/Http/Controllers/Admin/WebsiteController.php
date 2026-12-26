@@ -90,7 +90,7 @@ class WebsiteController extends Controller
         return to_route('admin.website.edit', $page);
     }
 
-    /** Page wording comes back as a draft to look at first. Pages and articles change at once. */
+    /** Page wording comes back as a draft to look at first. Pages and guides change at once. */
     public function restore(ContentRevision $revision, SearchOptions $options): RedirectResponse
     {
         $subject = $revision->subject ?? abort(404);

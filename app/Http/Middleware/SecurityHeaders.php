@@ -56,7 +56,8 @@ class SecurityHeaders
             "media-src 'self'",
             "font-src 'self' data:",
             "connect-src 'self'",
-            "frame-src {$turnstile} https://www.openstreetmap.org",
+            // 'self' for article previews, the last two for the video sites articles may use.
+            "frame-src 'self' {$turnstile} https://www.openstreetmap.org https://www.youtube-nocookie.com https://player.vimeo.com",
             "form-action 'self' https://www.payfast.co.za https://sandbox.payfast.co.za https://accounts.google.com",
             "frame-ancestors 'self'",
             "base-uri 'self'",

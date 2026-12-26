@@ -17,13 +17,15 @@ import { Button } from '@/components/ui/button';
 import { ACCEPTED } from '@/composables/useMediaUpload';
 import type { MediaItem, Paginated } from '@/types';
 
+type OwnedItem = MediaItem & { owner: string | null };
 const props = defineProps<{
-    files: Paginated<MediaItem>;
+    files: Paginated<OwnedItem>;
     kind: MediaItem['kind'] | null;
     q: string;
+    owner: string | null;
 }>();
-const tabs = computed(() =>
-    [
+const tabs = computed(() => [
+    ...[
         { key: null, label: 'Everything' },
         { key: 'image', label: 'Pictures' },
         { key: 'video', label: 'Video' },
@@ -31,11 +33,16 @@ const tabs = computed(() =>
     ].map((tab) => ({
         label: tab.label,
         href: tab.key ? `/admin/media?kind=${tab.key}` : '/admin/media',
-        active: props.kind === tab.key,
+        active: !props.owner && props.kind === tab.key,
     })),
-);
+    {
+        label: 'From practitioners',
+        href: '/admin/media?owner=practitioners',
+        active: props.owner !== null,
+    },
+]);
 
-const chosen = ref<MediaItem | null>(null);
+const chosen = ref<OwnedItem | null>(null);
 const isOpen = computed({
     get: () => chosen.value !== null,
     set: (open) => {
@@ -51,7 +58,7 @@ const form = useForm({
     captions: null as File | null,
 });
 
-function edit(item: MediaItem) {
+function edit(item: OwnedItem) {
     chosen.value = item;
     form.clearErrors();
     form.name = item.name;
@@ -79,13 +86,17 @@ async function copy(item: MediaItem) {
         title="Media library"
         description="Pictures, video and documents for the website. Practitioners' verification documents are kept separately and are never shown here."
     >
-        <MediaUpload @added="router.reload()" />
+        <p v-if="owner" class="rounded-xl bg-info-soft px-5 py-4 text-sm">
+            Pictures that practitioners uploaded for their own articles. Taking
+            one down removes it from every article at once.
+        </p>
+        <MediaUpload v-else @added="router.reload()" />
         <div class="mt-8 flex flex-wrap items-end justify-between gap-4">
             <TabLinks label="Type of file" :items="tabs" />
             <SearchBox
                 :value="q"
                 url="/admin/media"
-                :keep="{ kind }"
+                :keep="{ kind, owner }"
                 label="Search files"
             />
         </div>
@@ -151,7 +162,10 @@ async function copy(item: MediaItem) {
                         }}<template v-if="chosen.width"
                             >, {{ chosen.width }} ×
                             {{ chosen.height }}</template
-                        >. Added {{ chosen.date }}.
+                        >. Added {{ chosen.date
+                        }}<template v-if="chosen.owner">
+                            by {{ chosen.owner }}</template
+                        >.
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <Button variant="outline" size="sm" as-child
@@ -219,12 +233,22 @@ async function copy(item: MediaItem) {
                             form.processing ? 'Saving…' : 'Save'
                         }}</Button>
                         <ConfirmButton
-                            :title="`Delete ${chosen.name}?`"
-                            description="Links to this file from other sites will stop working."
-                            confirm="Delete"
+                            :title="
+                                chosen.owner
+                                    ? `Take down ${chosen.name}?`
+                                    : `Delete ${chosen.name}?`
+                            "
+                            :description="
+                                chosen.owner
+                                    ? 'It disappears from every article of this practitioner and cannot be brought back.'
+                                    : 'Links to this file from other sites will stop working.'
+                            "
+                            :confirm="chosen.owner ? 'Take down' : 'Delete'"
                             method="delete"
                             :url="`/admin/media/${chosen.id}`"
-                            >Delete</ConfirmButton
+                            >{{
+                                chosen.owner ? 'Take down' : 'Delete'
+                            }}</ConfirmButton
                         >
                     </div>
                 </div>

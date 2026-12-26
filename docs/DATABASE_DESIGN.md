@@ -234,6 +234,29 @@ A review needs a completed booking (`booking_id` is unique).
 | `newsletter_subscribers` | email, status, consented_at, confirmed_at, unsubscribed_at                                                                                                                             | none                                                                      | email      |
 | `contact_messages`       | name, email, subject, message, status                                                                                                                                                  | none                                                                      | none       |
 
+### Knowledge Hub
+
+`article_reviews.comments` is encrypted. Status columns hold `App\Enums\ArticleStatus`.
+
+| Table                                              | Purpose                                                                                                                                           | Unique                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `article_categories`                               | Categories and, through `parent_id`, subcategories                                                                                                | slug, parent_id + name            |
+| `articles`                                         | The text readers see, its status, waiting changes (`pending`, `pending_status`), dates and running totals. `lock_version` goes up with every save | slug                              |
+| `article_revisions`                                | Versions of the document. Automatic ones are thinned out, submitted and approved ones are kept                                                    | article_id + revision_number      |
+| `article_reviews`                                  | Decisions and private comments of editors                                                                                                         | none                              |
+| `article_status_changes`                           | Every step, by whom and when                                                                                                                      | none                              |
+| `article_references`                               | Sources, in order. `key` ties each to its mark in the text                                                                                        | none                              |
+| `article_tags`, `article_tag_assignments`          | Tags                                                                                                                                              | slug                              |
+| `article_service_links`, `article_specialisations` | The author's own services and specialisations an article is about                                                                                 | the pair                          |
+| `article_placements`                               | Featured positions with optional start and end                                                                                                    | placement + article_id            |
+| `article_bookmarks`                                | Articles a reader saved                                                                                                                           | user_id + article_id              |
+| `article_reports`                                  | Reports from readers, and what was decided                                                                                                        | none                              |
+| `article_views`                                    | One row for each reader, article and day, by a fingerprint that changes daily. Deleted after 90 days                                              | article_id + visitor + date       |
+| `article_daily_stats`                              | Totals for each day. No reader can be recognised in them                                                                                          | article_id + date                 |
+| `article_contributors`, `contributor_recognitions` | Paused authors, and thanks shown on the author's card                                                                                             | therapist_id, therapist_id + type |
+
+`media_files.therapist_id` is set for a picture a practitioner uploaded. `caption`, `credit` and `licence_confirmed_at` belong to it. Articles that practitioners wrote in `blog_posts` were moved here by the migration, with redirects from their old addresses.
+
 ### Operations
 
 | Table                   | Columns                                                                                           | Points to                              | Unique                   |

@@ -3,6 +3,7 @@ import { plainText } from '@/lib/richText';
 import RichText from '@/components/site/RichText.vue';
 import { Link } from '@inertiajs/vue3';
 import { ArrowRight } from '@lucide/vue';
+import KnowledgeGrid from '@/components/articles/KnowledgeGrid.vue';
 import SmartLink from '@/components/content/SmartLink.vue';
 import Accordion from '@/components/marketplace/Accordion.vue';
 import ArticleTile from '@/components/marketplace/ArticleTile.vue';
@@ -18,6 +19,7 @@ import { useContent } from '@/composables/useContent';
 import type {
     ArticleCard,
     Challenge,
+    KnowledgeCard,
     Option,
     Seo,
     SiteContent,
@@ -52,6 +54,7 @@ const props = defineProps<{
     medicalAid: Card[];
     faqs: { question: string; answer: string }[];
     articles: ArticleCard[];
+    knowledge: KnowledgeCard[];
     challenge: Challenge;
     seo: Seo;
 }>();
@@ -420,6 +423,13 @@ const rows: Record<
                 />
             </div>
         </section>
+        <KnowledgeGrid
+            v-else-if="section === 'knowledge' && knowledge.length"
+            class="shell pt-20"
+            :title="text('knowledge.heading')"
+            :articles="knowledge"
+            :more="{ label: 'All articles', href: '/articles' }"
+        />
         <section v-else-if="section === 'newsletter'" class="shell pt-20">
             <div
                 class="grid gap-8 rounded-2xl bg-mist p-6 sm:p-10 lg:grid-cols-2"

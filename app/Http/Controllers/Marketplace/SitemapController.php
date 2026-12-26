@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
+use App\Models\Article;
 use App\Models\BlogPost;
 use App\Models\CmsPage;
 use App\Models\Therapist;
@@ -40,7 +41,7 @@ class SitemapController extends Controller
             $urls[] = ['loc' => $loc, 'lastmod' => $date === null ? null : Carbon::parse($date)->format('Y-m-d')];
         };
 
-        foreach (['home', 'therapists.index', 'specialisations.index', 'medical-aid.index', 'join', 'match', 'resources.index', 'contact'] as $name) {
+        foreach (['home', 'therapists.index', 'specialisations.index', 'medical-aid.index', 'join', 'match', 'resources.index', 'articles.index', 'contribute', 'contact'] as $name) {
             $add(route($name));
         }
 
@@ -51,6 +52,25 @@ class SitemapController extends Controller
         foreach (BlogPost::published()->get(['slug', 'updated_at']) as $post) {
             $add(route('resources.show', $post), $post->updated_at);
         }
+
+        $dates = [];
+
+        foreach (Article::live()->with(['therapist:id,slug', 'category:id,slug,is_active', 'subcategory:id,slug,is_active'])->get(['articles.id', 'slug', 'therapist_id', 'category_id', 'subcategory_id', 'published_at', 'content_updated_at']) as $article) {
+            $changed = max($article->published_at, $article->content_updated_at);
+            $add($article->url(), $changed);
+
+            // Pages that list articles are as new as the newest article on them, and left out while they are empty.
+            foreach ([$article->category, $article->category?->is_active ? $article->subcategory : null] as $category) {
+                if ($category?->is_active) {
+                    $dates[route('articles.show', $category->slug)] = max($dates[route('articles.show', $category->slug)] ?? null, $changed);
+                }
+            }
+
+            $author = route('articles.author', $article->therapist);
+            $dates[$author] = max($dates[$author] ?? null, $changed);
+        }
+
+        array_map($add, array_keys($dates), $dates);
 
         foreach (CmsPage::published()->get(['slug', 'updated_at']) as $page) {
             $add(url($page->slug), $page->updated_at);

@@ -20,7 +20,8 @@
         "league/flysystem-aws-s3-v3": "^3.35",
         "openspout/openspout": "^5.3",
         "spatie/laravel-backup": "^10.3",
-        "spatie/laravel-permission": "^8.6"
+        "spatie/laravel-permission": "^8.6",
+        "symfony/html-sanitizer": "^7.4"
     },
     "require-dev": {
         "brianium/paratest": "^7.20",

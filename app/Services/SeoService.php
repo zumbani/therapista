@@ -16,9 +16,10 @@ class SeoService
     /**
      * @param  list<array{name: string, url: string}>  $breadcrumbs
      * @param  list<array<string, mixed>>  $schema
+     * @param  array{published: string|null, modified: string|null, section: string|null, author: string}|null  $article  Set when the page is an article.
      * @return array<string, mixed>
      */
-    public function page(string $title, string $description, ?string $canonical = null, bool $index = true, array $breadcrumbs = [], array $schema = [], ?string $image = null): array
+    public function page(string $title, string $description, ?string $canonical = null, bool $index = true, array $breadcrumbs = [], array $schema = [], ?string $image = null, ?string $imageAlt = null, ?array $article = null): array
     {
         if ($breadcrumbs !== []) {
             $schema[] = [
@@ -35,6 +36,8 @@ class SeoService
             'canonical' => $canonical ?? url()->current(),
             'index' => $index,
             'image' => $image === null ? asset('images/share.png') : url($image),
+            'image_alt' => $image === null ? 'Therapista' : (string) $imageAlt,
+            'article' => $article,
             'breadcrumbs' => $breadcrumbs,
             // Escaped so that profile text can never close the script element.
             'schema' => array_map(fn (array $item) => json_encode($item, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), $schema),

@@ -83,6 +83,13 @@ Everyone is signed out and links in emails that were already sent stop working w
 - Exported spreadsheets neutralise cells that would run as formulas.
 - Sensitive actions by staff are recorded in the audit log.
 
+### Articles by practitioners
+
+- Article text is cleaned on the server at every save. Scripts, styles, outside pictures and frames are removed, and only YouTube and Vimeo videos by their id can be shown.
+- Drafts, comments, versions and statistics are open only to the author and to staff who manage content. Nobody decides about their own article.
+- Authors see totals, never who read an article. A reader is a fingerprint of the session that changes every day and is deleted after 90 days.
+- Reports from readers go to the editors. The author is not told who sent one.
+
 ## Payments
 
 A notification must come from a PayFast address, carry a valid signature and name our merchant number. The job then asks PayFast to confirm it and compares the amount. Each is stored once, so repeats do nothing. Returning to the "thank you" page never activates a subscription.

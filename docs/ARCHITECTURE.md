@@ -78,7 +78,7 @@ Guests can book. Their confirmation email holds a signed link for changing or ca
 
 ### Administration
 
-Simple lists (specialisations, languages, places, schemes, articles, pages) share one engine. Each is described once in `App\Admin\ResourceRegistry`, which gives it a table, a form, validation, permissions and audit entries. Anything with consequences, such as verification, billing and privacy, has its own screen.
+Simple lists (specialisations, languages, places, schemes, guides, pages) share one engine. Each is described once in `App\Admin\ResourceRegistry`, which gives it a table, a form, validation, permissions and audit entries. Anything with consequences, such as verification, billing and privacy, has its own screen.
 
 ### Website content
 
@@ -86,13 +86,29 @@ Staff with the "manage content" permission change the public site without a deve
 
 - `config/content.php` lists every section and field of the built-in pages with its original wording. The same list draws the editor, checks what is saved and is the fallback. To make another text editable, add it there and read it in the page with `useContent`.
 - `SiteContent` serves the published wording from the cache. A draft appears only at `?preview=1`, and only to staff who manage content.
-- Pages, articles, questions and landing text are ordinary lists in `ResourceRegistry`. Changing an address leaves a redirect behind.
+- Pages, guides, questions and landing text are ordinary lists in `ResourceRegistry`. Changing an address leaves a redirect behind.
 - `MediaLibrary` holds public pictures, video and documents. It is separate from `DocumentVault`, which holds practitioners' private documents.
-- Page and article text is Markdown, and raw HTML is removed. The media library's videos are the one thing turned into a player.
+- Page and guide text is Markdown, and raw HTML is removed. The media library's videos are the one thing turned into a player.
+
+### Knowledge Hub
+
+Practitioners' articles live at `/articles`. Therapista's own guides stay at `/resources` in `blog_posts`, and the two share nothing but the look.
+
+- `ArticleWriter` is the only code that changes what an article says. Everything the editor works on is one array, the "document", which is also what versions and waiting changes hold. Each save names the version it started from, and a save from an older one is refused with 409.
+- `ArticleWorkflow` is the only code that changes the status. It locks the row, checks the step, and writes the history, the audit entry and the notification.
+- Changes to a published article wait in `articles.pending` with their own `pending_status`. Readers see the approved text until an editor approves the changes.
+- `ArticleChecks` says what is missing, which stops a submission, and what looks doubtful, which only warns.
+- Article text is HTML, unlike the rest of the site. `ArticleHtml::clean()` allows only what the editor can make, and pictures only from the author's own library or Therapista's. It runs on every save.
+- `ArticlePolicy` decides who may do what. Nobody can review, publish or feature their own article. The package must include `Feature::Articles`, and submitting needs a verified profile.
+- `KnowledgePresenter` is the only route to a public page. The author's name, title and credentials always come from the profile.
+- `/articles/{slug}` looks for a category, then an article, then a redirect. `ArticleWriter::isTaken()` keeps the addresses apart.
+- `ArticleCache` keeps the public lists for a short time and is emptied by every change readers can see.
+- `articles:publish-scheduled` runs every minute. Reading figures go through the queue (`RecordArticleEvent`), so both the scheduler and a worker must run.
+- `ArticleDemoSeeder` adds example articles to a local copy, after `DemoSeeder`.
 
 ### Formatted text
 
-Every text box is `AreaField`, which loads the Tiptap editor (`RichEditor`) when it comes into view and is an ordinary text box until then. It offers bold, italic, lists and links. Articles add headings, and website pages add media. The value is stored as Markdown, so text written before the editor existed still works.
+Every text box is `AreaField`, which loads the Tiptap editor (`RichEditor`) when it comes into view and is an ordinary text box until then. It offers bold, italic, lists and links. Guides add headings, and website pages add media. The value is stored as Markdown, so text written before the editor existed still works.
 
 - `RichText.vue` shows it by building elements one by one. It never inserts HTML. Text from visitors is shown with `no-links`.
 - `App\Support\RichText::plain()` and `plainText()` give the words alone, for emails, search engines, cards and checks. Use them wherever formatting cannot be shown.

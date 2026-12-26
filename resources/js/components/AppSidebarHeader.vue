@@ -71,7 +71,7 @@ const additions = computed(() =>
                   needs: 'manage subscriptions',
               },
               {
-                  title: 'Article',
+                  title: 'Guide',
                   href: '/admin/data/articles/create',
                   needs: 'manage content',
               },

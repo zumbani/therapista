@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\BookingPresenter;
+use App\Http\Presenters\KnowledgePresenter;
 use App\Http\Presenters\TherapistPresenter;
 use App\Models\Booking;
 use App\Models\Enquiry;
@@ -66,6 +67,14 @@ class AccountController extends Controller
         return Inertia::render('client/Favourites', [
             'therapists' => $request->user()->favourites()->where('is_listed', true)->with(TherapistSearchService::CARD_RELATIONS)->latest('favourites.created_at')->get()->map(fn (Therapist $row) => $this->therapists->card($row)),
         ]);
+    }
+
+    /** Articles saved for later. One that has gone offline drops off the list until it returns. */
+    public function articles(Request $request, KnowledgePresenter $articles): Response
+    {
+        $saved = $request->user()->savedArticles()->live()->with(KnowledgePresenter::CARD_RELATIONS)->latest('article_bookmarks.created_at')->paginate(12);
+
+        return Inertia::render('client/Articles', ['articles' => $saved->setCollection(collect($articles->cards($saved->items())))]);
     }
 
     public function toggleFavourite(Request $request, Therapist $therapist): RedirectResponse

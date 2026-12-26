@@ -12,6 +12,7 @@ use App\Http\Requests\Marketplace\BookingRequest;
 use App\Models\Booking;
 use App\Models\Therapist;
 use App\Models\TherapistService;
+use App\Services\Articles\ArticleStats;
 use App\Services\Booking\AvailabilityService;
 use App\Services\Booking\BookingService;
 use App\Services\BotCheck;
@@ -76,7 +77,7 @@ class BookingController extends Controller
         return response()->json($this->month($therapist, $service, ConsultationMode::from($data['mode']), $data['location'] ?? null, $data['month']));
     }
 
-    public function store(BookingRequest $request, Therapist $therapist, BotCheck $botCheck, ConsentService $consents): RedirectResponse
+    public function store(BookingRequest $request, Therapist $therapist, BotCheck $botCheck, ConsentService $consents, ArticleStats $articles): RedirectResponse
     {
         abort_unless($therapist->is_listed, 404);
         $botCheck->ensureHuman($request);
@@ -92,6 +93,7 @@ class BookingController extends Controller
             $request->user(),
         );
         $consents->record($booking->email, 'booking', $request->user(), $request->ip());
+        $articles->credit($request, $therapist, 'bookings');
 
         return redirect($booking->manageUrl())->with('booked', true);
     }

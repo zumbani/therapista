@@ -4,6 +4,8 @@ namespace App\Admin;
 
 use App\Enums\Permission;
 use App\Enums\PostStatus;
+use App\Models\Article;
+use App\Models\ArticleCategory;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\Category;
@@ -31,9 +33,11 @@ use App\Models\SeoLandingPage;
 use App\Models\SubscriptionFeature;
 use App\Models\SubscriptionPlan;
 use App\Models\Suburb;
-use App\Services\NotificationCentre;
+use App\Services\Articles\ArticleCache;
+use App\Services\Articles\ArticleWriter;
 use App\Support\SiteLinks;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -178,15 +182,24 @@ class ResourceRegistry
             new AdminResource('faqs', 'Frequently asked questions', 'question', 'Content', $content, Faq::class, ['question' => 'Question', 'audience' => 'For', 'is_active' => 'Active'],
                 fn () => [Field::select('audience', 'For', $this->values(['clients' => 'Clients', 'therapists' => 'Therapists']))->required(), Field::text('question', 'Question')->required(), Field::area('answer', 'Answer', 3000)->required(), Field::number('sort_order', 'Order')->default(0), Field::toggle('is_active', 'Active')],
                 ['question', 'answer'], 'sort_order'),
-            new AdminResource('articles', 'Articles', 'article', 'Content', $content, BlogPost::class, ['title' => 'Title', 'status' => 'Status', 'therapist.display_name' => 'Submitted by', 'category.name' => 'Category', 'published_at' => 'Published'],
+            new AdminResource('articles', 'Therapista guides', 'guide', 'Content', $content, BlogPost::class, ['title' => 'Title', 'status' => 'Status', 'category.name' => 'Category', 'published_at' => 'Published'],
                 fn () => [
                     Field::text('title', 'Title', 200)->required(), Field::text('slug', 'Web address', 220)->also('alpha_dash'), Field::select('blog_category_id', 'Category', $this->options(BlogCategory::class)),
                     Field::area('excerpt', 'Summary', 400), Field::image('image_path', 'Picture'), Field::markdown('body', 'Text')->required(), Field::text('author_name', 'Author shown', 150), Field::text('reviewed_by', 'Clinically reviewed by', 150),
                     Field::select('status', 'Status', fn () => PostStatus::options())->required(), Field::dateTime('published_at', 'Publish at')->help('Leave empty to publish as soon as the status is Published.'),
-                    Field::area('editor_note', 'Note to the practitioner', 1000), ...$seo(),
-                ], ['title', 'body'], 'created_at', 'desc', ['therapist', 'category'], saved: $this->articleSaved(...), address: fn (Model $post) => '/resources/'.$post->getAttribute('slug')),
-            new AdminResource('article-categories', 'Article categories', 'category', 'Content', $content, BlogCategory::class, ['name' => 'Name'],
+                    ...$seo(),
+                ], ['title', 'body'], 'created_at', 'desc', ['category'], saved: $this->guideSaved(...), address: fn (Model $post) => '/resources/'.$post->getAttribute('slug'), help: 'Guides by Therapista itself, shown under Resources. Articles by practitioners are under Articles.'),
+            new AdminResource('article-categories', 'Guide categories', 'category', 'Content', $content, BlogCategory::class, ['name' => 'Name'],
                 fn () => [Field::text('name', 'Name', 100)->required(), Field::text('slug', 'Web address', 120)->also('alpha_dash'), Field::text('description', 'Description')], ['name'], 'name'),
+            new AdminResource('knowledge-categories', 'Knowledge Hub categories', 'category', 'Content', $content, ArticleCategory::class,
+                ['name' => 'Name', 'parent.name' => 'Inside', 'slug' => 'Address', 'sort_order' => 'Order', 'is_active' => 'Active'],
+                fn () => [
+                    Field::text('name', 'Name', 100)->required(), Field::text('slug', 'Web address', 140)->also('regex:/^[a-z0-9]+(-[a-z0-9]+)*$/')->help('Leave empty to make one from the name.'),
+                    Field::select('parent_id', 'Inside category', fn () => array_values(ArticleCategory::whereNull('parent_id')->orderBy('name')->get()->map(fn (ArticleCategory $row) => ['value' => $row->id, 'label' => $row->name])->all()))->help('Leave empty for a main category. Choose one to make this a subcategory.'),
+                    Field::area('description', 'Description', 1000), Field::text('icon', 'Icon', 50)->help('A Lucide icon name, for example brain.'), Field::image('image_path', 'Picture'),
+                    Field::number('sort_order', 'Order')->default(0)->help('Lower numbers come first.'), Field::toggle('is_active', 'Active')->help('A category that is switched off disappears from the site. Its articles stay online.'), ...$seo(),
+                ], ['name', 'description', 'parent.name'], 'sort_order', with: ['parent'], saved: $this->knowledgeCategorySaved(...),
+                deleteBlocker: $this->knowledgeCategoryInUse(...), check: $this->checkKnowledgeCategory(...), address: fn (Model $row) => '/articles/'.$row->getAttribute('slug')),
             new AdminResource('landing-pages', 'Landing page text', 'landing page', 'Content', $content, SeoLandingPage::class, ['path' => 'Address', 'heading' => 'Heading', 'force_noindex' => 'Hidden from search engines'],
                 fn () => [Field::text('path', 'Address', 190)->required()->also('starts_with:/')->help('For example /specialisations/anxiety/johannesburg.'), Field::text('heading', 'Heading')->required(), ...$seo(), Field::markdown('intro', 'Introduction'), Field::toggle('force_noindex', 'Hide from search engines', false)],
                 ['path', 'heading'], 'path', address: fn (Model $page) => (string) $page->getAttribute('path'), help: 'Your own text for a specialisation, city, profession or medical aid page.'),
@@ -243,17 +256,54 @@ class ResourceRegistry
         };
     }
 
-    private function articleSaved(Model $post): void
+    /** @return array<string, string> */
+    private function checkKnowledgeCategory(Model $row): array
+    {
+        if (blank($row->getAttribute('slug'))) {
+            $row->setAttribute('slug', app(ArticleWriter::class)->makeAddress((string) $row->getAttribute('name')));
+        }
+
+        $slug = (string) $row->getAttribute('slug');
+        $parent = $row->getAttribute('parent_id');
+        $isTaken = in_array($slug, ArticleWriter::RESERVED, true) || Article::withTrashed()->where('slug', $slug)->exists() || Article::where('pending->slug', $slug)->exists();
+
+        return match (true) {
+            $isTaken => ['slug' => 'An article or another page already uses this address.'],
+            $parent !== null && $row->exists && ((int) $parent === $row->getKey() || ArticleCategory::where('parent_id', $row->getKey())->exists()) => ['parent_id' => 'This category has subcategories, so it must stay a main category.'],
+            $row->exists && $row->isDirty('parent_id') && $this->knowledgeCategoryArticles($row)->exists() => ['parent_id' => 'Articles use this category. Move them first.'],
+            default => [],
+        };
+    }
+
+    private function knowledgeCategorySaved(Model $row): void
+    {
+        $this->moved($row, '/articles/');
+        app(ArticleCache::class)->flush();
+    }
+
+    private function knowledgeCategoryInUse(Model $row): string
+    {
+        return match (true) {
+            ArticleCategory::where('parent_id', $row->getKey())->exists() => 'It has subcategories. Delete or move those first.',
+            $this->knowledgeCategoryArticles($row)->exists() => 'Articles use it. Switch it off instead.',
+            default => '',
+        };
+    }
+
+    /** @return Builder<Article> */
+    private function knowledgeCategoryArticles(Model $row): Builder
+    {
+        return Article::withTrashed()->where(fn (Builder $any) => $any->where('category_id', $row->getKey())->orWhere('subcategory_id', $row->getKey())
+            ->orWhere('pending->category_id', $row->getKey())->orWhere('pending->subcategory_id', $row->getKey()));
+    }
+
+    private function guideSaved(Model $post): void
     {
         /** @var BlogPost $post */
         $this->moved($post, '/resources/');
 
         if ($post->status === PostStatus::Published && $post->published_at === null) {
             $post->updateQuietly(['published_at' => now()]);
-        }
-
-        if ($post->wasChanged('status') && $post->therapist_id !== null && in_array($post->status, [PostStatus::Published, PostStatus::Rejected], true)) {
-            app(NotificationCentre::class)->articleDecided($post, $post->status === PostStatus::Published);
         }
     }
 

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Marketplace;
 
+use App\Enums\ArticlePlacement;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\ArticlePresenter;
+use App\Http\Presenters\KnowledgePresenter;
 use App\Http\Presenters\TherapistPresenter;
 use App\Models\BlogPost;
 use App\Models\Category;
@@ -12,6 +14,7 @@ use App\Models\Faq;
 use App\Models\MedicalScheme;
 use App\Models\Province;
 use App\Models\Therapist;
+use App\Services\Articles\ArticleLibrary;
 use App\Services\BotCheck;
 use App\Services\Search\SearchOptions;
 use App\Services\Search\TherapistSearchService;
@@ -24,7 +27,7 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function __invoke(TherapistSearchService $search, TherapistPresenter $presenter, ArticlePresenter $articles, SearchOptions $options, SeoService $seo, SiteContent $siteContent, BotCheck $botCheck): Response
+    public function __invoke(TherapistSearchService $search, TherapistPresenter $presenter, ArticlePresenter $articles, SearchOptions $options, SeoService $seo, SiteContent $siteContent, BotCheck $botCheck, ArticleLibrary $library, KnowledgePresenter $knowledge): Response
     {
         // Shared by every visitor and cheap to be five minutes behind.
         $content = Cache::remember('homepage', now()->addMinutes(5), fn () => [
@@ -42,6 +45,7 @@ class HomeController extends Controller
             'medicalAid' => $this->cards($presenter, Therapist::listed()->where('medical_aid_acceptance', '!=', 'no')->has('medicalSchemes')),
             'faqs' => Faq::where('is_active', true)->where('audience', 'clients')->orderBy('sort_order')->get(['question', 'answer'])->toArray(),
             'articles' => BlogPost::published()->with(['category', 'therapist'])->latest('published_at')->limit(3)->get()->map($articles->card(...))->all(),
+            'knowledge' => $knowledge->cards($library->placed(ArticlePlacement::Homepage, 3)),
         ]);
 
         $wording = $siteContent->for('home');
