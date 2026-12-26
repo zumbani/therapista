@@ -47,7 +47,7 @@ class BookingController extends Controller
             'bookings' => $range($therapist->bookings()->with($relations)->whereIn('status', [...BookingStatus::occupying(), BookingStatus::Completed, BookingStatus::NoShow]))
                 ->get()->map(fn (Booking $booking) => $this->presenter->forTherapist($booking)),
             'blocks' => $range($therapist->calendarBlocks())->get()->map(fn (TherapistCalendarBlock $block) => [
-                'id' => $block->id, 'source' => $block->source, 'reason' => $block->reason,
+                'id' => $block->id, 'source' => $block->source, 'kind' => $block->kind, 'reason' => $block->reason,
                 'date' => $block->starts_at->setTimezone($timezone)->format('Y-m-d'),
                 'label' => $block->starts_at->setTimezone($timezone)->format('D j M H:i').' to '.$block->ends_at->setTimezone($timezone)->format($block->starts_at->setTimezone($timezone)->isSameDay($block->ends_at->setTimezone($timezone)) ? 'H:i' : 'D j M H:i'),
             ]),
