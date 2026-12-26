@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
-use App\Http\Presenters\ArticlePresenter;
 use App\Models\ContentRevision;
 use App\Models\MediaFile;
 use App\Models\SiteContentPage;
@@ -13,7 +12,6 @@ use App\Services\Search\SearchOptions;
 use App\Services\SiteContent;
 use App\Support\SiteLinks;
 use Closure;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -110,11 +108,6 @@ class WebsiteController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return back();
-    }
-
-    public function preview(Request $request): JsonResponse
-    {
-        return response()->json(['html' => ArticlePresenter::html($request->validate(['text' => ['nullable', 'string', 'max:100000']])['text'] ?? '')]);
     }
 
     /** @return array<string, mixed> */

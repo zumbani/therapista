@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { router } from '@inertiajs/vue3';
 import EmptyState from '@/components/site/EmptyState.vue';
 import Pager from '@/components/site/Pager.vue';
@@ -46,9 +47,11 @@ const mailto = (email: string, subject: string) =>
                 <p class="text-sm text-muted-foreground">
                     {{ row.name }}, {{ row.email }}, {{ row.date }}
                 </p>
-                <p class="mt-2 max-w-3xl break-words whitespace-pre-line">
-                    {{ row.message }}
-                </p>
+                <RichText
+                    class="mt-2 max-w-3xl break-words"
+                    :text="row.message"
+                    no-links
+                />
                 <div class="mt-3 flex gap-2">
                     <Button size="sm" as-child
                         ><a :href="mailto(row.email, row.subject)"

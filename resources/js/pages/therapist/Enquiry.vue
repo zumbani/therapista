@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { Mail, Phone } from '@lucide/vue';
 import AreaField from '@/components/form/AreaField.vue';
@@ -61,11 +62,11 @@ const addNote = () =>
                 <p class="text-sm text-muted-foreground">
                     {{ enquiry.received }}
                 </p>
-                <p
-                    class="mt-3 rounded-xl bg-mist p-5 leading-relaxed whitespace-pre-line"
-                >
-                    {{ enquiry.message }}
-                </p>
+                <RichText
+                    class="mt-3 rounded-xl bg-mist p-5 leading-relaxed"
+                    :text="enquiry.message"
+                    no-links
+                />
                 <div class="mt-5 flex flex-wrap gap-3">
                     <Button as-child
                         ><a :href="`mailto:${enquiry.email}`"
@@ -91,15 +92,13 @@ const addNote = () =>
                             :key="item.id"
                             class="flex items-start justify-between gap-3 py-3"
                         >
-                            <span>
-                                <span class="whitespace-pre-line">{{
-                                    item.body
-                                }}</span>
+                            <div>
+                                <RichText :text="item.body" />
                                 <span
                                     class="block text-xs text-muted-foreground"
                                     >{{ item.at }}</span
                                 >
-                            </span>
+                            </div>
                             <ConfirmButton
                                 variant="ghost"
                                 size="sm"

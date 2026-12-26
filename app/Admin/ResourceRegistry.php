@@ -73,7 +73,7 @@ class ResourceRegistry
                     Field::area('description', 'Description'), Field::image('image_path', 'Picture on the landing page'), Field::text('icon', 'Icon', 50)->help('A Lucide icon name, for example cloud-rain.'),
                     Field::number('sort_order', 'Order')->default(0),
                     Field::toggle('is_active', 'Active'), Field::toggle('is_searchable', 'Shown in search'), Field::toggle('is_popular', 'Shown on the homepage', false),
-                    Field::text('seo_title', 'Page title for search engines'), Field::area('seo_description', 'Description for search engines', 320), Field::markdown('landing_content', 'Landing page introduction'),
+                    Field::text('seo_title', 'Page title for search engines'), Field::plain('seo_description', 'Description for search engines'), Field::markdown('landing_content', 'Landing page introduction'),
                 ], ['name', 'description'], 'name', with: ['types', 'mergedInto'], canMerge: true, deleteBlocker: $this->inUse('therapist_category', 'category_id', 'Therapists use it. Switch it off or merge it instead.')),
             new AdminResource('category-faqs', 'Specialisation FAQs', 'question', 'Taxonomy', $reference, CategoryFaq::class,
                 ['category.name' => 'Specialisation', 'question' => 'Question'],
@@ -170,7 +170,7 @@ class ResourceRegistry
     private function content(): array
     {
         $content = Permission::ManageContent;
-        $seo = fn () => [Field::text('seo_title', 'Page title for search engines'), Field::area('seo_description', 'Description for search engines', 320)];
+        $seo = fn () => [Field::text('seo_title', 'Page title for search engines'), Field::plain('seo_description', 'Description for search engines')];
 
         return [
             new AdminResource('pages', 'Pages', 'page', 'Content', $content, CmsPage::class, ['title' => 'Title', 'slug' => 'Address', 'is_published' => 'Published', 'updated_at' => 'Updated'],

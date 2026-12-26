@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Accordion from '@/components/marketplace/Accordion.vue';
@@ -25,11 +26,10 @@ const yearly = ref(false);
             <h1 class="display max-w-3xl text-4xl leading-tight sm:text-6xl">
                 {{ text('hero.heading') }}
             </h1>
-            <p
+            <RichText
                 class="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground"
-            >
-                {{ text('hero.text') }}
-            </p>
+                :text="text('hero.text')"
+            />
             <div class="mt-8 flex flex-wrap gap-3">
                 <Button size="lg" as-child
                     ><Link href="/register?type=therapist">{{
@@ -60,11 +60,10 @@ const yearly = ref(false);
                         {{ index + 1 }}
                     </p>
                     <h3 class="mt-1 font-semibold">{{ step.title }}</h3>
-                    <p
+                    <RichText
                         class="mt-1 text-sm leading-relaxed text-muted-foreground"
-                    >
-                        {{ step.text }}
-                    </p>
+                        :text="step.text"
+                    />
                 </li>
             </ol>
         </section>
@@ -78,9 +77,10 @@ const yearly = ref(false);
                     <h2 class="display text-3xl">
                         {{ text('packages.heading') }}
                     </h2>
-                    <p class="mt-2 max-w-xl text-muted-foreground">
-                        {{ text('packages.text') }}
-                    </p>
+                    <RichText
+                        class="mt-2 max-w-xl text-muted-foreground"
+                        :text="text('packages.text')"
+                    />
                 </div>
                 <div
                     class="flex rounded-lg bg-secondary p-1 text-sm"

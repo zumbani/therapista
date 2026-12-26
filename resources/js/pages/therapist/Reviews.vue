@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AreaField from '@/components/form/AreaField.vue';
@@ -67,18 +68,21 @@ const send = () =>
                         :label="row.status_label"
                     />
                 </p>
-                <p class="mt-2 leading-relaxed whitespace-pre-line">
-                    {{ row.body }}
-                </p>
-                <p
+                <RichText
+                    class="mt-2 leading-relaxed"
+                    :text="row.body"
+                    no-links
+                />
+                <RichText
                     v-if="row.response"
                     class="mt-3 rounded-lg bg-mist p-3 text-sm"
-                >
-                    <strong>Your response</strong
-                    ><template v-if="row.response_status">
-                        ({{ row.response_status.toLowerCase() }})</template
-                    >: {{ row.response }}
-                </p>
+                    :lead="
+                        row.response_status
+                            ? `Your response (${row.response_status.toLowerCase()}):`
+                            : 'Your response:'
+                    "
+                    :text="row.response"
+                />
                 <div
                     v-if="row.status === 'approved'"
                     class="mt-3 flex flex-wrap gap-2"

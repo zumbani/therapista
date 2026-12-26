@@ -4,6 +4,7 @@ namespace App\Http\Presenters;
 
 use App\Models\BlogPost;
 use App\Models\MediaFile;
+use App\Support\RichText;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -15,7 +16,7 @@ class ArticlePresenter
         return [
             'title' => $post->title,
             'slug' => $post->slug,
-            'excerpt' => $post->excerpt ?: Str::limit(strip_tags(self::html($post->body)), 180),
+            'excerpt' => filled($post->excerpt) ? RichText::plain($post->excerpt) : Str::limit(strip_tags(self::html($post->body)), 180),
             'category' => $post->category?->name,
             'author' => $post->therapist->display_name ?? $post->author_name ?? 'Therapista editorial team',
             'image' => MediaFile::url($post->image_path),

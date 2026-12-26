@@ -18,11 +18,24 @@ const describedBy = computed(
             .filter(Boolean)
             .join(' ') || undefined,
 );
+
+// A label moves the focus to an input by itself, but not to the formatting editor.
+const focus = () => {
+    const element = document.getElementById(id);
+
+    if (element?.isContentEditable) {
+        element.focus();
+    }
+};
 </script>
 
 <template>
     <div class="grid content-start gap-1.5">
-        <label :for="id" :class="hideLabel ? 'sr-only' : 'text-sm font-medium'">
+        <label
+            @click="focus"
+            :for="id"
+            :class="hideLabel ? 'sr-only' : 'text-sm font-medium'"
+        >
             {{ label }}
             <span v-if="optional" class="font-normal text-muted-foreground">
                 (optional)</span

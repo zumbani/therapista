@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import ImageField from '@/components/content/ImageField.vue';
 import LinkField from '@/components/content/LinkField.vue';
-import MarkdownField from '@/components/content/MarkdownField.vue';
 import AreaField from '@/components/form/AreaField.vue';
 import TextField from '@/components/form/TextField.vue';
 import type { ContentFieldDefinition, Option } from '@/types';
@@ -16,7 +15,7 @@ const model = defineModel<string>();
 const controls = {
     text: TextField,
     area: AreaField,
-    markdown: MarkdownField,
+    markdown: AreaField,
     image: ImageField,
     link: LinkField,
 };
@@ -24,8 +23,8 @@ const extras = computed(
     () =>
         ({
             text: { maxlength: 200 },
-            area: { maxlength: 1500, rows: 3 },
-            markdown: { rows: 8 },
+            area: { maxlength: 1500, rows: 3, plain: props.field.plain },
+            markdown: { rows: 8, tools: 'page' },
             image: {},
             link: { links: props.links },
         })[props.field.type],

@@ -10,6 +10,7 @@ use App\Models\Language;
 use App\Models\MedicalScheme;
 use App\Models\ProfessionalAuthority;
 use App\Models\Province;
+use App\Support\RichText;
 use Illuminate\Support\Facades\Cache;
 
 /** The lists behind the filters and selectors. Admin edits clear the cache. */
@@ -52,7 +53,7 @@ class SearchOptions
     {
         return array_values(CategoryType::orderBy('sort_order')->with(['categories' => fn ($query) => $query->where('is_active', true)->where('is_searchable', true)->orderBy('name')])->get()
             ->flatMap(fn (CategoryType $type) => $type->categories->map(fn (Category $category) => [
-                'value' => $category->slug, 'label' => $category->name, 'group' => $type->name, 'description' => $category->description,
+                'value' => $category->slug, 'label' => $category->name, 'group' => $type->name, 'description' => RichText::plain($category->description),
             ]))->unique('value')->all());
     }
 }

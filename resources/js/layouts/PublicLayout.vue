@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Menu, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import NoticeText from '@/components/content/NoticeText.vue';
 import SmartLink from '@/components/content/SmartLink.vue';
 import CompareBar from '@/components/marketplace/CompareBar.vue';
 import { Button } from '@/components/ui/button';
@@ -137,20 +137,18 @@ watch(path, () => (isOpen.value = false));
         <footer class="mt-20 bg-deep text-deep-foreground">
             <div class="shell py-14">
                 <AppLogo variant="full" on-dark class="mb-8 h-20" />
-                <p class="max-w-3xl text-sm leading-relaxed">
-                    <strong>Need help now?</strong>
-                    {{ ' '
-                    }}<NoticeText
-                        :text="notices.text('emergency.footer')"
-                        link-class="underline underline-offset-4"
-                    />
-                    {{ ' ' }}
-                    <Link
+                <RichText
+                    class="max-w-3xl text-sm leading-relaxed"
+                    lead="Need help now?"
+                    :text="notices.text('emergency.footer')"
+                    numbers
+                    link-class="underline underline-offset-4"
+                    ><Link
                         href="/emergency-help"
                         class="underline underline-offset-4"
                         >See all crisis numbers</Link
-                    >
-                </p>
+                    ></RichText
+                >
                 <div
                     class="mt-10 grid grid-cols-2 gap-8 border-t border-deep-foreground/20 pt-10 md:auto-cols-fr md:grid-flow-col md:grid-cols-none"
                 >
@@ -185,9 +183,10 @@ watch(path, () => (isOpen.value = false));
                 <div
                     class="mt-10 space-y-2 text-xs leading-relaxed text-deep-foreground/75"
                 >
-                    <p class="max-w-3xl">
-                        {{ notices.text('footer.text') }}
-                    </p>
+                    <RichText
+                        class="max-w-3xl"
+                        :text="notices.text('footer.text')"
+                    />
                     <p>
                         © {{ new Date().getFullYear() }} Therapista.
                         <a :href="`mailto:${site.email}`" class="underline">{{

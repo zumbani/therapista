@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { plainText } from '@/lib/richText';
+import RichText from '@/components/site/RichText.vue';
 import { Link } from '@inertiajs/vue3';
 import { ArrowRight } from '@lucide/vue';
 import SmartLink from '@/components/content/SmartLink.vue';
@@ -104,11 +106,10 @@ const rows: Record<
                     >
                         {{ text('hero.headline') }}
                     </h1>
-                    <p
+                    <RichText
                         class="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground"
-                    >
-                        {{ text('hero.text') }}
-                    </p>
+                        :text="text('hero.text')"
+                    />
                 </div>
                 <img
                     v-if="text('hero.image')"
@@ -158,9 +159,10 @@ const rows: Record<
         </section>
         <section v-else-if="section === 'professions'" class="shell pt-20">
             <h2 class="display text-3xl">{{ text('professions.heading') }}</h2>
-            <p class="mt-2 max-w-2xl text-muted-foreground">
-                {{ text('professions.text') }}
-            </p>
+            <RichText
+                class="mt-2 max-w-2xl text-muted-foreground"
+                :text="text('professions.text')"
+            />
             <ul class="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
                 <li
                     v-for="item in disciplines"
@@ -175,7 +177,7 @@ const rows: Record<
                     <p
                         class="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground"
                     >
-                        {{ item.description }}
+                        {{ plainText(item.description) }}
                     </p>
                 </li>
             </ul>
@@ -189,11 +191,10 @@ const rows: Record<
                     <h2 class="display text-3xl">
                         {{ text('medical_aid.heading') }}
                     </h2>
-                    <p
+                    <RichText
                         class="mt-3 max-w-xl leading-relaxed text-muted-foreground"
-                    >
-                        {{ text('medical_aid.text') }}
-                    </p>
+                        :text="text('medical_aid.text')"
+                    />
                     <Button class="mt-6" as-child
                         ><Link href="/medical-aid">{{
                             text('medical_aid.button')
@@ -229,9 +230,10 @@ const rows: Record<
                         <h2 class="display text-3xl">
                             {{ text(`${section}.heading`) }}
                         </h2>
-                        <p class="mt-2 text-muted-foreground">
-                            {{ text(`${section}.text`) }}
-                        </p>
+                        <RichText
+                            class="mt-2 text-muted-foreground"
+                            :text="text(`${section}.text`)"
+                        />
                     </div>
                     <Link :href="rows[section].href" class="link">{{
                         rows[section].label
@@ -299,9 +301,10 @@ const rows: Record<
                         {{ index + 1 }}
                     </p>
                     <h3 class="mt-2 text-lg font-semibold">{{ step.title }}</h3>
-                    <p class="mt-1 leading-relaxed text-muted-foreground">
-                        {{ step.text }}
-                    </p>
+                    <RichText
+                        class="mt-1 leading-relaxed text-muted-foreground"
+                        :text="step.text"
+                    />
                 </li>
             </ol>
             <Link href="/how-it-works" class="link mt-6 inline-block"
@@ -317,7 +320,7 @@ const rows: Record<
                 >
                     <dt class="text-lg font-semibold">{{ reason.title }}</dt>
                     <dd class="mt-1 leading-relaxed text-muted-foreground">
-                        {{ reason.text }}
+                        <RichText :text="reason.text" />
                     </dd>
                 </div>
             </dl>
@@ -364,11 +367,10 @@ const rows: Record<
                     <h2 class="display text-3xl sm:text-4xl">
                         {{ text('practitioners.heading') }}
                     </h2>
-                    <p
+                    <RichText
                         class="mt-3 max-w-xl leading-relaxed text-deep-foreground/85"
-                    >
-                        {{ text('practitioners.text') }}
-                    </p>
+                        :text="text('practitioners.text')"
+                    />
                 </div>
                 <Button
                     size="lg"
@@ -417,11 +419,10 @@ const rows: Record<
                     <h2 class="display text-3xl">
                         {{ text('newsletter.heading') }}
                     </h2>
-                    <p
+                    <RichText
                         class="mt-2 max-w-md leading-relaxed text-muted-foreground"
-                    >
-                        {{ text('newsletter.text') }}
-                    </p>
+                        :text="text('newsletter.text')"
+                    />
                 </div>
                 <Newsletter :challenge="challenge" />
             </div>

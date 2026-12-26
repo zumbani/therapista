@@ -18,6 +18,8 @@ const props = withDefaults(
         data?: Record<string, string | number | boolean>;
         reason?: string;
         reasonRequired?: boolean;
+        /** For visitors, whose links are not shown as links. */
+        noLinks?: boolean;
         variant?: ButtonVariants['variant'];
         size?: ButtonVariants['size'];
         destructive?: boolean;
@@ -64,6 +66,7 @@ function send() {
                 v-if="reason !== undefined && props.reason"
                 v-model="reason"
                 :label="props.reason"
+                :no-links="noLinks"
                 :required="reasonRequired"
                 :optional="!reasonRequired"
                 :maxlength="400"

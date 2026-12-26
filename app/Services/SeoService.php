@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\SeoLandingPage;
 use App\Models\Therapist;
+use App\Support\RichText;
 use App\Support\Settings;
 use Illuminate\Support\Str;
 
@@ -30,7 +31,7 @@ class SeoService
 
         return [
             'title' => Str::limit($title, 65, ''),
-            'description' => Str::limit(Str::squish($description), 158),
+            'description' => Str::limit(Str::squish(RichText::plain($description)), 158),
             'canonical' => $canonical ?? url()->current(),
             'index' => $index,
             'image' => $image === null ? asset('images/share.png') : url($image),
@@ -79,7 +80,7 @@ class SeoService
                 '@type' => 'Person',
                 'name' => $therapist->display_name,
                 'jobTitle' => $profile['title'],
-                'description' => $therapist->short_intro,
+                'description' => RichText::plain($therapist->short_intro),
                 'image' => $therapist->photoUrl() ? url($therapist->photoUrl()) : null,
                 'url' => $therapist->profileUrl(),
                 'knowsAbout' => $profile['specialisations'],
@@ -102,7 +103,7 @@ class SeoService
             '@context' => 'https://schema.org', '@type' => 'FAQPage',
             'mainEntity' => array_values(collect($faqs)->map(fn (array $faq) => [
                 '@type' => 'Question', 'name' => $faq['question'],
-                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer']],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => RichText::plain($faq['answer'])],
             ])->all()),
         ];
     }

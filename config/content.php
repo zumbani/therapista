@@ -15,7 +15,7 @@ $optional = ['optional' => true];
 $pairs = ['title' => $text('Title', ''), 'text' => $area('Text', '')];
 $seo = fn (string $title, string $description): array => ['label' => 'Search engines', 'fixed' => true, 'fields' => [
     'title' => $text('Page title', $title, ['help' => 'Shown in search results and the browser tab. Up to 65 characters.']),
-    'description' => $area('Description', $description, ['help' => 'About 150 characters.']),
+    'description' => $area('Description', $description, ['help' => 'About 150 characters. Search engines cannot show formatting.', 'plain' => true]),
 ]];
 $intro = fn (string $heading, string $lead): array => ['label' => 'Heading', 'fixed' => true, 'fields' => ['heading' => $text('Heading', $heading), 'text' => $area('Introduction', $lead)]];
 $link = ['label' => 'Link', 'type' => 'link', 'default' => ''];

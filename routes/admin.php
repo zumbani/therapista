@@ -71,7 +71,6 @@ Route::middleware(['auth', 'verified', EnsureStaff::class])->prefix('admin')->na
 
     Route::controller(WebsiteController::class)->name('website.')->group(function () {
         Route::get('website', 'index')->name('index');
-        Route::post('website/preview', 'preview')->name('preview');
         Route::post('website/versions/{revision}/restore', 'restore')->name('restore');
         Route::get('website/{page}', 'edit')->name('edit');
         Route::put('website/{page}', 'save')->name('save');

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { useForm } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { ref } from 'vue';
@@ -98,12 +99,12 @@ function save(submit: boolean) {
                             :label="row.status_label"
                         />{{ row.updated }}
                     </p>
-                    <p
+                    <RichText
                         v-if="row.editor_note"
                         class="mt-2 rounded-lg bg-warn-soft p-3 text-sm"
-                    >
-                        From the editor: {{ row.editor_note }}
-                    </p>
+                        lead="From the editor:"
+                        :text="row.editor_note"
+                    />
                 </div>
                 <div class="flex gap-2">
                     <Button
@@ -165,6 +166,7 @@ function save(submit: boolean) {
                 />
                 <AreaField
                     v-model="form.body"
+                    tools="article"
                     label="Article"
                     :rows="14"
                     :maxlength="40000"

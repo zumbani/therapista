@@ -190,7 +190,6 @@ class WebsiteTest extends TestCase
 
         $this->put('/admin/website/home', $this->values('home', []))->assertForbidden();
         $this->postJson('/admin/media', ['file' => UploadedFile::fake()->image('a.jpg')])->assertForbidden();
-        $this->postJson('/admin/website/preview', ['text' => 'a'])->assertForbidden();
     }
 
     private function asStaff(): void

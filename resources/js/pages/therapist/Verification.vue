@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { useTemplateRef } from 'vue';
 import FormErrors from '@/components/form/FormErrors.vue';
@@ -79,12 +80,12 @@ const submit = () =>
                     Our team has your documents. We will email you with the
                     outcome.
                 </p>
-                <p
+                <RichText
                     v-if="message && status !== 'verified'"
-                    class="mt-3 rounded-lg bg-warn-soft p-3 text-sm leading-relaxed whitespace-pre-line"
-                >
-                    <strong>From our team:</strong> {{ message }}
-                </p>
+                    class="mt-3 rounded-lg bg-warn-soft p-3 text-sm leading-relaxed"
+                    lead="From our team:"
+                    :text="message"
+                />
             </section>
 
             <section>

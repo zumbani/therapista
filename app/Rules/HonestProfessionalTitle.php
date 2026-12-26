@@ -4,6 +4,7 @@ namespace App\Rules;
 
 use App\Models\Discipline;
 use App\Models\Therapist;
+use App\Support\RichText;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Str;
@@ -32,7 +33,7 @@ class HonestProfessionalTitle implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $text = Str::lower((string) $value);
+        $text = Str::lower(RichText::plain((string) $value));
         $held = Str::lower($this->therapist->disciplines()->pluck('name')->implode(' | '));
 
         foreach (self::PROTECTED as $claim => $needed) {

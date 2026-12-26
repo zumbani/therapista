@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { router } from '@inertiajs/vue3';
 import EmptyState from '@/components/site/EmptyState.vue';
 import Pager from '@/components/site/Pager.vue';
@@ -66,18 +67,21 @@ const decide = (id: number, target: string, decision: string) =>
                         :label="row.status_label"
                     />
                 </div>
-                <p class="mt-2 max-w-3xl whitespace-pre-line">{{ row.body }}</p>
-                <p v-if="row.dispute" class="mt-2 text-sm">
-                    <strong>The practitioner objects:</strong>
-                    {{ row.dispute }}
-                </p>
-                <p
+                <RichText class="mt-2 max-w-3xl" :text="row.body" no-links />
+                <RichText
+                    v-if="row.dispute"
+                    class="mt-2 text-sm"
+                    lead="The practitioner objects:"
+                    :text="row.dispute"
+                />
+                <RichText
                     v-for="(reason, index) in row.reports"
                     :key="index"
                     class="mt-2 text-sm"
-                >
-                    <strong>Reported:</strong> {{ reason }}
-                </p>
+                    lead="Reported:"
+                    :text="reason"
+                    no-links
+                />
                 <div class="mt-3 flex gap-2">
                     <Button
                         v-if="row.status !== 'approved' || row.reports.length"
@@ -99,9 +103,7 @@ const decide = (id: number, target: string, decision: string) =>
                 </div>
                 <div v-if="row.response" class="mt-4 border-l-2 pl-4">
                     <p class="text-sm font-medium">Practitioner’s reply</p>
-                    <p class="max-w-3xl whitespace-pre-line">
-                        {{ row.response }}
-                    </p>
+                    <RichText class="max-w-3xl" :text="row.response" />
                     <div class="mt-2 flex gap-2">
                         <Button
                             v-if="row.response_status !== 'approved'"

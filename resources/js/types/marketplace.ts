@@ -6,11 +6,15 @@ export type SiteContent = {
     text: Record<string, Record<string, string | ContentRow[]>>;
 };
 
+/** How much the formatting editor offers. */
+export type EditorTools = 'basic' | 'article' | 'page';
+
 export type ContentFieldDefinition = {
     label: string;
     type: 'text' | 'area' | 'markdown' | 'image' | 'link';
     help?: string;
     optional?: boolean;
+    plain?: boolean;
 };
 export type ContentListDefinition = {
     label: string;

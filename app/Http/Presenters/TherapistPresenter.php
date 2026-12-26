@@ -14,6 +14,7 @@ use App\Models\TherapistService;
 use App\Services\Search\SearchFilters;
 use App\Services\SubscriptionEntitlementService;
 use App\Support\Money;
+use App\Support\RichText;
 use Carbon\CarbonImmutable;
 
 /**
@@ -37,7 +38,7 @@ class TherapistPresenter
             'name' => $therapist->display_name,
             'title' => $therapist->professional_title ?: $therapist->primaryDiscipline()?->name,
             'photo' => $therapist->photoUrl(),
-            'intro' => $therapist->short_intro,
+            'intro' => RichText::plain($therapist->short_intro),
             'verified' => $therapist->isVerified(),
             'discipline' => $therapist->primaryDiscipline()?->name,
             'specialisations' => $therapist->categories
@@ -76,6 +77,8 @@ class TherapistPresenter
             ...$this->card($therapist),
             'cover' => $this->entitlements->allows($therapist, Feature::CoverPhoto) ? $therapist->coverUrl() : null,
             'disciplines' => $therapist->disciplines->map(fn ($discipline) => $discipline->only(['name', 'plural_name', 'slug', 'group']))->values(),
+            // Formatted here. The card above has room for the words only.
+            'intro' => $therapist->short_intro,
             'biography' => $therapist->biography,
             'philosophy' => $therapist->philosophy,
             'approach' => $therapist->treatment_approach,
@@ -199,7 +202,7 @@ class TherapistPresenter
         return $row === null ? null : [
             'scheme' => $row->scheme->short_name,
             'plans' => $this->planSummary($row),
-            'note' => $row->conditions ?: ($row->direct_billing ? 'Bills the scheme directly' : ($row->client_claims ? 'You pay and claim back' : null)),
+            'note' => RichText::plain($row->conditions) ?: ($row->direct_billing ? 'Bills the scheme directly' : ($row->client_claims ? 'You pay and claim back' : null)),
         ];
     }
 

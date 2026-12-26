@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { Link } from '@inertiajs/vue3';
 import ArticleTile from '@/components/marketplace/ArticleTile.vue';
 import EmptyState from '@/components/site/EmptyState.vue';
@@ -21,9 +22,10 @@ const { text } = useContent(() => props.content);
     <SeoHead :seo="seo" />
     <div class="shell pt-10">
         <h1 class="display text-4xl">{{ text('intro.heading') }}</h1>
-        <p class="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-            {{ text('intro.text') }}
-        </p>
+        <RichText
+            class="mt-3 max-w-2xl leading-relaxed text-muted-foreground"
+            :text="text('intro.text')"
+        />
         <nav class="mt-6 flex flex-wrap gap-2" aria-label="Article topics">
             <Link
                 v-for="item in [{ name: 'All', slug: null }, ...categories]"

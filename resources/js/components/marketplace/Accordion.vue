@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichText from '@/components/site/RichText.vue';
 import { ChevronDown } from '@lucide/vue';
 
 defineProps<{ items: { question: string; answer: string }[] }>();
@@ -16,11 +17,10 @@ defineProps<{ items: { question: string; answer: string }[] }>();
                     aria-hidden="true"
                 />
             </summary>
-            <p
-                class="max-w-3xl pb-5 leading-relaxed whitespace-pre-line text-muted-foreground"
-            >
-                {{ item.answer }}
-            </p>
+            <RichText
+                class="max-w-3xl pb-5 leading-relaxed text-muted-foreground"
+                :text="item.answer"
+            />
         </details>
     </div>
 </template>

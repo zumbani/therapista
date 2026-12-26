@@ -11,6 +11,7 @@ The brief asks for SpaDays and FunQuest to be inspected first. Neither repositor
 | Backend     | PHP 8.3, Laravel 13.49                                                     |
 | Pages       | Inertia 3, Vue 3 and TypeScript, rendered on the server for public pages   |
 | Styling     | Tailwind CSS 4, with Reka UI for accessible menus and dialogs              |
+| Text editor | Tiptap 3, storing Markdown                                                 |
 | Build       | Vite 8 through vite-plus. Wayfinder generates typed links.                 |
 | Data        | MySQL 8. Redis for cache, sessions and queues.                             |
 | Sign-in     | Laravel Fortify: passwords, two-factor codes, passkeys, email confirmation |
@@ -87,7 +88,15 @@ Staff with the "manage content" permission change the public site without a deve
 - `SiteContent` serves the published wording from the cache. A draft appears only at `?preview=1`, and only to staff who manage content.
 - Pages, articles, questions and landing text are ordinary lists in `ResourceRegistry`. Changing an address leaves a redirect behind.
 - `MediaLibrary` holds public pictures, video and documents. It is separate from `DocumentVault`, which holds practitioners' private documents.
-- Text is Markdown, and raw HTML is removed. The media library's videos are the one thing turned into a player.
+- Page and article text is Markdown, and raw HTML is removed. The media library's videos are the one thing turned into a player.
+
+### Formatted text
+
+Every text box is `AreaField`, which loads the Tiptap editor (`RichEditor`) when it comes into view and is an ordinary text box until then. It offers bold, italic, lists and links. Articles add headings, and website pages add media. The value is stored as Markdown, so text written before the editor existed still works.
+
+- `RichText.vue` shows it by building elements one by one. It never inserts HTML. Text from visitors is shown with `no-links`.
+- `App\Support\RichText::plain()` and `plainText()` give the words alone, for emails, search engines, cards and checks. Use them wherever formatting cannot be shown.
+- Descriptions for search engines are marked `plain` and keep an ordinary box.
 
 ### Time and money
 

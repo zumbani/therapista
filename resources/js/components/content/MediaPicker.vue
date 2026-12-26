@@ -84,13 +84,18 @@ watch(term, () => {
     clearTimeout(timer);
     timer = setTimeout(() => void load(), 300);
 });
-watch(open, (isOpen) => {
-    if (isOpen) {
-        chosen.value = null;
-        term.value = '';
-        void load();
-    }
-});
+watch(
+    open,
+    (isOpen) => {
+        if (isOpen) {
+            chosen.value = null;
+            term.value = '';
+            void load();
+        }
+    },
+    // It may be created already open.
+    { immediate: true },
+);
 </script>
 
 <template>
