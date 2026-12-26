@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FeaturedController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\ResourceController;
@@ -40,6 +41,13 @@ Route::middleware(['auth', 'verified', EnsureStaff::class])->prefix('admin')->na
         Route::get('{verification}', 'show')->name('show');
         Route::post('{verification}/start', 'start')->name('start');
         Route::post('{verification}/decide', 'decide')->name('decide');
+    });
+
+    Route::controller(FeaturedController::class)->prefix('featured')->name('featured.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::post('{listing}/extend', 'extend')->whereNumber('listing')->name('extend');
+        Route::post('{listing}/stop', 'stop')->whereNumber('listing')->name('stop');
     });
 
     Route::controller(BillingController::class)->group(function () {

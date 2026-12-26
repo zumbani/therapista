@@ -224,29 +224,39 @@ const rows: Record<
             </div>
         </section>
         <template v-else-if="rows[section]">
-            <section v-if="rows[section].items.length" class="shell pt-20">
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <h2 class="display text-3xl">
-                            {{ text(`${section}.heading`) }}
-                        </h2>
-                        <RichText
-                            class="mt-2 text-muted-foreground"
-                            :text="text(`${section}.text`)"
+            <section
+                v-if="rows[section].items.length"
+                :class="{
+                    'mt-20 -mb-4 bg-mist pb-16': rows[section].featured,
+                }"
+            >
+                <div
+                    class="shell"
+                    :class="rows[section].featured ? 'pt-14' : 'pt-20'"
+                >
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <h2 class="display text-3xl">
+                                {{ text(`${section}.heading`) }}
+                            </h2>
+                            <RichText
+                                class="mt-2 text-muted-foreground"
+                                :text="text(`${section}.text`)"
+                            />
+                        </div>
+                        <Link :href="rows[section].href" class="link">{{
+                            rows[section].label
+                        }}</Link>
+                    </div>
+                    <div class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                        <TherapistCard
+                            v-for="item in rows[section].items"
+                            :key="item.id"
+                            :therapist="item"
+                            :featured="rows[section].featured"
+                            compact
                         />
                     </div>
-                    <Link :href="rows[section].href" class="link">{{
-                        rows[section].label
-                    }}</Link>
-                </div>
-                <div class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                    <TherapistCard
-                        v-for="item in rows[section].items"
-                        :key="item.id"
-                        :therapist="item"
-                        :featured="rows[section].featured"
-                        compact
-                    />
                 </div>
             </section>
         </template>
@@ -374,7 +384,6 @@ const rows: Record<
                 </div>
                 <Button
                     size="lg"
-                    variant="secondary"
                     class="justify-self-start lg:justify-self-end"
                     as-child
                     ><Link href="/join"

@@ -13,7 +13,7 @@ const tone = computed(
     () =>
         [
             'bg-secondary text-secondary-foreground',
-            'bg-clay-soft text-clay',
+            'bg-info-soft text-info',
             'bg-good-soft text-good',
             'bg-warn-soft text-warn',
         ][[...props.name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 4],

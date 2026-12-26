@@ -23,7 +23,7 @@ const change = computed(() => {
 </script>
 
 <template>
-    <div class="rounded-xl border bg-card p-5">
+    <div class="rounded-xl border bg-card p-5 shadow-xs">
         <p class="text-sm text-muted-foreground">{{ label }}</p>
         <p class="mt-1 text-3xl font-semibold tabular-nums">{{ value }}</p>
         <p v-if="change" class="mt-1 text-xs text-muted-foreground">

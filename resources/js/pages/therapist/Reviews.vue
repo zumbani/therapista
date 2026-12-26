@@ -47,15 +47,14 @@ const send = () =>
     <PageShell
         title="Reviews"
         description="Only clients who booked through Therapista can review you, and our team checks every review before it shows."
-        narrow
     >
         <p v-if="average" class="mb-5 text-lg">
             <strong>{{ average }} out of 5</strong> from
             {{ reviews.total }}
             {{ reviews.total === 1 ? 'review' : 'reviews' }}
         </p>
-        <ul v-if="reviews.data.length" class="divide-y border-y">
-            <li v-for="row in reviews.data" :key="row.id" class="py-5">
+        <ul v-if="reviews.data.length" class="grid gap-4">
+            <li v-for="row in reviews.data" :key="row.id" class="panel">
                 <p class="flex flex-wrap items-center gap-3">
                     <strong>{{ row.name }}</strong>
                     <span>{{ row.rating }} out of 5</span>

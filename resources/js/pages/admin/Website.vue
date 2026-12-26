@@ -27,9 +27,9 @@ const groups = computed(() => [
         description="Change the words, pictures and order of sections on the main pages. Save a draft to look at it first, or publish straight away."
         narrow
     >
-        <section v-for="group in groups" :key="group.title" class="mb-10">
+        <section v-for="group in groups" :key="group.title" class="panel mb-6">
             <h2 class="display text-2xl">{{ group.title }}</h2>
-            <ul class="mt-3 divide-y border-y">
+            <ul class="mt-2 -mb-3 divide-y">
                 <li v-for="row in group.rows" :key="row.key">
                     <Link
                         :href="`/admin/website/${row.key}`"

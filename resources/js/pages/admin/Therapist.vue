@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { plainText } from '@/lib/richText';
 import { Link, router, useForm } from '@inertiajs/vue3';
+import { Star } from '@lucide/vue';
 import { computed } from 'vue';
 import AreaField from '@/components/form/AreaField.vue';
 import CheckField from '@/components/form/CheckField.vue';
@@ -122,6 +123,11 @@ const keep = { preserveScroll: true };
             >
         </template>
         <template #actions>
+            <Button v-if="can.billing && therapist.listed" as-child
+                ><Link :href="`/admin/featured?therapist=${therapist.id}`"
+                    ><Star aria-hidden="true" />Feature</Link
+                ></Button
+            >
             <Button v-if="therapist.url" variant="outline" as-child
                 ><a :href="therapist.url" target="_blank"
                     >Public profile</a
@@ -137,8 +143,8 @@ const keep = { preserveScroll: true };
             >
         </template>
         <FormErrors class="mb-6" />
-        <div class="grid gap-10 lg:grid-cols-[1fr_20rem]">
-            <div class="grid min-w-0 content-start gap-10">
+        <div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
+            <div class="grid min-w-0 content-start gap-6">
                 <div
                     v-if="therapist.blockers.length"
                     class="rounded-xl bg-warn-soft p-4 text-sm"
@@ -152,7 +158,7 @@ const keep = { preserveScroll: true };
                 </div>
                 <form
                     v-if="can.edit"
-                    class="grid gap-5 sm:grid-cols-2"
+                    class="panel grid gap-5 sm:grid-cols-2"
                     @submit.prevent="form.put(base, keep)"
                 >
                     <h2 class="display text-2xl sm:col-span-2">Profile</h2>
@@ -208,7 +214,7 @@ const keep = { preserveScroll: true };
                     >
                 </form>
 
-                <section v-if="can.billing">
+                <section v-if="can.billing" class="panel">
                     <h2 class="display text-2xl">Give a package</h2>
                     <p class="mt-1 text-sm text-muted-foreground">
                         Free access for a period, for example after a problem.
@@ -337,7 +343,7 @@ const keep = { preserveScroll: true };
                     </form>
                 </section>
 
-                <section v-if="payments.length">
+                <section v-if="payments.length" class="panel">
                     <h2 class="display text-2xl">Payments</h2>
                     <TableBox class="mt-4">
                         <thead>
@@ -372,7 +378,7 @@ const keep = { preserveScroll: true };
                         </tbody>
                     </TableBox>
                 </section>
-                <section v-if="audit.length || history.length">
+                <section v-if="audit.length || history.length" class="panel">
                     <h2 class="display text-2xl">History</h2>
                     <ul class="mt-3 space-y-1.5 text-sm">
                         <li v-for="(row, index) in history" :key="`h${index}`">

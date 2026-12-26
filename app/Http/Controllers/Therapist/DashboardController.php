@@ -40,10 +40,13 @@ class DashboardController extends Controller
                 'plan' => $subscription->plan->name, 'status' => $subscription->status->value, 'status_label' => $subscription->status->label(),
             ],
             'counts' => [
-                'enquiries' => $therapist->enquiries()->where('status', EnquiryStatus::New)->where('is_spam', false)->count(),
-                'requests' => $canBook ? $therapist->bookings()->whereIn('status', [BookingStatus::Pending, BookingStatus::RescheduleRequested])->count() : null,
+                'enquiries' => $therapist->enquiries()->where('is_spam', false)->where('created_at', '>=', now()->subDays(30))->count(),
+                'unread' => $therapist->enquiries()->where('is_spam', false)->where('created_at', '>=', now()->subDays(30))->where('status', EnquiryStatus::New)->count(),
+                'upcoming' => $canBook ? $therapist->bookings()->whereIn('status', BookingStatus::occupying())->where('ends_at', '>', now())->count() : null,
+                'confirmed' => $canBook ? $therapist->bookings()->whereIn('status', [BookingStatus::Confirmed, BookingStatus::Rescheduled])->where('ends_at', '>', now())->count() : null,
             ],
             'stats' => $this->entitlements->allows($therapist, Feature::BasicAnalytics) ? $this->analytics->forTherapist($therapist, 30) : null,
+            'months' => $this->entitlements->allows($therapist, Feature::BasicAnalytics) ? $this->analytics->months($therapist) : null,
             'enquiries' => $therapist->enquiries()->where('is_spam', false)->latest()->limit(5)->get()->map(fn (Enquiry $enquiry) => [
                 'uuid' => $enquiry->uuid, 'name' => $enquiry->name, 'status' => $enquiry->status->value, 'status_label' => $enquiry->status->label(),
                 'ago' => $enquiry->created_at?->diffForHumans(),

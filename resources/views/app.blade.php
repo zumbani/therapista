@@ -22,13 +22,15 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(0.992 0.003 200);
+                background-color: #ffffff;
             }
 
             html.dark {
-                background-color: oklch(0.19 0.015 215);
+                background-color: #121617;
             }
         </style>
+
+        <meta name="theme-color" content="#c94d0a">
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">

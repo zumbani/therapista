@@ -39,7 +39,7 @@ const addNote = () =>
 </script>
 
 <template>
-    <PageShell :title="enquiry.name" narrow>
+    <PageShell :title="enquiry.name">
         <template #above>
             <Link href="/practice/enquiries" class="link text-sm"
                 >All enquiries</Link
@@ -57,30 +57,35 @@ const addNote = () =>
                 >It is not spam</Button
             >
         </div>
-        <div class="grid gap-10 md:grid-cols-[1fr_16rem]">
-            <div>
-                <p class="text-sm text-muted-foreground">
-                    {{ enquiry.received }}
-                </p>
-                <RichText
-                    class="mt-3 rounded-xl bg-mist p-5 leading-relaxed"
-                    :text="enquiry.message"
-                    no-links
-                />
-                <div class="mt-5 flex flex-wrap gap-3">
-                    <Button as-child
-                        ><a :href="`mailto:${enquiry.email}`"
-                            ><Mail aria-hidden="true" />Reply by email</a
-                        ></Button
-                    >
-                    <Button v-if="enquiry.phone" variant="outline" as-child
-                        ><a :href="`tel:${enquiry.phone.replace(/\s/g, '')}`"
-                            ><Phone aria-hidden="true" />{{ enquiry.phone }}</a
-                        ></Button
-                    >
-                </div>
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div class="grid gap-6">
+                <section class="panel">
+                    <p class="text-sm text-muted-foreground">
+                        {{ enquiry.received }}
+                    </p>
+                    <RichText
+                        class="mt-3 rounded-xl bg-mist p-5 leading-relaxed"
+                        :text="enquiry.message"
+                        no-links
+                    />
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <Button as-child
+                            ><a :href="`mailto:${enquiry.email}`"
+                                ><Mail aria-hidden="true" />Reply by email</a
+                            ></Button
+                        >
+                        <Button v-if="enquiry.phone" variant="outline" as-child
+                            ><a
+                                :href="`tel:${enquiry.phone.replace(/\s/g, '')}`"
+                                ><Phone aria-hidden="true" />{{
+                                    enquiry.phone
+                                }}</a
+                            ></Button
+                        >
+                    </div>
+                </section>
 
-                <section class="mt-10">
+                <section class="panel">
                     <h2 class="font-semibold">Private notes</h2>
                     <p class="text-sm text-muted-foreground">
                         Only you see these. They are for practical follow-up,
@@ -129,7 +134,7 @@ const addNote = () =>
                     </form>
                 </section>
             </div>
-            <aside class="grid content-start gap-6 text-sm">
+            <aside class="panel grid content-start gap-6 text-sm">
                 <SelectField
                     label="Status"
                     :model-value="enquiry.status"
