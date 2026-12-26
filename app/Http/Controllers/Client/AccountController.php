@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\BookingPresenter;
+use App\Http\Presenters\EnquiryPresenter;
 use App\Http\Presenters\KnowledgePresenter;
 use App\Http\Presenters\TherapistPresenter;
 use App\Models\Booking;
@@ -33,7 +34,7 @@ class AccountController extends Controller
         };
     }
 
-    public function index(Request $request, RecentlyViewed $recent): Response
+    public function index(Request $request, RecentlyViewed $recent, EnquiryPresenter $enquiries): Response
     {
         $user = $request->user();
 
@@ -41,9 +42,7 @@ class AccountController extends Controller
             'firstName' => $user->first_name,
             'upcoming' => $this->query($request)->where('ends_at', '>', now())->whereNotIn('status', ['declined', 'cancelled_by_client', 'cancelled_by_therapist'])->orderBy('starts_at')->limit(5)->get()->map($this->bookings->forClient(...)),
             'favouriteCount' => $user->favourites()->count(),
-            'enquiries' => Enquiry::where('user_id', $user->id)->with('therapist')->latest()->limit(10)->get()->map(fn (Enquiry $enquiry) => [
-                'uuid' => $enquiry->uuid, 'therapist' => $enquiry->therapist->display_name, 'slug' => $enquiry->therapist->is_listed ? $enquiry->therapist->slug : null, 'date' => $enquiry->created_at?->format('j M Y'),
-            ]),
+            'enquiries' => Enquiry::forClient($user)->forInbox()->with('therapist')->limit(5)->get()->map($enquiries->forClient(...)),
             'recent' => Therapist::listed()->with(TherapistSearchService::CARD_RELATIONS)->whereKey(array_slice($recent->ids($request), 0, 3))->get()->map(fn (Therapist $row) => $this->therapists->card($row)),
         ]);
     }

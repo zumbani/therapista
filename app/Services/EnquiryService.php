@@ -66,15 +66,54 @@ class EnquiryService
         return $enquiry;
     }
 
-    public function changeStatus(Enquiry $enquiry, EnquiryStatus $status, User $actor): void
+    public function changeStatus(Enquiry $enquiry, EnquiryStatus $status, ?User $actor): void
     {
         if ($enquiry->status === $status) {
             return;
         }
 
         DB::transaction(function () use ($enquiry, $status, $actor) {
-            $enquiry->history()->create(['from_status' => $enquiry->status, 'to_status' => $status, 'actor_id' => $actor->id]);
+            $enquiry->history()->create(['from_status' => $enquiry->status, 'to_status' => $status, 'actor_id' => $actor?->id]);
             $enquiry->update(['status' => $status, 'read_at' => $enquiry->read_at ?? now()]);
+        });
+    }
+
+    /** Opening a message marks it as read. */
+    public function markRead(Enquiry $enquiry, User $actor): void
+    {
+        $enquiry->update(['therapist_unread' => false, 'read_at' => $enquiry->read_at ?? now()]);
+
+        if ($enquiry->status === EnquiryStatus::New && ! $enquiry->is_spam) {
+            $this->changeStatus($enquiry, EnquiryStatus::Read, $actor);
+        }
+    }
+
+    /** The client gets the reply by email and in their account. */
+    public function replyAsTherapist(Enquiry $enquiry, string $body, User $actor): void
+    {
+        DB::transaction(function () use ($enquiry, $body, $actor) {
+            $message = $enquiry->messages()->create(['user_id' => $actor->id, 'is_from_client' => false, 'body' => $body]);
+            $enquiry->update(['client_unread' => true, 'therapist_unread' => false, 'last_message_at' => now()]);
+            $this->changeStatus($enquiry, EnquiryStatus::Contacted, $actor);
+            $this->notifications->enquiryAnswered($message);
+        });
+        $this->audit->record('enquiry.replied', $enquiry);
+    }
+
+    /** An answer brings a closed or archived enquiry back to the inbox. */
+    public function replyAsClient(Enquiry $enquiry, string $body, ?User $user): void
+    {
+        DB::transaction(function () use ($enquiry, $body, $user) {
+            $enquiry->messages()->create(['user_id' => $user?->id, 'is_from_client' => true, 'body' => $body]);
+            $enquiry->update(['therapist_unread' => true, 'client_unread' => false, 'last_message_at' => now()]);
+
+            if (in_array($enquiry->status, [EnquiryStatus::Resolved, EnquiryStatus::Archived], true)) {
+                $this->changeStatus($enquiry, EnquiryStatus::Read, $user);
+            }
+
+            if (! $enquiry->is_spam) {
+                $this->notifications->enquiryContinued($enquiry);
+            }
         });
     }
 

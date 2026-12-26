@@ -16,7 +16,7 @@ enum EnquiryStatus: string
     {
         return match ($this) {
             self::New => 'New',
-            self::Read => 'Read',
+            self::Read => 'Open',
             self::Contacted => 'Contacted',
             self::Resolved => 'Resolved',
             self::Archived => 'Archived',

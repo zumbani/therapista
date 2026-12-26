@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\BookingStatus;
-use App\Enums\EnquiryStatus;
 use App\Models\Therapist;
 use App\Models\User;
 use App\Services\WorkQueue;
@@ -28,7 +27,7 @@ class PracticeDashboardTest extends TestCase
             ->where('months.11.label', 'Mar 2027')
             ->where('months', fn ($months) => collect($months)->sum('value_cents') === $value)
             ->where('counts.confirmed', $therapist->bookings()->whereIn('status', $agreed)->where('ends_at', '>', now())->count())
-            ->where('waiting.0.count', $therapist->enquiries()->where('status', EnquiryStatus::New)->where('is_spam', false)->count())
+            ->where('waiting.0.count', $therapist->enquiries()->where('therapist_unread', true)->where('is_spam', false)->count())
             ->where('waiting.1.count', $therapist->bookings()->whereIn('status', [BookingStatus::Pending, BookingStatus::RescheduleRequested])->count())
             ->etc());
     }
@@ -41,8 +40,9 @@ class PracticeDashboardTest extends TestCase
             ->where('upcoming', null)->where('counts.upcoming', null)->has('months', 12)->etc());
     }
 
-    public function test_clients_have_no_work_queue(): void
+    public function test_only_unread_replies_wait_for_a_client(): void
     {
-        $this->assertNull(app(WorkQueue::class)->for(User::factory()->create()));
+        $this->assertNull(app(WorkQueue::class)->for(null));
+        $this->assertSame([['label' => 'Unread replies', 'count' => 0, 'href' => '/account/enquiries?show=unread']], app(WorkQueue::class)->for(User::factory()->create()));
     }
 }

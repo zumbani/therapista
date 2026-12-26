@@ -26,20 +26,20 @@ Permissions are checked on the server for each request. Policies stop one practi
 
 ## Personal information
 
-| Information                                                                                                                           | Protection                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Names, email addresses and telephone numbers of clients, account holders and staff                                                    | Encrypted in the database                                                                                                            |
-| Enquiries, booking messages, practitioner notes, cancellation reasons, support and privacy requests, reviews, dashboard notifications | Encrypted in the database                                                                                                            |
-| Practitioners' telephone numbers, street addresses, membership numbers and verification notes                                         | Encrypted in the database, and shown on a profile only where the practitioner chose that                                             |
-| Invoice names and addresses, internet addresses, the audit log's details                                                              | Encrypted in the database                                                                                                            |
-| Calendar and payment tokens, payment notifications                                                                                    | Encrypted in the database                                                                                                            |
-| Verification documents                                                                                                                | Files are encrypted on a private disk with random names. Every view is recorded.                                                     |
-| Sessions, cookies and waiting emails                                                                                                  | Encrypted                                                                                                                            |
-| Pages kept in the browser's history                                                                                                   | Encrypted in the browser. Signing out throws the key away.                                                                           |
-| Backups                                                                                                                               | Encrypted archives, once `BACKUP_ARCHIVE_PASSWORD` is set                                                                            |
-| Log files                                                                                                                             | Email addresses and telephone numbers are replaced with `[email]` and `[phone]`. Web server logs leave out everything after the `?`. |
-| Passwords                                                                                                                             | Hashed. Nobody can read them.                                                                                                        |
-| Card details                                                                                                                          | Never reach Therapista. PayFast holds them.                                                                                          |
+| Information                                                                                                                                       | Protection                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Names, email addresses and telephone numbers of clients, account holders and staff                                                                | Encrypted in the database                                                                                                            |
+| Enquiries and replies, booking messages, practitioner notes, cancellation reasons, support and privacy requests, reviews, dashboard notifications | Encrypted in the database                                                                                                            |
+| Practitioners' telephone numbers, street addresses, membership numbers and verification notes                                                     | Encrypted in the database, and shown on a profile only where the practitioner chose that                                             |
+| Invoice names and addresses, internet addresses, the audit log's details                                                                          | Encrypted in the database                                                                                                            |
+| Calendar and payment tokens, payment notifications                                                                                                | Encrypted in the database                                                                                                            |
+| Verification documents                                                                                                                            | Files are encrypted on a private disk with random names. Every view is recorded.                                                     |
+| Sessions, cookies and waiting emails                                                                                                              | Encrypted                                                                                                                            |
+| Pages kept in the browser's history                                                                                                               | Encrypted in the browser. Signing out throws the key away.                                                                           |
+| Backups                                                                                                                                           | Encrypted archives, once `BACKUP_ARCHIVE_PASSWORD` is set                                                                            |
+| Log files                                                                                                                                         | Email addresses and telephone numbers are replaced with `[email]` and `[phone]`. Web server logs leave out everything after the `?`. |
+| Passwords                                                                                                                                         | Hashed. Nobody can read them.                                                                                                        |
+| Card details                                                                                                                                      | Never reach Therapista. PayFast holds them.                                                                                          |
 
 Encryption is AES-256 with `APP_KEY`. Everything travels over HTTPS, and email is only handed to a mail server that accepts an encrypted connection. **Admin, Health** has an Encryption check that names any setting that would leave information readable.
 
@@ -47,7 +47,7 @@ Encryption is AES-256 with `APP_KEY`. Everything travels over HTTPS, and email i
 
 - **Published profiles**: display name, title, biography, photo, qualifications, registration number, area, fees and medical aid. Visitors read and search them.
 - **What the system has to sort and count by**: appointment times, service, status, amounts and dates. They are linked to a numbered account, not to a name.
-- **An open page or a sent email**. The site has to decrypt information to show it to someone who is allowed to see it. Someone who controls the running server, and so has `APP_KEY`, can do the same. Email leaves our control once it is delivered, which is why client messages are never put in one.
+- **An open page or a sent email**. The site has to decrypt information to show it to someone who is allowed to see it. Someone who controls the running server, and so has `APP_KEY`, can do the same. Email leaves our control once it is delivered, which is why client messages are never put in one. A practitioner's reply to an enquiry is.
 
 ### How it works in the code
 
@@ -57,7 +57,9 @@ Models with private columns use `HasPersonalData` and list those columns as `enc
 - Any other search or sort on an encrypted column throws an error instead of quietly finding nothing. Staff searches use `idsContaining()`, which decrypts the newest 10,000 rows.
 - `PersonalDataTest` fails when a new column looks personal and is not encrypted.
 
-A message to a therapist can reveal someone's health. For that reason messages are left out of emails, calendar entries, logs and exports, and administrators cannot read them in the booking screens. Forms ask clients not to include detailed medical information.
+A message to a therapist can reveal someone's health. For that reason messages from clients are left out of emails, calendar entries, logs and exports, and administrators cannot read them in the booking screens. Forms ask clients not to include detailed medical information.
+
+A practitioner's reply to an enquiry is the one message that is emailed in full. It goes only to the address the client gave, without the client's own words, and the form tells the practitioner so. A client without an account answers through a signed link in that email, which works for 60 days.
 
 ### The key
 

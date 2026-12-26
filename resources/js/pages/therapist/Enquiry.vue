@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import RichText from '@/components/site/RichText.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import { Mail, Phone } from '@lucide/vue';
+import { Archive, Mail } from '@lucide/vue';
+import Conversation from '@/components/enquiries/Conversation.vue';
 import AreaField from '@/components/form/AreaField.vue';
 import SelectField from '@/components/form/SelectField.vue';
 import ConfirmButton from '@/components/site/ConfirmButton.vue';
 import PageShell from '@/components/site/PageShell.vue';
 import { Button } from '@/components/ui/button';
-import type { Option } from '@/types';
+import type { EnquiryMessage, Option } from '@/types';
 
 const props = defineProps<{
     enquiry: {
@@ -17,10 +18,10 @@ const props = defineProps<{
         mode: string | null;
         email: string;
         phone: string | null;
-        message: string;
+        therapist: string;
+        messages: EnquiryMessage[];
         contact_method: string;
         location: string | null;
-        received: string;
         is_spam: boolean;
         notes: { id: number; body: string; at: string }[];
         history: { label: string; at: string }[];
@@ -45,6 +46,19 @@ const addNote = () =>
                 >All enquiries</Link
             >
         </template>
+        <template #actions>
+            <Button
+                variant="outline"
+                @click="router.patch(base, { unread: true })"
+                ><Mail aria-hidden="true" />Mark as unread</Button
+            >
+            <Button
+                v-if="enquiry.status !== 'archived'"
+                variant="outline"
+                @click="setStatus('archived')"
+                ><Archive aria-hidden="true" />Archive</Button
+            >
+        </template>
         <div
             v-if="enquiry.is_spam"
             class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-warn-soft p-4 text-sm"
@@ -59,31 +73,13 @@ const addNote = () =>
         </div>
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div class="grid gap-6">
-                <section class="panel">
-                    <p class="text-sm text-muted-foreground">
-                        {{ enquiry.received }}
-                    </p>
-                    <RichText
-                        class="mt-3 rounded-xl bg-mist p-5 leading-relaxed"
-                        :text="enquiry.message"
-                        no-links
-                    />
-                    <div class="mt-5 flex flex-wrap gap-3">
-                        <Button as-child
-                            ><a :href="`mailto:${enquiry.email}`"
-                                ><Mail aria-hidden="true" />Reply by email</a
-                            ></Button
-                        >
-                        <Button v-if="enquiry.phone" variant="outline" as-child
-                            ><a
-                                :href="`tel:${enquiry.phone.replace(/\s/g, '')}`"
-                                ><Phone aria-hidden="true" />{{
-                                    enquiry.phone
-                                }}</a
-                            ></Button
-                        >
-                    </div>
-                </section>
+                <Conversation
+                    :messages="enquiry.messages"
+                    :client="enquiry.name"
+                    :therapist="enquiry.therapist"
+                    viewer="therapist"
+                    :reply-url="enquiry.is_spam ? undefined : `${base}/replies`"
+                />
 
                 <section class="panel">
                     <h2 class="font-semibold">Private notes</h2>
@@ -136,6 +132,7 @@ const addNote = () =>
             </div>
             <aside class="panel grid content-start gap-6 text-sm">
                 <SelectField
+                    v-if="!enquiry.is_spam"
                     label="Status"
                     :model-value="enquiry.status"
                     :options="statuses"
@@ -146,8 +143,20 @@ const addNote = () =>
                         <dt class="text-muted-foreground">Email</dt>
                         <dd class="break-all">{{ enquiry.email }}</dd>
                     </div>
+                    <div v-if="enquiry.phone">
+                        <dt class="text-muted-foreground">Telephone</dt>
+                        <dd>
+                            <a
+                                :href="`tel:${enquiry.phone.replace(/\s/g, '')}`"
+                                class="link"
+                                >{{ enquiry.phone }}</a
+                            >
+                        </dd>
+                    </div>
                     <div>
-                        <dt class="text-muted-foreground">Reply by</dt>
+                        <dt class="text-muted-foreground">
+                            Prefers a reply by
+                        </dt>
                         <dd>{{ enquiry.contact_method }}</dd>
                     </div>
                     <div v-if="enquiry.mode">

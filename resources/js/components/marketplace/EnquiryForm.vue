@@ -52,9 +52,13 @@ const send = () =>
             Your enquiry is with {{ therapist.name }}
         </p>
         <p class="mt-2 leading-relaxed">
-            They will reply to you directly. We sent a confirmation to your
-            email address. If you do not hear back in a few working days, it is
-            fine to contact someone else as well.
+            We sent a confirmation to your email address, and replies through
+            Therapista go there too.
+            <Link v-if="user" href="/account/enquiries" class="link"
+                >You also find them in your account.</Link
+            >
+            If you do not hear back in a few working days, it is fine to contact
+            someone else as well.
         </p>
         <Button variant="outline" class="mt-4" @click="isSent = false"
             >Send another message</Button

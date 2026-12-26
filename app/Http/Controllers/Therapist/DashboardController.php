@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Therapist;
 
 use App\Enums\BookingStatus;
-use App\Enums\EnquiryStatus;
 use App\Enums\Feature;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\BookingPresenter;
@@ -41,15 +40,15 @@ class DashboardController extends Controller
             ],
             'counts' => [
                 'enquiries' => $therapist->enquiries()->where('is_spam', false)->where('created_at', '>=', now()->subDays(30))->count(),
-                'unread' => $therapist->enquiries()->where('is_spam', false)->where('created_at', '>=', now()->subDays(30))->where('status', EnquiryStatus::New)->count(),
+                'unread' => $therapist->enquiries()->where('is_spam', false)->where('created_at', '>=', now()->subDays(30))->where('therapist_unread', true)->count(),
                 'upcoming' => $canBook ? $therapist->bookings()->whereIn('status', BookingStatus::occupying())->where('ends_at', '>', now())->count() : null,
                 'confirmed' => $canBook ? $therapist->bookings()->whereIn('status', [BookingStatus::Confirmed, BookingStatus::Rescheduled])->where('ends_at', '>', now())->count() : null,
             ],
             'stats' => $this->entitlements->allows($therapist, Feature::BasicAnalytics) ? $this->analytics->forTherapist($therapist, 30) : null,
             'months' => $this->entitlements->allows($therapist, Feature::BasicAnalytics) ? $this->analytics->months($therapist) : null,
-            'enquiries' => $therapist->enquiries()->where('is_spam', false)->latest()->limit(5)->get()->map(fn (Enquiry $enquiry) => [
-                'uuid' => $enquiry->uuid, 'name' => $enquiry->name, 'status' => $enquiry->status->value, 'status_label' => $enquiry->status->label(),
-                'ago' => $enquiry->created_at?->diffForHumans(),
+            'enquiries' => $therapist->enquiries()->where('is_spam', false)->forInbox()->limit(5)->get()->map(fn (Enquiry $enquiry) => [
+                'is_unread' => $enquiry->therapist_unread, 'uuid' => $enquiry->uuid, 'name' => $enquiry->name, 'status' => $enquiry->status->value, 'status_label' => $enquiry->status->label(),
+                'ago' => $enquiry->last_message_at?->diffForHumans(),
             ]),
             'upcoming' => $canBook ? $therapist->bookings()->with('location.city', 'location.suburb')->whereIn('status', BookingStatus::occupying())->where('ends_at', '>', now())
                 ->orderBy('starts_at')->limit(5)->get()->map(fn ($booking) => $bookings->forTherapist($booking)) : null,

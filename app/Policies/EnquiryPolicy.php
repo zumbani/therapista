@@ -12,4 +12,10 @@ class EnquiryPolicy
     {
         return $user->therapist !== null && $user->therapist->id === $enquiry->therapist_id;
     }
+
+    /** Only the client who sent it. */
+    public function converse(User $user, Enquiry $enquiry): bool
+    {
+        return Enquiry::forClient($user)->whereKey($enquiry->id)->exists();
+    }
 }

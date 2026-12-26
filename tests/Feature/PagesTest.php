@@ -21,7 +21,7 @@ use Tests\TestCase;
 class PagesTest extends TestCase
 {
     /** Needs something this test cannot set up: a signature, a file, an OAuth answer or a payment in progress. */
-    private const SKIPPED = ['newsletter.confirm', 'newsletter.unsubscribe', 'bookings.manage', 'bookings.availability', 'documents.show', 'invoices.show', 'therapist.google.callback', 'therapist.subscription.checkout', 'admin.privacy.export', 'privacy.export', 'security.edit', 'page'];
+    private const SKIPPED = ['newsletter.confirm', 'newsletter.unsubscribe', 'bookings.manage', 'enquiries.guest', 'bookings.availability', 'documents.show', 'invoices.show', 'therapist.google.callback', 'therapist.subscription.checkout', 'admin.privacy.export', 'privacy.export', 'security.edit', 'page'];
 
     protected function setUp(): void
     {
@@ -63,7 +63,7 @@ class PagesTest extends TestCase
         $this->seed([DemoSeeder::class, ArticleDemoSeeder::class]);
         $this->actingAs(User::where('email', 'client@example.com')->firstOrFail());
 
-        foreach (['/account', '/account/appointments', '/account/appointments?view=past', '/account/favourites', '/account/articles', '/notifications', '/settings/profile', '/settings/notifications', '/settings/appearance'] as $url) {
+        foreach (['/account', '/account/appointments', '/account/appointments?view=past', '/account/favourites', '/account/articles', '/account/enquiries', '/account/enquiries?show=unread', '/notifications', '/settings/profile', '/settings/notifications', '/settings/appearance'] as $url) {
             $this->get($url)->assertOk();
         }
     }

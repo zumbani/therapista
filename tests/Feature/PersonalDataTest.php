@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Console\Commands\EncryptPersonalData;
 use App\Logging\RedactingFormatter;
 use App\Models\Booking;
+use App\Models\Enquiry;
 use App\Models\Therapist;
 use App\Models\User;
 use App\Services\DocumentVault;
@@ -34,7 +35,7 @@ class PersonalDataTest extends TestCase
         // Published on the profile and searched there.
         'therapists.display_name', 'therapists.gender', 'therapists.show_telephone', 'therapists.show_whatsapp', 'practice_locations.hide_address', 'practice_locations.accessibility_notes',
         // Fingerprints, dates and switches.
-        'users.email_verified_at', 'password_reset_tokens.email', 'service_modes.offers_telephone',
+        'users.email_verified_at', 'password_reset_tokens.email', 'service_modes.offers_telephone', 'enquiry_messages.emailed_at', 'enquiry_messages.email_failed_at',
         // Database sessions are not used; Redis holds them, encrypted.
         'sessions.ip_address',
         // The payment company's own wording, such as "Declined".
@@ -59,6 +60,8 @@ class PersonalDataTest extends TestCase
         $this->post('/forgot-password', ['email' => $person['email']])->assertSessionHasNoErrors();
         $this->post("/therapists/{$therapist->slug}/book", $this->bookingInput($therapist, ['first_name' => 'Zanele', 'last_name' => 'Qwabe', 'email' => $person['email'], 'phone' => $person['phone'], 'message' => 'My private worry']))->assertSessionHasNoErrors();
         $this->post("/therapists/{$therapist->slug}/enquiries", $this->human([...$person, 'contact_method' => 'email', 'message' => 'My private worry, in more words.', 'consent' => true]))->assertSessionHasNoErrors();
+        $this->actingAs($therapist->user)->post('/practice/enquiries/'.Enquiry::firstOrFail()->uuid.'/replies', ['body' => 'Zanele, about your private worry'])->assertSessionHasNoErrors();
+        $this->post('/logout');
         $this->post("/therapists/{$therapist->slug}/waiting-list", $this->human([...$person, 'consent' => true]))->assertSessionHasNoErrors();
         $this->post('/contact', $this->human([...$person, 'subject' => 'About my private worry', 'message' => 'My private worry, once more.']))->assertSessionHasNoErrors();
         $this->post('/newsletter', $this->human(['email' => $person['email'], 'consent' => true]))->assertSessionHasNoErrors();
@@ -68,7 +71,7 @@ class PersonalDataTest extends TestCase
         $booking = Booking::firstOrFail();
         $this->actingAs($therapist->user)->post("/practice/bookings/{$booking->reference}", ['action' => 'cancel', 'reason' => 'Zanele asked for my private worry'])->assertSessionHasNoErrors();
 
-        foreach (['bookings', 'enquiries', 'waiting_list_entries', 'contact_messages', 'newsletter_subscribers', 'data_subject_requests', 'consent_records', 'notifications', 'password_reset_tokens'] as $table) {
+        foreach (['bookings', 'enquiries', 'enquiry_messages', 'waiting_list_entries', 'contact_messages', 'newsletter_subscribers', 'data_subject_requests', 'consent_records', 'notifications', 'password_reset_tokens'] as $table) {
             $this->assertGreaterThan(0, DB::table($table)->count(), "{$table} should have been written to");
         }
 
