@@ -3,10 +3,14 @@
 use App\Exceptions\BillingException;
 use App\Exceptions\BookingException;
 use App\Exceptions\EntitlementException;
+use App\Http\Middleware\ApplyImpersonation;
 use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureEmailConfirmed;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\LimitImpersonation;
 use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,10 +34,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['webhooks/payfast']);
         $middleware->append(SecurityHeaders::class);
 
+        $middleware->alias(['verified' => EnsureEmailConfirmed::class]);
+        // Before anything that asks who is signed in.
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, ApplyImpersonation::class);
+
         $middleware->web(append: [
+            ApplyImpersonation::class,
             EnsureAccountActive::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
+            LimitImpersonation::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })

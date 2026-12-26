@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeaturedController;
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\KnowledgeHubController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OperationsController;
@@ -26,9 +27,13 @@ Route::middleware(['auth', 'verified', EnsureStaff::class])->prefix('admin')->na
 
     Route::controller(TherapistController::class)->prefix('therapists')->name('therapists.')->group(function () {
         Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
         Route::get('{therapist}', 'show')->whereNumber('therapist')->name('show');
         Route::prefix('{record:id}')->group(function () {
             Route::put('/', 'update')->name('update');
+            Route::delete('/', 'destroy')->name('destroy');
+            Route::put('account', 'updateAccount')->name('account');
+            Route::post('impersonate', [ImpersonationController::class, 'start'])->name('impersonate');
             Route::post('suspend', 'suspend')->name('suspend');
             Route::post('activate', 'activate')->name('activate');
             Route::post('reset-access', 'resetAccess')->name('reset-access');

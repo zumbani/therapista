@@ -14,6 +14,8 @@ export type Auth = {
     area: 'admin' | 'therapist' | 'client' | null;
     permissions: string[];
     unread: number;
+    /** The therapist an administrator is signed in as. */
+    impersonating: { id: number; display_name: string } | null;
 };
 
 export type Passkey = {

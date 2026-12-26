@@ -27,6 +27,21 @@ class AuditLog extends Model
         return $this->belongsTo(User::class)->withTrashed();
     }
 
+    /**
+     * The administrator who was signed in as the user.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function impersonator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'impersonator_id')->withTrashed();
+    }
+
+    public function who(): string
+    {
+        return $this->impersonator === null ? $this->user->name ?? 'System or visitor' : "{$this->impersonator->name}, signed in as {$this->user?->name}";
+    }
+
     /** @return MorphTo<Model, $this> */
     public function subject(): MorphTo
     {

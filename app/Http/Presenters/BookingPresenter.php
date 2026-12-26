@@ -5,10 +5,13 @@ namespace App\Http\Presenters;
 use App\Enums\ConsultationMode;
 use App\Models\Booking;
 use App\Models\BookingStatusHistory;
+use App\Services\Impersonation;
 use App\Support\Money;
 
 class BookingPresenter
 {
+    public function __construct(private readonly Impersonation $impersonation) {}
+
     /** @return array<string, mixed> What both sides may see. */
     public function summary(Booking $booking): array
     {
@@ -72,13 +75,16 @@ class BookingPresenter
         ];
 
         if ($detailed) {
+            $hides = $this->impersonation->hidesClientMessages();
+            $proposal = $this->proposal($booking);
             $data += [
                 'email' => $booking->email,
                 'phone' => $booking->phone,
-                'message' => $booking->message,
+                'message' => $hides ? null : $booking->message,
+                'hidden' => $hides,
                 'has_started' => $booking->starts_at->isPast(),
-                'cancellation_reason' => $booking->cancellation_reason,
-                'proposed' => $this->proposal($booking),
+                'cancellation_reason' => $hides ? null : $booking->cancellation_reason,
+                'proposed' => $hides && $proposal !== null ? [...$proposal, 'reason' => null] : $proposal,
                 'slug' => $booking->therapist->slug,
                 'service_id' => $booking->therapist_service_id,
                 'location_id' => $booking->practice_location_id,
@@ -88,7 +94,7 @@ class BookingPresenter
                     'actor' => match ($row->actor) {
                         'client' => 'Client', 'therapist' => 'You', default => 'Therapista'
                     },
-                    'note' => $row->note,
+                    'note' => $hides ? null : $row->note,
                     'at' => $row->created_at?->setTimezone($booking->timezone)->format('j M Y, H:i'),
                 ])->all(),
             ];

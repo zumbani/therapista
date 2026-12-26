@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Enquiry;
 use App\Models\Therapist;
 use App\Services\EnquiryService;
+use App\Services\Impersonation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -16,7 +17,7 @@ use Inertia\Response;
 
 class EnquiryController extends Controller
 {
-    public function __construct(private readonly EnquiryService $enquiries) {}
+    public function __construct(private readonly EnquiryService $enquiries, private readonly Impersonation $impersonation) {}
 
     public function index(Request $request, Therapist $therapist): Response
     {
@@ -44,8 +45,10 @@ class EnquiryController extends Controller
     public function show(Request $request, Enquiry $enquiry): Response
     {
         Gate::authorize('manage', $enquiry);
+        // An administrator looking does not count as the therapist having read it.
+        $hides = $this->impersonation->hidesClientMessages();
 
-        if ($enquiry->status === EnquiryStatus::New && ! $enquiry->is_spam) {
+        if (! $this->impersonation->active() && $enquiry->status === EnquiryStatus::New && ! $enquiry->is_spam) {
             $this->enquiries->changeStatus($enquiry, EnquiryStatus::Read, $request->user());
         }
 
@@ -54,11 +57,11 @@ class EnquiryController extends Controller
         return Inertia::render('therapist/Enquiry', [
             'enquiry' => [
                 ...$this->row($enquiry),
-                'email' => $enquiry->email, 'phone' => $enquiry->phone, 'message' => $enquiry->message,
+                'email' => $enquiry->email, 'phone' => $enquiry->phone, 'message' => $hides ? null : $enquiry->message,
                 'contact_method' => ucfirst($enquiry->contact_method), 'location' => $enquiry->location?->name,
                 'received' => $enquiry->created_at?->setTimezone(config('therapista.timezone'))->format('l, j F Y, H:i'),
                 'is_spam' => $enquiry->is_spam,
-                'notes' => $enquiry->notes->sortByDesc('id')->values()->map(fn ($note) => ['id' => $note->id, 'body' => $note->body, 'at' => $note->created_at?->setTimezone(config('therapista.timezone'))->format('j M Y, H:i')]),
+                'notes' => $hides ? [] : $enquiry->notes->sortByDesc('id')->values()->map(fn ($note) => ['id' => $note->id, 'body' => $note->body, 'at' => $note->created_at?->setTimezone(config('therapista.timezone'))->format('j M Y, H:i')]),
                 'history' => $enquiry->history->map(fn ($row) => ['label' => $row->to_status->label(), 'at' => $row->created_at?->setTimezone(config('therapista.timezone'))->format('j M Y, H:i')]),
             ],
             'statuses' => EnquiryStatus::options(),

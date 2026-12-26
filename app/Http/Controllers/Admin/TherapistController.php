@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Concerns\ProfileValidationRules;
 use App\Enums\AccountType;
+use App\Enums\BookingStatus;
 use App\Enums\ClientStatus;
 use App\Enums\Permission;
+use App\Enums\Role;
 use App\Enums\TherapistStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
@@ -17,6 +20,9 @@ use App\Models\Therapist;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Billing\SubscriptionService;
+use App\Services\Impersonation;
+use App\Services\NotificationCentre;
+use App\Services\PrivacyService;
 use App\Services\TherapistListingService;
 use App\Services\VerificationService;
 use App\Support\Money;
@@ -26,13 +32,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TherapistController extends Controller
 {
-    public function __construct(private readonly TherapistListingService $listings, private readonly AuditLogger $audit) {}
+    use ProfileValidationRules;
+
+    public function __construct(private readonly TherapistListingService $listings, private readonly AuditLogger $audit, private readonly Impersonation $impersonation) {}
 
     public function index(Request $request): Response
     {
@@ -44,6 +54,7 @@ class TherapistController extends Controller
 
         return Inertia::render('admin/Therapists', [
             'filters' => (object) array_filter($filters),
+            'can' => ['edit' => $request->user()->can(Permission::ManageTherapists->value), 'impersonate' => $request->user()->can(Permission::ImpersonateTherapists->value)],
             'verificationOptions' => VerificationStatus::options(),
             'plans' => SubscriptionPlan::orderBy('rank')->get(['key', 'name'])->map(fn (SubscriptionPlan $plan) => ['value' => $plan->key, 'label' => $plan->name]),
             'therapists' => Therapist::with(['user', 'disciplines', 'subscription.plan'])
@@ -78,13 +89,15 @@ class TherapistController extends Controller
                 'disciplines' => $row->disciplines->pluck('name'), 'joined' => $time($row->created_at), 'last_login' => $time($row->user->last_login_at),
                 'registrations' => $row->registrations->map(fn ($r) => ['authority' => $r->authority->abbreviation, 'number' => $r->registration_number, 'expires' => $r->expires_on?->format('j M Y')]),
                 'locations' => $row->locations->map(fn ($l) => $l->name.', '.$l->areaLabel()),
-                'account' => ['name' => $row->user->name, 'email' => $row->user->email, 'phone' => $row->user->phone, 'email_verified' => $row->user->email_verified_at !== null, 'two_factor' => $row->user->hasEnabledTwoFactorAuthentication()],
+                'account' => [...$row->user->only(['first_name', 'last_name']), 'name' => $row->user->name, 'email' => $row->user->email, 'phone' => $row->user->phone, 'email_verified' => $row->user->email_verified_at !== null, 'two_factor' => $row->user->hasEnabledTwoFactorAuthentication()],
+                'sign_in_obstacle' => $this->impersonation->obstacle($row),
                 'blockers' => $row->is_listed ? [] : $this->listings->blockers($row),
             ],
             'profile' => [...$row->only(['display_name', 'professional_title', 'short_intro', 'biography', 'website', 'telephone', 'whatsapp']), 'client_status' => $row->client_status->value],
             'clientStatuses' => ClientStatus::options(),
             'latestVerification' => $row->verifications()->latest('id')->value('id'),
             'can' => [
+                'impersonate' => $request->user()->can(Permission::ImpersonateTherapists->value),
                 'edit' => $request->user()->can(Permission::ManageTherapists->value), 'accounts' => $request->user()->can(Permission::ManageAccounts->value),
                 'verify' => $request->user()->can(Permission::ReviewVerifications->value), 'billing' => $request->user()->can(Permission::ManageSubscriptions->value),
             ],
@@ -99,9 +112,74 @@ class TherapistController extends Controller
             'history' => $canBilling && $row->subscription !== null ? $row->subscription->history()->latest('id')->limit(30)->get()->map(fn (SubscriptionHistory $h) => ['event' => str_replace('_', ' ', $h->event), 'note' => $h->note, 'at' => $time($h->created_at)]) : [],
             'overrides' => $row->entitlementOverrides->map(fn ($o) => ['id' => $o->id, 'feature' => $o->feature->name, 'enabled' => $o->is_enabled, 'limit' => $o->limit_value, 'expires' => $o->expires_at?->format('j M Y'), 'reason' => $o->reason]),
             'features' => SubscriptionFeature::orderBy('sort_order')->get(['id', 'name', 'type']),
-            'audit' => AuditLog::where(fn ($q) => $q->where('subject_type', $row->getMorphClass())->where('subject_id', $row->id))->orWhere('user_id', $row->user_id)->latest('id')->limit(30)->get()
-                ->map(fn (AuditLog $log) => ['action' => $log->action, 'summary' => $log->summary, 'at' => $time($log->created_at)]),
+            'audit' => AuditLog::with(['user', 'impersonator'])->where(fn ($q) => $q->where('subject_type', $row->getMorphClass())->where('subject_id', $row->id))->orWhere('user_id', $row->user_id)->latest('id')->limit(30)->get()
+                ->map(fn (AuditLog $log) => ['action' => $log->action, 'who' => $log->who(), 'summary' => $log->summary, 'at' => $time($log->created_at)]),
         ]);
+    }
+
+    /** For someone who asks to be signed up. They choose their own password from the email. */
+    public function store(Request $request, NotificationCentre $notifications): RedirectResponse
+    {
+        Gate::authorize(Permission::ManageTherapists->value);
+        $data = $request->validate([...$this->profileRules(), 'phone' => ['required', ...array_slice($this->profileRules()['phone'], 1)]]);
+
+        $therapist = DB::transaction(function () use ($data) {
+            $user = new User([...$data, 'email' => Str::lower($data['email']), 'password' => Str::random(60)]);
+            $user->account_type = AccountType::Therapist;
+            $user->save();
+            $user->assignRole(Role::Therapist->value);
+
+            return $user->therapist()->create(['display_name' => $user->name]);
+        });
+        $this->audit->record('therapist.created', $therapist);
+        $notifications->therapistInvited($therapist, Password::createToken($therapist->user));
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Therapist added. They receive an email to set their password.']);
+
+        return to_route('admin.therapists.show', $therapist->id);
+    }
+
+    /** The name, address and number they log in with, which are not public. */
+    public function updateAccount(Request $request, Therapist $record, NotificationCentre $notifications): RedirectResponse
+    {
+        Gate::authorize(Permission::ManageTherapists->value);
+        $user = $record->user;
+        $data = $request->validate($this->profileRules($user->id));
+        $oldAddress = $user->email;
+        $before = $user->only(['first_name', 'last_name', 'email', 'phone']);
+        $user->fill([...$data, 'email' => Str::lower($data['email'])]);
+        // Compared as text: while APP_PREVIOUS_KEYS is set, encrypted columns always count as changed.
+        $changes = array_keys(array_diff_assoc($user->only(array_keys($before)), $before));
+
+        if (in_array('email', $changes, true)) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        if (in_array('email', $changes, true)) {
+            $user->sendEmailVerificationNotification();
+            // The old address hears about it, in case the request did not come from them.
+            $notifications->signInAddressChanged($oldAddress, $user->first_name);
+        }
+
+        return $this->done($record, 'therapist.account_updated', changes: $changes);
+    }
+
+    public function destroy(Request $request, Therapist $record, PrivacyService $privacy): RedirectResponse
+    {
+        Gate::authorize(Permission::ManageTherapists->value);
+        $reason = $request->validate(['reason' => ['required', 'string', 'max:400']])['reason'];
+
+        if ($record->bookings()->whereIn('status', BookingStatus::occupying())->where('ends_at', '>', now())->exists()) {
+            throw ValidationException::withMessages(['delete' => 'There are upcoming appointments with this therapist. Cancel them first, so that the clients are told.']);
+        }
+
+        abort_if($record->user->isStaff(), 403);
+        $this->audit->record('therapist.deleted', $record, $reason);
+        $privacy->erase($record->user);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'The account is deleted.']);
+
+        return to_route('admin.therapists.index');
     }
 
     public function update(Request $request, Therapist $record): RedirectResponse

@@ -270,9 +270,9 @@ class OperationsController extends Controller
 
         return Inertia::render('admin/AuditLog', [
             'q' => $term,
-            'logs' => AuditLog::with('user')->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->whereLike('action', "%{$term}%")->orWhereIn('id', AuditLog::query()->idsContaining(['summary'], $term))->orWhereIn('user_id', User::withTrashed()->idsContaining(['name'], $term))))
+            'logs' => AuditLog::with(['user', 'impersonator'])->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->whereLike('action', "%{$term}%")->orWhereIn('id', AuditLog::query()->idsContaining(['summary'], $term))->orWhereIn('user_id', $people = User::withTrashed()->idsContaining(['name'], $term))->orWhereIn('impersonator_id', $people)))
                 ->latest('id')->paginate(50)->withQueryString()->through(fn (AuditLog $row) => [
-                    'id' => $row->id, 'action' => $row->action, 'summary' => $row->summary, 'who' => $row->user->name ?? 'System or visitor', 'ip' => $row->ip_address,
+                    'id' => $row->id, 'action' => $row->action, 'summary' => $row->summary, 'who' => $row->who(), 'ip' => $row->ip_address,
                     'subject' => $row->subject_type === null ? null : class_basename($row->subject_type)." #{$row->subject_id}", 'at' => $row->created_at?->setTimezone(config('therapista.timezone'))->format('j M Y, H:i:s'),
                 ]),
         ]);

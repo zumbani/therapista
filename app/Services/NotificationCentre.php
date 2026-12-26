@@ -47,6 +47,27 @@ class NotificationCentre
         private readonly SiteContent $content,
     ) {}
 
+    // Accounts ------------------------------------------------------------------
+
+    /** An administrator made the account, so the link is also how the address is confirmed. */
+    public function therapistInvited(Therapist $therapist, string $token): void
+    {
+        $therapist->user->notify(new PlatformNotification('account', 'Your Therapista account', [
+            'We have made a Therapista account for you. Set a password to open it, check your profile and choose a package.',
+            'By setting a password you accept our terms: '.url('/terms'),
+            'How we handle your information: '.url('/privacy'),
+            'The link works for '.config('auth.passwords.users.expire').' minutes. After that, choose "Forgot password" on the login page to receive a new one.',
+        ], 'Set your password', route('password.reset', ['token' => $token, 'email' => $therapist->user->email]), essential: true));
+    }
+
+    public function signInAddressChanged(string $oldAddress, string $name): void
+    {
+        $this->guest($oldAddress, 'account', 'Your Therapista login address has changed', [
+            "{$name}, our team changed the email address you log in with. This address no longer opens your account.",
+            "If you did not ask for this, write to {$this->settings->string('contact.email')} straight away.",
+        ]);
+    }
+
     // Enquiries -----------------------------------------------------------------
 
     public function enquiryReceived(Enquiry $enquiry): void

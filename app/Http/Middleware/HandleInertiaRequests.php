@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Impersonation;
 use App\Services\SiteContent;
 use App\Services\SubscriptionEntitlementService;
 use App\Services\WorkQueue;
@@ -41,7 +42,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             'name' => config('app.name'),
-            'auth' => ['user' => null, 'area' => null, 'permissions' => [], 'unread' => 0],
+            'auth' => ['user' => null, 'area' => null, 'permissions' => [], 'unread' => 0, 'impersonating' => null],
             'features' => null,
             'site' => [
                 'email' => $settings('contact.email'),
@@ -81,6 +82,8 @@ class HandleInertiaRequests extends Middleware
                 },
                 'permissions' => $user?->isStaff() ? $user->getAllPermissions()->pluck('name') : [],
                 'unread' => $user?->unreadNotifications()->count() ?? 0,
+                // The therapist an administrator is signed in as.
+                'impersonating' => app(Impersonation::class)->therapist()?->only(['id', 'display_name']),
             ],
             // What the therapist's package includes, so menus never offer what it does not.
             'features' => fn () => $user?->therapist === null ? null : app(SubscriptionEntitlementService::class)->summary($user->therapist),

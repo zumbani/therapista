@@ -3,6 +3,7 @@ import { plainText } from '@/lib/richText';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { Star } from '@lucide/vue';
 import { computed } from 'vue';
+import SignInAs from '@/components/admin/SignInAs.vue';
 import AreaField from '@/components/form/AreaField.vue';
 import CheckField from '@/components/form/CheckField.vue';
 import FormErrors from '@/components/form/FormErrors.vue';
@@ -33,8 +34,11 @@ const props = defineProps<{
             expires: string | null;
         }[];
         locations: string[];
+        sign_in_obstacle: string | null;
         account: {
             name: string;
+            first_name: string;
+            last_name: string;
             email: string;
             phone: string | null;
             email_verified: boolean;
@@ -55,6 +59,7 @@ const props = defineProps<{
     clientStatuses: Option[];
     latestVerification: number | null;
     can: {
+        impersonate: boolean;
         edit: boolean;
         accounts: boolean;
         verify: boolean;
@@ -88,11 +93,22 @@ const props = defineProps<{
         reason: string;
     }[];
     features: { id: number; name: string; type: string }[];
-    audit: { action: string; summary: string | null; at: string }[];
+    audit: {
+        action: string;
+        who: string;
+        summary: string | null;
+        at: string;
+    }[];
 }>();
 
 const base = `/admin/therapists/${props.therapist.id}`;
 const form = useForm({ ...props.profile });
+const account = useForm({
+    first_name: props.therapist.account.first_name,
+    last_name: props.therapist.account.last_name,
+    email: props.therapist.account.email,
+    phone: props.therapist.account.phone,
+});
 const grant = useForm({
     action: 'grant',
     plan: (props.subscription?.plan ?? props.plans[0]?.value ?? null) as
@@ -123,7 +139,16 @@ const keep = { preserveScroll: true };
             >
         </template>
         <template #actions>
-            <Button v-if="can.billing && therapist.listed" as-child
+            <SignInAs
+                v-if="can.impersonate && !therapist.sign_in_obstacle"
+                :id="therapist.id"
+                :name="profile.display_name"
+                variant="default"
+            />
+            <Button
+                v-if="can.billing && therapist.listed"
+                variant="outline"
+                as-child
                 ><Link :href="`/admin/featured?therapist=${therapist.id}`"
                     ><Star aria-hidden="true" />Feature</Link
                 ></Button
@@ -211,6 +236,48 @@ const keep = { preserveScroll: true };
                         class="justify-self-start"
                         :disabled="form.processing"
                         >Save profile</Button
+                    >
+                </form>
+
+                <form
+                    v-if="can.edit"
+                    class="panel grid gap-5 sm:grid-cols-2"
+                    @submit.prevent="account.put(`${base}/account`, keep)"
+                >
+                    <div class="sm:col-span-2">
+                        <h2 class="display text-2xl">Login details</h2>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            Not shown on the profile. A new email address has to
+                            be confirmed, and the old one is told about it.
+                        </p>
+                    </div>
+                    <TextField
+                        v-model="account.first_name"
+                        label="First name"
+                        :error="account.errors.first_name"
+                    />
+                    <TextField
+                        v-model="account.last_name"
+                        label="Last name"
+                        :error="account.errors.last_name"
+                    />
+                    <TextField
+                        v-model="account.email"
+                        type="email"
+                        label="Email"
+                        :error="account.errors.email"
+                    />
+                    <TextField
+                        v-model="account.phone"
+                        type="tel"
+                        label="Phone"
+                        :error="account.errors.phone"
+                    />
+                    <Button
+                        type="submit"
+                        class="justify-self-start"
+                        :disabled="account.processing"
+                        >Save login details</Button
                     >
                 </form>
 
@@ -394,7 +461,7 @@ const keep = { preserveScroll: true };
                             <span class="text-muted-foreground">{{
                                 row.at
                             }}</span>
-                            {{ row.action
+                            {{ row.action }} by {{ row.who
                             }}<template v-if="row.summary"
                                 >: {{ plainText(row.summary) }}</template
                             >
@@ -571,6 +638,17 @@ const keep = { preserveScroll: true };
                             >Activate account</ConfirmButton
                         >
                     </template>
+                    <ConfirmButton
+                        v-if="can.edit"
+                        title="Delete this account for good?"
+                        description="Their profile, documents and articles are erased and cannot be brought back. Invoices and past appointments stay where the law needs them. To hide someone for a while, suspend the account instead."
+                        reason="Reason"
+                        reason-required
+                        confirm="Delete account"
+                        method="delete"
+                        :url="base"
+                        >Delete account</ConfirmButton
+                    >
                 </div>
             </aside>
         </div>

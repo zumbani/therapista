@@ -17,7 +17,8 @@ const props = defineProps<{
         mode: string | null;
         email: string;
         phone: string | null;
-        message: string;
+        /** Left out for an administrator. */
+        message: string | null;
         contact_method: string;
         location: string | null;
         received: string;
@@ -63,12 +64,23 @@ const addNote = () =>
                     <p class="text-sm text-muted-foreground">
                         {{ enquiry.received }}
                     </p>
+                    <p
+                        v-if="enquiry.message === null"
+                        class="mt-3 rounded-xl bg-mist p-5"
+                    >
+                        The message and the private notes are hidden while you
+                        are signed in as the therapist.
+                    </p>
                     <RichText
+                        v-else
                         class="mt-3 rounded-xl bg-mist p-5 leading-relaxed"
                         :text="enquiry.message"
                         no-links
                     />
-                    <div class="mt-5 flex flex-wrap gap-3">
+                    <div
+                        v-if="enquiry.message !== null"
+                        class="mt-5 flex flex-wrap gap-3"
+                    >
                         <Button as-child
                             ><a :href="`mailto:${enquiry.email}`"
                                 ><Mail aria-hidden="true" />Reply by email</a
@@ -85,7 +97,7 @@ const addNote = () =>
                     </div>
                 </section>
 
-                <section class="panel">
+                <section v-if="enquiry.message !== null" class="panel">
                     <h2 class="font-semibold">Private notes</h2>
                     <p class="text-sm text-muted-foreground">
                         Only you see these. They are for practical follow-up,
@@ -136,6 +148,7 @@ const addNote = () =>
             </div>
             <aside class="panel grid content-start gap-6 text-sm">
                 <SelectField
+                    v-if="enquiry.message !== null"
                     label="Status"
                     :model-value="enquiry.status"
                     :options="statuses"
