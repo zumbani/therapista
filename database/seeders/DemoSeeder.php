@@ -179,6 +179,7 @@ class DemoSeeder extends Seeder
 
     private function activity(BookingService $bookings, Therapist $therapist, User $client): void
     {
+        $therapist->bookingSettings()->update(['slot_interval_minutes' => 60]);
         $service = $therapist->services()->with('modes')->firstOrFail();
         $day = CarbonImmutable::now(config('therapista.timezone'))->addWeek()->startOfWeek();
         $details = ['first_name' => 'Demo', 'last_name' => 'Client', 'email' => $client->email, 'phone' => '082 000 0000'];
