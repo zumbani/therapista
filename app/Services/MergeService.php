@@ -44,6 +44,9 @@ class MergeService
         $has = DB::table('therapist_category')->where('category_id', $into->getKey())->pluck('therapist_id');
         DB::table('therapist_category')->where('category_id', $from->getKey())->whereIn('therapist_id', $has)->delete();
         DB::table('therapist_category')->where('category_id', $from->getKey())->update(['category_id' => $into->getKey()]);
+        $has = DB::table('article_specialisations')->where('category_id', $into->getKey())->pluck('article_id');
+        DB::table('article_specialisations')->where('category_id', $from->getKey())->whereIn('article_id', $has)->delete();
+        DB::table('article_specialisations')->where('category_id', $from->getKey())->update(['category_id' => $into->getKey()]);
         Category::where('parent_id', $from->getKey())->update(['parent_id' => $into->getKey()]);
     }
 

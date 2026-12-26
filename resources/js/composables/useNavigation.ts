@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import {
+    Bookmark,
     CalendarCog,
     CalendarDays,
     ChartLine,
@@ -32,6 +33,11 @@ const client: NavGroup[] = [
                 title: 'Saved therapists',
                 href: '/account/favourites',
                 icon: Heart,
+            },
+            {
+                title: 'Saved articles',
+                href: '/account/articles',
+                icon: Bookmark,
             },
             { title: 'Find a therapist', href: '/therapists', icon: Users },
         ],
@@ -130,6 +136,43 @@ const staff: StaffItem[] = [
         ],
     },
     {
+        title: 'Articles',
+        icon: FileText,
+        items: [
+            {
+                title: 'Review queue',
+                href: '/admin/articles',
+                needs: 'manage content',
+                exact: true,
+            },
+            {
+                title: 'Featured positions',
+                href: '/admin/articles/placements',
+                needs: 'manage content',
+            },
+            {
+                title: 'Contributors',
+                href: '/admin/articles/contributors',
+                needs: 'manage content',
+            },
+            {
+                title: 'Reports from readers',
+                href: '/admin/articles/reports',
+                needs: 'manage content',
+            },
+            {
+                title: 'Article statistics',
+                href: '/admin/articles/statistics',
+                needs: 'manage content',
+            },
+            {
+                title: 'Categories',
+                href: '/admin/data/knowledge-categories',
+                needs: 'manage content',
+            },
+        ],
+    },
+    {
         title: 'Website',
         icon: PanelsTopLeft,
         items: [
@@ -139,7 +182,7 @@ const staff: StaffItem[] = [
                 needs: 'manage content',
             },
             {
-                title: 'Pages and articles',
+                title: 'Pages and guides',
                 href: '/admin/data/pages',
                 needs: 'manage content',
             },
@@ -262,7 +305,7 @@ export function useNavigation() {
                 },
                 premium(
                     {
-                        title: 'Articles',
+                        title: 'My articles',
                         href: '/practice/articles',
                         icon: FileText,
                     },

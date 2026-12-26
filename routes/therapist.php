@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Therapist\ArticleController;
 use App\Http\Controllers\Therapist\BookingController;
 use App\Http\Controllers\Therapist\CalendarController;
 use App\Http\Controllers\Therapist\CommunityController;
@@ -85,13 +86,33 @@ Route::middleware(['auth', 'verified', EnsureTherapist::class])->prefix('practic
         Route::delete('google', 'disconnectGoogle')->name('google.disconnect');
     });
 
+    Route::controller(ArticleController::class)->prefix('articles')->group(function () {
+        Route::get('/', 'index')->name('articles');
+        Route::post('/', 'store')->name('articles.store');
+        Route::get('statistics', 'analytics')->name('articles.analytics');
+        Route::get('pictures', 'media')->name('articles.media');
+        Route::post('pictures', 'addMedia')->middleware('throttle:60,1')->name('articles.media.store');
+        Route::put('pictures/{media}', 'updateMedia')->whereNumber('media')->name('articles.media.update');
+        Route::delete('pictures/{media}', 'deleteMedia')->whereNumber('media');
+
+        Route::prefix('{article}')->whereNumber('article')->group(function () {
+            Route::get('/', 'edit')->name('articles.edit');
+            Route::put('/', 'update')->middleware('throttle:120,1')->name('articles.update');
+            Route::delete('/', 'destroy')->name('articles.destroy');
+            Route::get('preview', 'preview')->name('articles.preview');
+            Route::post('submit', 'submit')->name('articles.submit');
+            Route::post('duplicate', 'duplicate')->name('articles.duplicate');
+            Route::post('discard', 'discard')->name('articles.discard');
+            Route::post('archive', 'archive')->name('articles.archive');
+            Route::post('restore', 'restore')->name('articles.restore');
+            Route::post('versions/{revision}', 'restoreVersion')->whereNumber('revision')->withoutScopedBindings()->name('articles.versions.restore');
+        });
+    });
+
     Route::controller(CommunityController::class)->group(function () {
         Route::get('reviews', 'reviews')->name('reviews');
         Route::post('reviews/{review}/respond', 'respond')->whereNumber('review')->name('reviews.respond');
         Route::post('reviews/{review}/dispute', 'dispute')->whereNumber('review')->name('reviews.dispute');
-        Route::get('articles', 'articles')->name('articles');
-        Route::post('articles/{id?}', 'saveArticle')->whereNumber('id')->name('articles.save');
-        Route::delete('articles/{id}', 'deleteArticle')->whereNumber('id');
         Route::get('waiting-list', 'waitingList')->name('waiting-list');
         Route::post('waiting-list/{id}/notify', 'notifyWaiting')->whereNumber('id')->name('waiting-list.notify');
         Route::delete('waiting-list/{id}', 'removeWaiting')->whereNumber('id');

@@ -67,6 +67,13 @@ export type Seo = {
     canonical: string;
     index: boolean;
     image: string;
+    image_alt: string;
+    article: {
+        published: string | null;
+        modified: string | null;
+        section: string | null;
+        author: string;
+    } | null;
     breadcrumbs: { name: string; url: string }[];
     schema: string[];
 };

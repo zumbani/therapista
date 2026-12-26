@@ -15,6 +15,7 @@ What people must review:
 
 - Terms, privacy and other legal pages are drafts.
 - The six guides have not been reviewed by a clinician.
+- The licence and conditions for article authors, on the Contribute page, are a draft.
 - Coordinates of towns are approximate.
 - Names and web addresses of CCSA, COMENSA and AHPCSA, and the HPCSA register address, were not checked against a source.
 - Emergency numbers 10111, 10177 and 112 were entered from general knowledge. The SADAG numbers were checked.
@@ -25,7 +26,7 @@ What people must review:
 
 | Check                           | Result                                                                                                          |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Automated tests                 | 111 passed, on MySQL                                                                                            |
+| Automated tests                 | 146 passed, on MySQL                                                                                            |
 | PHP static analysis, level 7    | No errors                                                                                                       |
 | TypeScript, lint and formatting | No errors                                                                                                       |
 | Concurrent booking              | Six processes tried to book one slot. One succeeded and five were refused.                                      |

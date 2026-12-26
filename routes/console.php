@@ -12,6 +12,7 @@ Schedule::timezone('Africa/Johannesburg')->group(function () {
     Schedule::command('billing:run')->hourlyAt(5)->withoutOverlapping(120);
     Schedule::command('bookings:maintain')->everyTenMinutes()->withoutOverlapping(30);
     Schedule::command('therapista:daily')->dailyAt('02:30')->withoutOverlapping(240);
+    Schedule::command('articles:publish-scheduled')->everyMinute()->withoutOverlapping(10);
     Schedule::command('health:check')->hourlyAt(20);
 
     // "Next available" goes stale on its own as time passes.

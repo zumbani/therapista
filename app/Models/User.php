@@ -72,6 +72,12 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->belongsToMany(Therapist::class, 'favourites')->withTimestamps();
     }
 
+    /** @return BelongsToMany<Article, $this> */
+    public function savedArticles(): BelongsToMany
+    {
+        return $this->belongsToMany(Article::class, 'article_bookmarks')->withTimestamps();
+    }
+
     /** @return MorphMany<UserNotification, $this> */
     public function notifications(): MorphMany
     {

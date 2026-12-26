@@ -51,7 +51,8 @@ class WebsiteTest extends TestCase
         $this->put('/admin/website/home', [...$values, 'publish' => true])->assertSessionHasNoErrors();
         $order = app(SiteContent::class)->for('home')['order'];
         $this->assertSame('hero', $order[0]);
-        $this->assertSame('articles', $order[1]);
+        $this->assertSame('knowledge', $order[1]);
+        $this->assertSame('articles', $order[2]);
         $this->assertNotContains('newsletter', $order);
 
         $this->put('/admin/website/home', [...$values, 'hidden' => ['hero']])->assertSessionHasErrors('hidden.0');

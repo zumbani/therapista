@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\ConsentRecord;
 use App\Models\DataSubjectRequest;
 use App\Models\Enquiry;
+use App\Models\MediaFile;
 use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use App\Models\WaitingListEntry;
@@ -29,6 +30,7 @@ class PrivacyService
         private readonly SubscriptionService $subscriptions,
         private readonly TherapistListingService $listings,
         private readonly DocumentVault $documents,
+        private readonly MediaLibrary $media,
         private readonly Settings $settings,
         private readonly AuditLogger $audit,
     ) {}
@@ -63,6 +65,8 @@ class PrivacyService
             'enquiries' => Enquiry::where('user_id', $user->id)->orWhere('email', $user->email)->get()
                 ->map(fn (Enquiry $enquiry) => $enquiry->only(['name', 'email', 'phone', 'message', 'status', 'created_at'])),
             'favourites' => $user->favourites()->pluck('display_name'),
+            'saved_articles' => $user->savedArticles()->pluck('title'),
+            'articles' => $user->therapist?->articles()->get(['title', 'subtitle', 'excerpt', 'content', 'status', 'created_at', 'published_at']) ?? [],
             'consents' => ConsentRecord::where('user_id', $user->id)->orWhere('email', $user->email)->get(['purpose', 'document_version', 'granted', 'created_at']),
             'therapist_profile' => $therapist?->makeHidden(['id', 'user_id'])->toArray(),
         ];
@@ -86,11 +90,14 @@ class PrivacyService
             WaitingListEntry::where('email', $user->email)->delete();
             NewsletterSubscriber::where('email', $user->email)->delete();
             $user->favourites()->detach();
+            $user->savedArticles()->detach();
             $user->notifications()->delete();
 
             if ($therapist !== null) {
                 $therapist->documents->each($this->documents->delete(...));
                 Storage::disk('public')->delete(array_filter([$therapist->photo_path, $therapist->cover_path]));
+                $therapist->articles()->withTrashed()->forceDelete();
+                MediaFile::where('therapist_id', $therapist->id)->each($this->media->takeDown(...));
                 $therapist->calendarIntegration()->delete();
                 $therapist->locations()->update(['street_address' => null, 'telephone' => null, 'directions' => null]);
                 $therapist->update([

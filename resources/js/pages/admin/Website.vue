@@ -61,8 +61,7 @@ const groups = computed(() => [
         <p class="text-sm leading-relaxed text-muted-foreground">
             About, How it works, the legal pages and pages you add yourself are
             under
-            <Link href="/admin/data/pages" class="link">Pages and articles</Link
-            >.
+            <Link href="/admin/data/pages" class="link">Pages and guides</Link>.
         </p>
     </PageShell>
 </template>

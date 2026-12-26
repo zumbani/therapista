@@ -1,14 +1,17 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BillingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FeaturedController;
+use App\Http\Controllers\Admin\KnowledgeHubController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\TherapistController;
 use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Admin\WebsiteController;
+use App\Http\Controllers\Therapist\ArticleController as AuthorController;
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
@@ -83,6 +86,30 @@ Route::middleware(['auth', 'verified', EnsureStaff::class])->prefix('admin')->na
         Route::get('website/{page}', 'edit')->name('edit');
         Route::put('website/{page}', 'save')->name('save');
         Route::delete('website/{page}/draft', 'discard')->name('discard');
+    });
+
+    Route::controller(KnowledgeHubController::class)->prefix('articles')->name('articles.')->group(function () {
+        Route::get('placements', 'placements')->name('placements');
+        Route::put('placements/{placement}', 'savePlacement')->name('placements.save');
+        Route::get('contributors', 'contributors')->name('contributors');
+        Route::put('contributors/{record:id}', 'saveContributor')->name('contributors.save');
+        Route::get('reports', 'reports')->name('reports');
+        Route::post('reports/{report}', 'closeReport')->whereNumber('report')->name('reports.close');
+        Route::get('statistics', 'statistics')->name('statistics');
+    });
+
+    // Deleted articles stay open to editors, who can bring them back.
+    Route::controller(ArticleController::class)->prefix('articles')->name('articles.')->whereNumber('article')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{article}', 'show')->withTrashed()->name('show');
+        Route::get('{article}/preview', [AuthorController::class, 'preview'])->name('preview');
+        Route::put('{article}', 'update')->name('update');
+        Route::delete('{article}', 'destroy')->name('destroy');
+        Route::get('{article}/edit', 'edit')->name('edit');
+        Route::get('{article}/pictures', 'media')->name('media');
+        Route::post('{article}/undelete', 'undelete')->withTrashed()->name('undelete');
+        Route::put('{article}/placements', 'place')->name('place');
+        Route::post('{article}/{action}', 'act')->name('act');
     });
 
     Route::controller(MediaController::class)->prefix('media')->name('media.')->group(function () {

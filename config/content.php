@@ -52,8 +52,9 @@ return [
             'image' => ['label' => 'Picture', 'type' => 'image', 'default' => '', 'optional' => true], 'button' => $text('Button', '', $optional), 'url' => [...$link, 'label' => 'Button link', 'optional' => true],
         ]],
         'practitioners' => ['label' => 'Invitation to practitioners', 'fields' => ['heading' => $text('Heading', 'Let the right clients find your practice'), 'text' => $area('Text', 'Show your registration, services, fees and the exact medical aid plans you accept. Receive enquiries, or let clients book open times. We take no commission on your sessions.'), 'button' => $text('Button', 'List your practice')]],
-        'faqs' => ['label' => 'Common questions', 'fields' => ['heading' => $text('Heading', 'Common questions')], 'help' => 'The questions are under Pages and articles, Frequently asked questions.'],
+        'faqs' => ['label' => 'Common questions', 'fields' => ['heading' => $text('Heading', 'Common questions')], 'help' => 'The questions are under Pages and guides, Frequently asked questions.'],
         'articles' => ['label' => 'Guides', 'fields' => ['heading' => $text('Heading', 'Guides for getting started')]],
+        'knowledge' => ['label' => 'Articles from the Knowledge Hub', 'fields' => ['heading' => $text('Heading', 'Insights from practitioners')], 'help' => 'Hidden until you choose articles under Articles, Featured positions, Therapista homepage.'],
         'newsletter' => ['label' => 'Newsletter', 'fields' => ['heading' => $text('Heading', 'New guides by email'), 'text' => $area('Text', 'Practical articles about therapy and medical aid, about once a month.')]],
         'seo' => $seo('Find a Therapist in South Africa | Therapista', 'Find psychologists, counsellors, social workers and other therapists across South Africa. Search by location, specialisation, fee and medical aid plan, online or face-to-face.'),
     ]],
@@ -101,6 +102,105 @@ return [
         'intro' => $intro('Resources', 'Plain guides to finding and starting therapy in South Africa. They are general information and do not replace advice from a practitioner.'),
         'seo' => $seo('Mental Health and Therapy Resources | Therapista', 'Plain guides to choosing a therapist, online and face-to-face therapy, medical aid and your first session.'),
     ]],
+    'articles' => ['label' => 'Knowledge Hub', 'url' => '/articles', 'sections' => [
+        'intro' => ['label' => 'Top of the page', 'fixed' => true, 'fields' => [
+            'eyebrow' => $text('Small line above the heading', 'Insights, Advice & Professional Guidance', $optional),
+            'heading' => $text('Heading', 'Explore Professional Insights & Guidance'),
+            'text' => $area('Introduction', 'Discover articles written by therapists, counsellors, coaches and wellness professionals to help you better understand yourself, your relationships and your wellbeing.'),
+        ]],
+        'categories' => ['label' => 'Categories', 'fields' => ['heading' => $text('Heading', 'Browse by category')], 'help' => 'The categories are under Pages and guides, Knowledge Hub categories.'],
+        'featured' => ['label' => 'Featured articles', 'fields' => ['heading' => $text('Heading', 'Featured articles')], 'help' => 'Choose the articles under Articles, Featured positions.'],
+        'latest' => ['label' => 'Latest articles', 'fields' => ['heading' => $text('Heading', 'Latest articles')]],
+        'editors' => ['label' => 'Editor’s picks', 'fields' => ['heading' => $text('Heading', 'Editor’s picks')], 'help' => 'Hidden while no articles are chosen.'],
+        'popular' => ['label' => 'Popular articles', 'fields' => ['heading' => $text('Heading', 'Popular articles')], 'help' => 'Filled from real reading figures. Hidden until articles have readers.'],
+        'trending' => ['label' => 'Trending articles', 'fields' => ['heading' => $text('Heading', 'Read a lot this fortnight')], 'help' => 'Filled from real reading figures. Hidden until articles have readers.'],
+        'seasonal' => ['label' => 'Seasonal articles', 'fields' => ['heading' => $text('Heading', 'For this time of year')], 'help' => 'Hidden while no articles are chosen.'],
+        'professions' => ['label' => 'Professional specialities', 'fields' => ['heading' => $text('Heading', 'Browse by professional speciality')]],
+        'contributors' => ['label' => 'Contributors', 'fields' => ['heading' => $text('Heading', 'Meet our contributors')]],
+        'contribute' => ['label' => 'Invitation to write', 'fields' => [
+            'heading' => $text('Heading', 'Are you a therapist or wellness professional?'), 'text' => $area('Text', 'Share your knowledge with thousands of South Africans.'), 'button' => $text('Button', 'Become a Contributor'),
+        ]],
+        'disclaimer' => ['label' => 'Notice under every article', 'fixed' => true, 'fields' => ['text' => $area('Notice', 'Articles published on Therapista are intended for general educational and informational purposes. They do not constitute individual medical, psychological or therapeutic advice, diagnosis or treatment. Readers should consult an appropriately qualified professional regarding their individual circumstances. In an emergency, seek appropriate emergency assistance.')]],
+        'seo' => $seo('Therapy and Wellbeing Articles | Therapista Knowledge Hub', 'Articles by South African psychologists, counsellors, coaches and wellness professionals about mental health, relationships, parenting and wellbeing.'),
+    ]],
+    'contribute' => ['label' => 'Write for the Knowledge Hub', 'url' => '/contribute', 'sections' => [
+        'intro' => ['label' => 'Top of the page', 'fixed' => true, 'fields' => [
+            'heading' => $text('Heading', 'Share Your Knowledge. Make a Difference.'),
+            'text' => $area('Introduction', 'Therapista welcomes qualified professionals and relevant wellness practitioners who want to contribute educational articles that help South Africans better understand their mental health, relationships, personal development and overall wellbeing.'),
+            'button' => $text('Button', 'Become a Contributor'),
+        ]],
+        ...array_map(fn (array $row): array => ['label' => $row[0], 'fields' => ['heading' => $text('Heading', $row[0]), 'body' => ['label' => 'Text', 'type' => 'markdown', 'default' => $row[1]]]], [
+            'who' => ['Who can contribute', <<<'MD'
+                - Psychologists, counsellors, social workers, psychiatrists, occupational therapists and other professionals registered with a statutory council.
+                - Coaches, wellness practitioners and holistic practitioners whose work is relevant to wellbeing.
+
+                Every contributor needs a verified Therapista profile and a package that includes articles. Your name, photo and professional title come from that profile, so nobody can write under another person's name.
+                MD],
+            'topics' => ['Accepted topics', <<<'MD'
+                Mental health, relationships, children and parenting, personal development, work and career, stress, grief, trauma, addiction and holistic wellbeing.
+
+                We look for one clear question answered well, for readers in South Africa. We do not publish advertisements, price lists or articles that only promote a practice.
+                MD],
+            'process' => ['How to submit an article', <<<'MD'
+                1. Write your article under My Articles. Drafts save by themselves.
+                2. Choose a category, add tags and a main picture, and list your sources.
+                3. Preview it on a computer, tablet and phone.
+                4. Confirm the declarations and send it to our editors.
+                MD],
+            'standards' => ['Editorial standards', <<<'MD'
+                - Write plainly and with respect for people who are struggling.
+                - Support facts and figures with sources that readers can find. Never invent a reference.
+                - Do not diagnose readers, promise results or tell anyone to change their medication.
+                - Say where to find help when an article deals with suicide, abuse or other danger.
+                MD],
+            'conduct' => ['Professional conduct', <<<'MD'
+                Your council's ethical rules apply here too, including those on advertising. Stay within your training and registration.
+
+                Never include anything that could identify a client, even with permission and even with a changed name. Say so if you have a financial interest in something you write about.
+                MD],
+            'wellness' => ['Coaches and wellness practitioners', <<<'MD'
+                If you are not registered with a statutory council, you are welcome to write about your own field.
+
+                - Your article shows your real title. It never describes you as a registered health professional.
+                - Do not claim to diagnose or treat a medical or psychological condition.
+                - Say when evidence for a practice is limited, and that it does not replace medical or psychological care.
+                MD],
+            'copyright' => ['Copyright, pictures and AI', <<<'MD'
+                - Only send work that is your own. We check for copied text and do not publish plagiarised articles.
+                - Quote briefly, and name the source.
+                - Use pictures you own or have a licence for, and give the credit the licence asks for. People in a picture must have agreed.
+                - Tell us if you used an AI tool. You stay responsible for every fact and every source. Readers see a note when AI was used.
+                MD],
+            'review' => ['How we review articles', <<<'MD'
+                An editor reads every article before it is published. The editor may approve it, ask for changes or decline it, and always tells you why. You can follow each step under My Articles.
+
+                Changes to a published article are reviewed too. Readers keep seeing the approved version until then.
+                MD],
+            'conditions' => ['Conditions for publication', <<<'MD'
+                Publication is not guaranteed. We choose the publication date, and look at the date you prefer. We may take an article offline when it is out of date, inaccurate, harmful or against these guidelines.
+
+                Being published or recognised as a contributor says nothing about your clinical skill or accreditation.
+                MD],
+            'ownership' => ['Ownership and licence', <<<'MD'
+                - **You own your article.** You may publish it elsewhere too.
+                - You allow Therapista, without payment, to publish, edit for clarity, format, translate, share and republish it on Therapista and in Therapista's newsletters and social media.
+                - We always name you as the author. We ask you before we change the meaning of what you wrote.
+                - Pictures stay the property of whoever owns them.
+                - **Corrections:** change your article under My Articles, or write to us. We correct mistakes and show the date.
+                - **Taking an article down:** ask us at any time. We remove it from Therapista, though we cannot recall copies others have made.
+                - **Complaints:** if an article uses your work or identifies you, use Report on the article or our contact page.
+                MD],
+        ]),
+        'start' => ['label' => 'How to become a contributor', 'fields' => [
+            'heading' => $text('Heading', 'How to become a contributor'), 'items' => $list('Steps', 'step', $pairs, [
+                ['title' => 'Join Therapista', 'text' => 'Create a practitioner account and complete your profile.'],
+                ['title' => 'Get verified', 'text' => 'Send your registration or qualifications for our team to check.'],
+                ['title' => 'Choose a package with articles', 'text' => 'You can change your package at any time.'],
+                ['title' => 'Write your first article', 'text' => 'Open My Articles and choose Create article.'],
+            ]), 'button' => $text('Button', 'Become a Contributor'),
+        ]],
+        'seo' => $seo('Write for the Therapista Knowledge Hub', 'Therapists, counsellors and wellness practitioners can share articles with readers across South Africa. Read our guidelines, review process and ownership terms.'),
+    ]],
     'contact' => ['label' => 'Contact', 'url' => '/contact', 'sections' => [
         'intro' => $intro('Contact Therapista', 'For help with your account, a listing or a booking. To reach a practitioner, please use the enquiry form on their profile.'),
         'other' => ['label' => 'Other ways to reach us', 'fixed' => true, 'help' => 'The email address and telephone number are under Admin, Settings.', 'fields' => ['heading' => $text('Heading', 'Other ways to reach us'), 'text' => $area('Extra text', '', ['optional' => true, 'help' => 'For example your office hours or postal address.'])]],
@@ -112,10 +212,10 @@ return [
     ]],
 
     'menus' => ['label' => 'Menus', 'url' => '/', 'shared' => true, 'sections' => [
-        'header' => ['label' => 'Main menu', 'fixed' => true, 'help' => 'Six short links fit on a laptop screen.', 'fields' => ['links' => $links([['Find a therapist', '/therapists'], ['Specialisations', '/specialisations'], ['Online therapy', '/online-therapy'], ['Medical aid', '/medical-aid'], ['How it works', '/how-it-works'], ['Resources', '/resources']]), 'join' => $text('Button for practitioners', 'Join as a therapist')]],
+        'header' => ['label' => 'Main menu', 'fixed' => true, 'help' => 'Six short links fit on a laptop screen.', 'fields' => ['links' => $links([['Find a therapist', '/therapists'], ['Specialisations', '/specialisations'], ['Online therapy', '/online-therapy'], ['Medical aid', '/medical-aid'], ['How it works', '/how-it-works'], ['Knowledge Hub', '/articles']]), 'join' => $text('Button for practitioners', 'Join as a therapist')]],
         'column_1' => $column('Footer, column 1', 'Find help', [['Find a therapist', '/therapists'], ['Help me choose', '/find-your-match'], ['Online therapy', '/online-therapy'], ['Face-to-face therapy', '/face-to-face-therapy'], ['Search by medical aid', '/medical-aid']]),
-        'column_2' => $column('Footer, column 2', 'About', [['About Therapista', '/about'], ['How it works', '/how-it-works'], ['Questions', '/faq'], ['Resources', '/resources'], ['Contact', '/contact']]),
-        'column_3' => $column('Footer, column 3', 'Professionals', [['List your practice', '/join'], ['Packages and prices', '/join#packages'], ['Log in', '/login']]),
+        'column_2' => $column('Footer, column 2', 'About', [['About Therapista', '/about'], ['How it works', '/how-it-works'], ['Questions', '/faq'], ['Knowledge Hub', '/articles'], ['Resources', '/resources'], ['Contact', '/contact']]),
+        'column_3' => $column('Footer, column 3', 'Professionals', [['List your practice', '/join'], ['Packages and prices', '/join#packages'], ['Write for us', '/contribute'], ['Log in', '/login']]),
         'column_4' => $column('Footer, column 4', 'Legal', [['Terms', '/terms'], ['Privacy', '/privacy'], ['Cookies', '/cookies'], ['Your information', '/privacy-requests']]),
         'column_5' => $column('Footer, column 5', '', [], hidden: true),
         'social' => ['label' => 'Social media links', 'hidden' => true, 'help' => 'Shown at the bottom of the footer.', 'fields' => ['links' => $links([])]],

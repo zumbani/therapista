@@ -6,6 +6,7 @@ use App\Http\Controllers\Marketplace\ContentController;
 use App\Http\Controllers\Marketplace\DirectoryController;
 use App\Http\Controllers\Marketplace\DiscoveryController;
 use App\Http\Controllers\Marketplace\HomeController;
+use App\Http\Controllers\Marketplace\KnowledgeHubController;
 use App\Http\Controllers\Marketplace\SearchController;
 use App\Http\Controllers\Marketplace\SitemapController;
 use App\Http\Controllers\Marketplace\TherapistController;
@@ -61,6 +62,21 @@ Route::controller(DiscoveryController::class)->group(function () {
     Route::post('reviews/{review}/report', 'reportReview')->middleware('throttle:5,1')->name('reviews.report');
 });
 
+// Knowledge Hub -----------------------------------------------------------------
+Route::controller(KnowledgeHubController::class)->group(function () {
+    Route::get('contribute', 'contribute')->name('contribute');
+    Route::prefix('articles')->name('articles.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('search', 'search')->name('search');
+        Route::get('authors/{therapist}', 'author')->name('author');
+        Route::post('{article}/events', 'event')->whereNumber('article')->middleware('throttle:120,1')->name('event');
+        Route::post('{article}/save', 'bookmark')->whereNumber('article')->middleware(['auth', 'verified', 'throttle:60,1'])->name('bookmark');
+        Route::post('{article}/report', 'report')->whereNumber('article')->middleware('throttle:5,1')->name('report');
+        // One kind of address for categories and articles.
+        Route::get('{slug}', 'show')->where('slug', '[a-z0-9\-]+')->name('show');
+    });
+});
+
 // Content -----------------------------------------------------------------------
 Route::controller(ContentController::class)->group(function () {
     Route::get('resources', 'resources')->name('resources.index');
@@ -83,6 +99,7 @@ Route::middleware(['auth', 'verified'])->controller(AccountController::class)->g
     Route::get('dashboard', 'redirect')->name('dashboard');
     Route::get('account', 'index')->name('client.dashboard');
     Route::get('account/appointments', 'appointments')->name('client.appointments');
+    Route::get('account/articles', 'articles')->name('client.articles');
     Route::get('account/favourites', 'favourites')->name('client.favourites');
     Route::post('therapists/{therapist}/favourite', 'toggleFavourite')->name('therapists.favourite');
     Route::get('documents/{document:uuid}', [VerificationController::class, 'download'])->name('documents.show');

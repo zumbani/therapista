@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Enums\ConsultationMode;
 use App\Enums\Feature;
+use App\Enums\Permission;
 use App\Enums\VerificationStatus;
-use App\Models\BlogPost;
+use App\Models\Article;
+use App\Models\ArticleReport;
 use App\Models\Booking;
 use App\Models\BookingRescheduleRequest;
 use App\Models\DataSubjectRequest;
@@ -16,6 +18,7 @@ use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\Therapist;
 use App\Models\TherapistReview;
+use App\Models\User;
 use App\Models\WaitingListEntry;
 use App\Notifications\PlatformNotification;
 use App\Support\Money;
@@ -271,12 +274,72 @@ class NotificationCentre
         ], 'Read the review', route('therapist.reviews'), "New {$review->rating}-star review"));
     }
 
-    public function articleDecided(BlogPost $post, bool $published): void
+    // Articles in the Knowledge Hub ----------------------------------------------------
+
+    public function articleSubmitted(Article $article, bool $again): void
     {
-        $post->therapist?->user->notify(new PlatformNotification('articles',
-            $published ? 'Your article is published' : 'Your article needs changes',
-            $this->lines(["\"{$post->title}\"", RichText::plain($post->editor_note)]),
-            'View articles', route('therapist.articles'), $published ? "Published: {$post->title}" : "Changes requested: {$post->title}"));
+        $title = $this->titleOf($article);
+        $author = $article->therapist->display_name;
+        $isUpdate = $article->pending !== null;
+        $this->toAuthor($article, 'We received your article', ["Thank you for sending \"{$title}\". An editor will read it and you will hear from us either way.", $isUpdate ? 'The published version stays online in the meantime.' : null], "Submitted: {$title}");
+        $this->toEditors($again ? 'Article resubmitted' : ($isUpdate ? 'Changes to an article submitted' : 'Article submitted'), "\"{$title}\" by {$author} is waiting for a review.", $article);
+    }
+
+    public function articleInReview(Article $article): void
+    {
+        $title = $this->titleOf($article);
+        $this->toAuthor($article, 'Your article is being reviewed', ["An editor has started to read \"{$title}\"."], "In review: {$title}");
+    }
+
+    public function articleNeedsChanges(Article $article, string $comments): void
+    {
+        $title = $this->titleOf($article);
+        $this->toAuthor($article, 'Your article needs changes', ["Please look at \"{$title}\" again and send it back when you are ready.", 'From the editor: '.RichText::plain($comments)], "Changes requested: {$title}");
+    }
+
+    public function articleApproved(Article $article, ?string $comments, bool $isUpdate): void
+    {
+        $title = $this->titleOf($article);
+        $this->toAuthor($article, $isUpdate ? 'Your changes are online' : 'Your article is approved', [
+            $isUpdate ? "Your changes to \"{$title}\" were approved and readers see them now." : "\"{$title}\" was approved. We will tell you when it is published.",
+            $comments ? 'From the editor: '.RichText::plain($comments) : null,
+        ], $isUpdate ? "Changes online: {$title}" : "Approved: {$title}");
+    }
+
+    public function articleRejected(Article $article, string $comments, bool $isUpdate): void
+    {
+        $title = $this->titleOf($article);
+        $this->toAuthor($article, $isUpdate ? 'Your changes were not approved' : 'Your article was not accepted', [
+            $isUpdate ? "\"{$title}\" stays online as it was." : "We will not publish \"{$title}\".", 'From the editor: '.RichText::plain($comments),
+        ], ($isUpdate ? 'Changes not approved: ' : 'Not accepted: ').$title);
+    }
+
+    public function articleCommented(Article $article, string $comments): void
+    {
+        $title = $this->titleOf($article);
+        $this->toAuthor($article, 'An editor commented on your article', ["About \"{$title}\":", RichText::plain($comments)], "New comment: {$title}");
+    }
+
+    public function articlePublished(Article $article): void
+    {
+        $this->toAuthor($article, 'Your article is published', ["\"{$article->title}\" is now in the Therapista Knowledge Hub.", 'Share the link with clients and colleagues. Your dashboard shows how it is read.'], "Published: {$article->title}", 'Read the article', $article->url());
+    }
+
+    public function articleScheduled(Article $article): void
+    {
+        $when = $article->scheduled_at?->setTimezone(config('therapista.timezone'))->format('l j F Y, H:i');
+        $this->toAuthor($article, 'Your article has a publication date', ["\"{$article->title}\" will be published on {$when}, South African time."], "Scheduled for {$when}: {$article->title}");
+    }
+
+    public function articleUnpublished(Article $article, string $reason): void
+    {
+        $this->toAuthor($article, 'Your article is offline', ["\"{$article->title}\" is no longer in the Knowledge Hub.", 'Reason: '.RichText::plain($reason)], "Offline: {$article->title}");
+    }
+
+    public function articleReported(ArticleReport $report): void
+    {
+        $isUrgent = $report->reason->isUrgent();
+        $this->toEditors($isUrgent ? 'Urgent: article reported' : 'Article reported', "\"{$report->article->title}\" was reported. Reason: {$report->reason->label()}.".($isUrgent ? ' Please look at it today.' : ''), $report->article, essential: $isUrgent);
     }
 
     public function waitingListJoined(WaitingListEntry $entry): void
@@ -318,6 +381,24 @@ class NotificationCentre
     }
 
     // Helpers -------------------------------------------------------------------------
+
+    /** @param list<string|null> $lines */
+    private function toAuthor(Article $article, string $subject, array $lines, string $dashboard, string $action = 'Open the article', ?string $url = null): void
+    {
+        $article->therapist->user->notify(new PlatformNotification('articles', $subject, $this->lines($lines), $action, $url ?? route('therapist.articles.edit', $article), $dashboard));
+    }
+
+    /** Everyone who may publish, except the author. */
+    private function toEditors(string $subject, string $line, Article $article, bool $essential = false): void
+    {
+        $editors = User::permission(Permission::ManageContent->value)->where('status', 'active')->whereKeyNot($article->therapist->user_id)->get();
+        Notification::send($editors, new PlatformNotification('articles', $subject, [$line], 'Open the article', route('admin.articles.show', $article), "{$subject}: {$this->titleOf($article)}", essential: $essential));
+    }
+
+    private function titleOf(Article $article): string
+    {
+        return (string) ($article->pending['title'] ?? $article->name());
+    }
 
     /** @param list<string> $lines */
     private function guest(string $email, string $topic, string $subject, array $lines, ?string $action = null, ?string $url = null): void

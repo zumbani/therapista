@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Marketplace;
 
 use App\Enums\Feature;
 use App\Http\Controllers\Controller;
+use App\Http\Presenters\KnowledgePresenter;
 use App\Http\Presenters\TherapistPresenter;
 use App\Http\Requests\Marketplace\EnquiryRequest;
 use App\Http\Requests\Marketplace\WaitingListRequest;
 use App\Models\Therapist;
 use App\Models\TherapistReview;
 use App\Services\AnalyticsService;
+use App\Services\Articles\ArticleLibrary;
+use App\Services\Articles\ArticleStats;
 use App\Services\BotCheck;
 use App\Services\ConsentService;
 use App\Services\EnquiryService;
@@ -28,7 +31,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class TherapistController extends Controller
 {
-    public function show(Request $request, Therapist $therapist, TherapistPresenter $presenter, SeoService $seo, AnalyticsService $analytics, RecentlyViewed $recent, BotCheck $botCheck): Response
+    public function show(Request $request, Therapist $therapist, TherapistPresenter $presenter, SeoService $seo, AnalyticsService $analytics, RecentlyViewed $recent, BotCheck $botCheck, ArticleLibrary $library, KnowledgePresenter $knowledge): Response
     {
         $isOwner = $request->user() !== null && $request->user()->id === $therapist->user_id;
 
@@ -63,6 +66,7 @@ class TherapistController extends Controller
                 ]),
             ],
             'related' => $this->related($therapist)->map(fn (Therapist $row) => $presenter->card($row)),
+            'articles' => $knowledge->cards($library->search(['author' => $therapist->slug])->limit(3)->get()),
             'challenge' => $botCheck->challenge(),
             'seo' => $seo->page(
                 collect([$therapist->display_name, $profile['title'], $city?->name])->filter()->join(', ').' | Therapista',
@@ -92,11 +96,16 @@ class TherapistController extends Controller
         return response()->json(['number' => $number]);
     }
 
-    public function enquire(EnquiryRequest $request, Therapist $therapist, EnquiryService $enquiries, BotCheck $botCheck, SubscriptionEntitlementService $entitlements): RedirectResponse
+    public function enquire(EnquiryRequest $request, Therapist $therapist, EnquiryService $enquiries, BotCheck $botCheck, SubscriptionEntitlementService $entitlements, ArticleStats $articles): RedirectResponse
     {
         abort_unless($therapist->is_listed && $entitlements->allows($therapist, Feature::Enquiries), 404);
         $botCheck->ensureHuman($request);
-        $enquiries->submit($therapist, $request->validated(), $request->user(), $request->ip());
+        $enquiry = $enquiries->submit($therapist, $request->validated(), $request->user(), $request->ip());
+
+        if ($enquiry->wasRecentlyCreated && ! $enquiry->is_spam) {
+            $articles->credit($request, $therapist, 'enquiries');
+        }
+
         Inertia::flash('enquirySent', true);
 
         return back();

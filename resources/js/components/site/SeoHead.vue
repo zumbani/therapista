@@ -20,7 +20,35 @@ defineProps<{ seo: Seo }>();
             content="noindex,follow"
         />
         <link head-key="canonical" rel="canonical" :href="seo.canonical" />
-        <meta head-key="og:type" property="og:type" content="website" />
+        <meta
+            head-key="og:type"
+            property="og:type"
+            :content="seo.article ? 'article' : 'website'"
+        />
+        <meta
+            v-if="seo.article?.published"
+            head-key="article:published_time"
+            property="article:published_time"
+            :content="seo.article.published"
+        />
+        <meta
+            v-if="seo.article?.modified"
+            head-key="article:modified_time"
+            property="article:modified_time"
+            :content="seo.article.modified"
+        />
+        <meta
+            v-if="seo.article?.section"
+            head-key="article:section"
+            property="article:section"
+            :content="seo.article.section"
+        />
+        <meta
+            v-if="seo.article"
+            head-key="author"
+            name="author"
+            :content="seo.article.author"
+        />
         <meta
             head-key="og:site_name"
             property="og:site_name"
@@ -35,6 +63,12 @@ defineProps<{ seo: Seo }>();
         />
         <meta head-key="og:url" property="og:url" :content="seo.canonical" />
         <meta head-key="og:image" property="og:image" :content="seo.image" />
+        <meta
+            v-if="seo.image_alt"
+            head-key="og:image:alt"
+            property="og:image:alt"
+            :content="seo.image_alt"
+        />
         <meta
             head-key="twitter:card"
             name="twitter:card"
